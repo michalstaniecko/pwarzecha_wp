@@ -109,14 +109,14 @@ function pw_nav_is_current( string $url, string $current_url ): bool {
 }
 
 /**
- * Parsed blocks of a published `wp_navigation` post; [] for any other post or ID.
+ * Parsed blocks of a public (pw_post_is_public()) `wp_navigation` post; [] for any other post or ID.
  *
  * @param int $menu_ref Post ID (block attribute `menuRef`).
  * @return array<int, array<string, mixed>>
  */
 function pw_nav_menu_blocks( int $menu_ref ): array {
 	$post = $menu_ref > 0 ? get_post( $menu_ref ) : null;
-	if ( ! $post instanceof WP_Post || 'wp_navigation' !== $post->post_type || 'publish' !== $post->post_status ) {
+	if ( ! $post instanceof WP_Post || 'wp_navigation' !== $post->post_type || ! pw_post_is_public( $post ) ) {
 		return array();
 	}
 	return parse_blocks( $post->post_content );

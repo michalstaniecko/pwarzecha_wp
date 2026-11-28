@@ -14,12 +14,10 @@ defined( 'ABSPATH' ) || exit;
  * @param int $page_id `linkStronaId` attribute; 0 = not chosen.
  */
 function pw_price_teaser_cennik_url( int $page_id ): string {
-	$page = $page_id > 0 ? get_post( $page_id ) : null;
-	if ( ! $page instanceof WP_Post || 'page' !== $page->post_type || 'publish' !== $page->post_status ) {
-		$page = get_page_by_path( 'cennik' );
+	$url = pw_page_url( $page_id );
+	if ( '' === $url ) {
+		$cennik = get_page_by_path( 'cennik' );
+		$url    = $cennik instanceof WP_Post ? pw_page_url( $cennik->ID ) : '';
 	}
-	if ( $page instanceof WP_Post && 'publish' === $page->post_status ) {
-		return get_permalink( $page );
-	}
-	return home_url( '/cennik/' );
+	return '' !== $url ? $url : home_url( '/cennik/' );
 }

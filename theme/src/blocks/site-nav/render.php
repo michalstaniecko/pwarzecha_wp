@@ -12,21 +12,18 @@
 $pw_tree    = pw_nav_tree( pw_nav_menu_blocks( (int) ( $attributes['menuRef'] ?? 0 ) ), pw_nav_current_url() );
 $pw_kontakt = pw_kontakt();
 
-$pw_contact_id   = (int) ( $attributes['kontaktStronaId'] ?? 0 );
-$pw_contact_page = $pw_contact_id > 0 ? get_post( $pw_contact_id ) : null;
-$pw_contact      = '';
-if ( $pw_contact_page instanceof WP_Post && 'page' === $pw_contact_page->post_type && 'publish' === $pw_contact_page->post_status ) {
-	$pw_contact = pw_button(
-		array(
-			'text'  => __( 'Kontakt', 'pw-theme' ),
-			'href'  => (string) get_permalink( $pw_contact_page ),
-			'attrs' => array(
-				'class'        => 'sp-header__contact',
-				'aria-current' => is_page( $pw_contact_page->ID ) ? 'page' : false,
-			),
-		)
-	);
-}
+$pw_contact_id  = (int) ( $attributes['kontaktStronaId'] ?? 0 );
+$pw_contact_url = pw_page_url( $pw_contact_id );
+$pw_contact     = '' === $pw_contact_url ? '' : pw_button(
+	array(
+		'text'  => __( 'Kontakt', 'pw-theme' ),
+		'href'  => $pw_contact_url,
+		'attrs' => array(
+			'class'        => 'sp-header__contact',
+			'aria-current' => is_page( $pw_contact_id ) ? 'page' : false,
+		),
+	)
+);
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'sp-site-nav' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
 	<?php echo pw_site_nav_desktop( $pw_tree ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in pw_*(). ?>

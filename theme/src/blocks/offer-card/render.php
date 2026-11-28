@@ -31,14 +31,14 @@ $pw_nadtytul  = in_array( $attributes['nadtytul'] ?? '', PW_OFFER_CARD_NADTYTULY
 $pw_tekst     = trim( wp_kses( (string) ( $attributes['tekst'] ?? '' ), array() ) );
 $pw_place     = pw_offer_card_place_line( pw_offer_card_place( $attributes ) );
 $pw_title_id  = wp_unique_id( 'pw-offer-' );
-$pw_strona    = (int) ( $attributes['stronaId'] ?? 0 );
+$pw_strona    = pw_page_url( (int) ( $attributes['stronaId'] ?? 0 ) );
 $pw_przycisk  = trim( wp_strip_all_tags( (string) ( $attributes['przyciskTekst'] ?? '' ) ) );
-$pw_button    = $pw_strona > 0 && 'publish' === get_post_status( $pw_strona ) && 'page' === get_post_type( $pw_strona )
+$pw_button    = '' !== $pw_strona
 	? pw_button(
 		array(
 			'variant' => 'secondary',
 			'text'    => '' === $pw_przycisk ? __( 'Zobacz zajęcia', 'pw-theme' ) : $pw_przycisk,
-			'href'    => (string) get_permalink( $pw_strona ),
+			'href'    => $pw_strona,
 			'attrs'   => array( 'aria-describedby' => $pw_title_id ),
 		)
 	)
