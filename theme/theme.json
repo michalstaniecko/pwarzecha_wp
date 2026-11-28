@@ -471,6 +471,11 @@
 			}
 		},
 		"blocks": {
+			"core/gallery": {
+				"spacing": {
+					"blockGap": "var:preset|spacing|30"
+				}
+			},
 			"core/post-date": {
 				"color": {
 					"text": "var(--sp-muted)"
