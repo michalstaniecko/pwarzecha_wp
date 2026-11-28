@@ -28,8 +28,10 @@
 
 @container (min-width: 760px) {
 
+	/* minmax(0, …): the preview's aspect-ratio would otherwise widen its track past the card
+	 * (row height × 4:3) and `overflow: hidden` would clip the text column. */
 	.sp-map {
-		grid-template-columns: 1.4fr 1fr;
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 	}
 
 	/* No visual: the body takes the whole card. */
