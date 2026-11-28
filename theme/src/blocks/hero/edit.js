@@ -321,7 +321,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						<img src={ imageUrl } alt="" />
 					</div>
 				) }
-				<div className="sp-hero__inner">
+				<div className="sp-hero__inner sp-container sp-container--gutter">
 					<div className="sp-hero__content">
 						<RichText
 							tagName="p"

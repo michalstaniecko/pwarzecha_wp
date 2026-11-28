@@ -100,7 +100,7 @@ class BreadcrumbsTest extends BlockTestCase {
 
 		$html = $this->render_on( (string) get_permalink( $cennik ) );
 
-		$this->assertHtmlHasSelector( $html, 'div.sp-breadcrumbs-bar > div.sp-breadcrumbs-bar__inner > nav[aria-label="Okruszki"] > ol.sp-breadcrumbs' );
+		$this->assertHtmlHasSelector( $html, 'div.sp-breadcrumbs-bar > div.sp-breadcrumbs-bar__inner.sp-container.sp-container--gutter > nav[aria-label="Okruszki"] > ol.sp-breadcrumbs' );
 		$this->assertSame(
 			array(
 				array( 'Strona główna', home_url( '/' ), false ),

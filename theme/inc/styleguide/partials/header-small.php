@@ -44,7 +44,7 @@ add_filter(
 						}
 					);
 				};
-				$in_bar  = static fn( string $markup ): string => '<div class="sg-header"><div class="sp-header"><div class="sp-header__bar">' . $markup . '</div></div></div>';
+				$in_bar  = static fn( string $markup ): string => '<div class="sg-header"><div class="sp-header"><div class="sp-header__bar sp-container sp-container--gutter">' . $markup . '</div></div></div>';
 				$no_free = array_merge( $full, array( 'topbarTekst' => '' ) );
 
 				$row( 'Pasek: telefon, e-mail i linijka', 'pasek-pelny', $full, $topbar );

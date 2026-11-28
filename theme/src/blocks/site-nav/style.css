@@ -19,10 +19,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--wp--preset--spacing--30);
-	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
 	min-height: var(--wp--custom--size--header);
-	margin-inline: auto;
-	padding: 0 var(--wp--preset--spacing--40);
 }
 
 /* The block: menu + actions, pushed right by the logo (`margin-right: auto`). Not positioned,

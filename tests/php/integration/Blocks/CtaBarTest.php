@@ -35,7 +35,7 @@ class CtaBarTest extends BlockTestCase {
 		$html = $this->render_block_markup( 'pw/cta-bar', self::ATTRS );
 
 		$this->assertHtmlHasSelector( $html, 'section.sp-cta-band > div.sp-cta-band__inner.sp-container > div.sp-cta-band__text > h2.sp-h2#pw-h-cta001 + p' );
-		$this->assertHtmlHasSelector( $html, '.sp-cta-band__inner > .sp-cta-band__text + div.sp-cta-band__actions' );
+		$this->assertHtmlHasSelector( $html, '.sp-cta-band__inner > .sp-cta-band__text + div.sp-btn-row.sp-cta-band__actions' );
 		$this->assertHtmlHasSelector( $html, '.sp-cta-band__actions > a.sp-btn--phone[href="tel:+48600000000"]:first-child + a.sp-btn--email[href="mailto:kontakt@example.com"]:last-child' );
 		$this->assertStringContainsString( 'Zapisz dziecko na zajęcia</h2>', $html );
 		$this->assertStringContainsString( 'Pierwszy trening jest bezpłatny.</p>', $html );

@@ -17,7 +17,7 @@ if ( '' === $pw_tel && '' === $pw_mailto && '' === $pw_free ) {
 }
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'sp-topbar' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
-	<div class="sp-topbar__inner">
+	<div class="sp-topbar__inner sp-container sp-container--gutter">
 		<div class="sp-topbar__contacts">
 			<?php if ( '' !== $pw_tel ) : ?>
 				<a class="sp-topbar__phone" href="<?php echo esc_url( $pw_tel ); ?>"><?php echo pw_icon( 'phone' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in pw_*(). ?><span><?php echo esc_html( $pw_kontakt['telefon'] ); ?></span></a>

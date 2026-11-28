@@ -40,7 +40,7 @@ $pw_icon     = isset( pw_icon_names()[ $pw_ikona ] ) ? pw_icon( $pw_ikona ) : ''
 ?>
 <section <?php echo get_block_wrapper_attributes( array( 'class' => $pw_classes ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
 	<?php echo $pw_photo; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in pw_photo(). ?>
-	<div class="sp-hero__inner">
+	<div class="sp-hero__inner sp-container sp-container--gutter">
 		<div class="sp-hero__content">
 			<?php if ( '' !== $pw_nadtytul ) : ?>
 				<p class="sp-eyebrow"><?php echo $pw_nadtytul; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() without tags above. ?></p>

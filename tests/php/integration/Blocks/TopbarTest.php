@@ -26,7 +26,7 @@ class TopbarTest extends BlockTestCase {
 
 		$html = $this->render_block_markup( 'pw/topbar' );
 
-		$this->assertHtmlHasSelector( $html, 'div.sp-topbar > div.sp-topbar__inner > div.sp-topbar__contacts' );
+		$this->assertHtmlHasSelector( $html, 'div.sp-topbar > div.sp-topbar__inner.sp-container.sp-container--gutter > div.sp-topbar__contacts' );
 		$this->assertHtmlHasSelector( $html, '.sp-topbar__contacts > a.sp-topbar__phone[href="tel:+48600100200"] > svg.sp-icon[aria-hidden="true"]' );
 		$this->assertHtmlHasSelector( $html, '.sp-topbar__phone > span' );
 		$this->assertStringContainsString( '>+48 600 100 200</span>', $html );
