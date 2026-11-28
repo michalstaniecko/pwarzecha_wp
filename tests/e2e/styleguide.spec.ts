@@ -5,9 +5,10 @@
  *
  * - axe (WCAG 2.2 AA) per section, no console errors, no requests to Google/YouTube: `npm run test:e2e`.
  * - `@visual` screenshot per section (`<group>.png` in tests/e2e/__screenshots__/): only in the
- *   Playwright container, `npm run test:visual` / `npm run test:visual:update`. A group with
- *   `'viewports' => [ 375 ]` (section `data-sg-viewports="375"`) also gets `<group>-375.png`, taken
- *   after the desktop pass with the viewport resized to that width.
+ *   Playwright container, `npm run test:visual` / `npm run test:visual:update`. Each group is shot
+ *   alone on `/?pw_styleguide=1&group=<group>`, so its baseline depends only on its own content
+ *   (adding or changing another group never touches it). A group with `'viewports' => [ 375 ]`
+ *   (section `data-sg-viewports="375"`) also gets `<group>-375.png` at that viewport width.
  */
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
@@ -153,22 +154,8 @@ test.describe( 'Styleguide', () => {
 		page,
 	} ) => {
 		const { sections } = await openStyleguide( page );
-		await settle( page );
-
-		for ( const section of sections ) {
-			await test.step( section, async () => {
-				await expect
-					.soft( page.locator( `[data-sg-section="${ section }"]` ) )
-					.toHaveScreenshot( `${ section }.png`, {
-						animations: 'disabled',
-						maxDiffPixelRatio: 0.001,
-					} );
-			} );
-		}
-
-		// Extra widths declared by the groups (`data-sg-viewports`), narrowest first.
-		const extra = await page
-			.locator( '[data-sg-viewports]' )
+		const groups = await page
+			.locator( '[data-sg-section]' )
 			.evaluateAll( ( nodes ) =>
 				nodes.map( ( node ) => ( {
 					section: node.getAttribute( 'data-sg-section' ) ?? '',
@@ -178,22 +165,37 @@ test.describe( 'Styleguide', () => {
 						.filter( ( width ) => width > 0 ),
 				} ) )
 			);
-		const widths = [
-			...new Set( extra.flatMap( ( { widths: w } ) => w ) ),
-		].sort( ( a, b ) => a - b );
-		const height = page.viewportSize()?.height ?? 720;
-		for ( const width of widths ) {
-			await page.setViewportSize( { width, height } );
-			await settle( page );
-			for ( const { section } of extra.filter( ( { widths: w } ) =>
-				w.includes( width )
-			) ) {
-				await test.step( `${ section } @ ${ width }px`, async () => {
+		expect( groups.map( ( { section } ) => section ) ).toEqual( sections );
+		const desktop = page.viewportSize() ?? { width: 1280, height: 720 };
+		// A page load and a screenshot per shot: the budget grows with the groups.
+		test.setTimeout(
+			60_000 +
+				15_000 *
+					groups.reduce(
+						( n, { widths } ) => n + 1 + widths.length,
+						0
+					)
+		);
+
+		// One group per page (`&group=<slug>`): on the full page a section starts at the fractional
+		// sum of every group above it, so a new group would shift (and re-rasterise) the others.
+		for ( const { section, widths } of groups ) {
+			for ( const width of [ 0, ...widths ] ) {
+				const name = width ? `${ section }-${ width }` : section;
+				await test.step( name, async () => {
+					await page.setViewportSize(
+						width ? { width, height: desktop.height } : desktop
+					);
+					await page.goto(
+						`${ STYLEGUIDE }&group=${ encodeURIComponent( section ) }`,
+						{ waitUntil: 'load' }
+					);
+					await settle( page );
+					const locator = page.locator( '[data-sg-section]' );
+					await expect( locator ).toHaveCount( 1 );
 					await expect
-						.soft(
-							page.locator( `[data-sg-section="${ section }"]` )
-						)
-						.toHaveScreenshot( `${ section }-${ width }.png`, {
+						.soft( locator )
+						.toHaveScreenshot( `${ name }.png`, {
 							animations: 'disabled',
 							maxDiffPixelRatio: 0.001,
 						} );
