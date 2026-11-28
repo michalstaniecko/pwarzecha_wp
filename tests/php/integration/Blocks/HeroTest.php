@@ -75,7 +75,7 @@ class HeroTest extends BlockTestCase {
 		);
 
 		$this->assertHtmlHasSelector( $html, 'section.sp-hero > div.sp-hero__media:first-child > img' );
-		$this->assertHtmlHasSelector( $html, 'div.sp-hero__media + div.sp-hero__inner > div.sp-hero__content > h1' );
+		$this->assertHtmlHasSelector( $html, 'div.sp-hero__media + div.sp-hero__inner.sp-container.sp-container--gutter > div.sp-hero__content > h1' );
 		$this->assertStringNotContainsString( 'sp-hero--plain', $html );
 		$img = $this->element( $html, '.sp-hero__media > img' );
 		$this->assertNotSame( 'lazy', $img->getAttribute( 'loading' ), 'LCP image is never lazy' );

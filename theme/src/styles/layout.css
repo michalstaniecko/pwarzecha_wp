@@ -14,6 +14,13 @@
 	max-width: var(--wp--style--global--content-size);
 }
 
+/* Full-bleed bars (topbar, header, breadcrumbs, Hero): the wide column plus a side gutter of
+   spacing-40, so the content lines up with `.sp-container` and never touches the screen edge. */
+.sp-container--gutter {
+	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
+	padding-inline: var(--wp--preset--spacing--40);
+}
+
 /* ---------- Grids: 1 column on phones, then 2 / 3 / 4 columns as the page widens ---------- */
 .sp-grid {
 	display: grid;
@@ -55,4 +62,12 @@
 
 .sp-section-foot--center {
 	justify-content: center;
+}
+
+/* ---------- Button row (DS B:128): buttons side by side, wrapping on narrow screens ---------- */
+.sp-btn-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wp--preset--spacing--30);
 }

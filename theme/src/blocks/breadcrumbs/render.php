@@ -12,5 +12,5 @@ if ( '' === $pw_breadcrumbs ) {
 }
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'sp-breadcrumbs-bar' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
-	<div class="sp-breadcrumbs-bar__inner"><?php echo $pw_breadcrumbs; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in pw_*(). ?></div>
+	<div class="sp-breadcrumbs-bar__inner sp-container sp-container--gutter"><?php echo $pw_breadcrumbs; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in pw_*(). ?></div>
 </div>

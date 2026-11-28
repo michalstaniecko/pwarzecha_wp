@@ -10,9 +10,7 @@
 }
 
 .sp-breadcrumbs-bar__inner {
-	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
-	margin-inline: auto;
-	padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	padding-block: var(--wp--preset--spacing--30);
 }
 
 .sp-breadcrumbs {
@@ -41,7 +39,7 @@
 	flex: none;
 	width: var(--wp--custom--size--icon-small);
 	height: var(--wp--custom--size--icon-small);
-	margin: 0 calc(var(--wp--preset--spacing--30) / 2);
+	margin: 0 var(--wp--custom--spacing--15);
 	background: var(--sp-muted);
 	mask: var(--sp-chev) center / var(--wp--custom--size--icon-small) no-repeat;
 }

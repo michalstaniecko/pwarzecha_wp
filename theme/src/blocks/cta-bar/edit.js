@@ -125,7 +125,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						/>
 					</div>
 					<div
-						className="sp-cta-band__actions"
+						className="sp-btn-row sp-cta-band__actions"
 						title={ __(
 							'Telefon i e-mail z Danych strony',
 							'pw-theme'

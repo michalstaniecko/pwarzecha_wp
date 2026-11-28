@@ -67,7 +67,7 @@ if ( $pw_has_h2 ) {
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>
-		<div class="sp-cta-band__actions">
+		<div class="sp-btn-row sp-cta-band__actions">
 			<?php echo implode( '', $pw_buttons ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in pw_*(). ?>
 		</div>
 	</div>

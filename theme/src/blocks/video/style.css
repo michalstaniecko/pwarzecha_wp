@@ -65,8 +65,8 @@
 	top: 50%;
 	display: grid;
 	place-items: center;
-	width: 76px;
-	height: 76px;
+	width: var(--wp--custom--size--play);
+	height: var(--wp--custom--size--play);
 	border-radius: var(--wp--custom--radius--full);
 	background: var(--wp--preset--color--accent);
 	color: var(--wp--preset--color--primary);
@@ -79,8 +79,8 @@
 
 .sp-video__icon .sp-icon,
 .sp-video__icon .dashicon {
-	width: 32px;
-	height: 32px;
+	width: var(--wp--custom--size--icon-play);
+	height: var(--wp--custom--size--icon-play);
 	margin-left: var(--wp--custom--spacing--10);
 	font-size: var(--wp--preset--font-size--xx-large);
 	fill: currentcolor;
