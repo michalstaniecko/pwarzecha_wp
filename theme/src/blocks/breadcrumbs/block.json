@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/breadcrumbs",
+	"title": "Okruszki",
+	"category": "pw",
+	"icon": "arrow-right-alt2",
+	"description": "Ścieżka do bieżącej strony z Yoast SEO, jasny pasek nad Hero. Tylko w części szablonu „Okruszki”.",
+	"keywords": [ "okruszki", "breadcrumbs", "ścieżka" ],
+	"textdomain": "pw-theme",
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"inserter": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

@@ -513,6 +513,11 @@
 	},
 	"templateParts": [
 		{
+			"name": "breadcrumbs",
+			"title": "Okruszki",
+			"area": "uncategorized"
+		},
+		{
 			"name": "header",
 			"title": "Header",
 			"area": "header"
