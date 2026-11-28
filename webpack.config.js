@@ -8,6 +8,8 @@
  *   turns off `output.clean`, so a removed block's build dir survives until `theme/build/` is wiped.
  * - Extra entries: `theme/src/<name>/index.js` → `theme/build/<name>/`. An entry is built only
  *   once its `index.js` exists, so empty directories don't produce empty bundles.
+ *   `MODULE_ENTRIES` (`facade`, #64) are built as ES modules (wp-scripts' module config) and
+ *   registered in PHP as script modules (`pw/facade`, theme/inc/blocks.php); the rest are classic.
  *
  * Output paths live here, not in CLI flags: webpack-cli applies `--output-path` to every
  * compiler, which would put all extra entries into `theme/build/blocks/`.
@@ -24,6 +26,7 @@ const root = fileURLToPath( new URL( '.', import.meta.url ) );
 const BLOCKS_OUTPUT = join( root, 'theme/build/blocks' );
 const BLOCKS_MANIFEST = join( root, 'theme/build/blocks-manifest.php' );
 const EXTRA_ENTRIES = [ 'facade', 'editor', 'styles', 'admin' ];
+const MODULE_ENTRIES = [ 'facade' ];
 
 // Plugins that only make sense for the block build (block.json/render.php copy, manifest).
 const BLOCK_ONLY_PLUGINS = [
@@ -88,15 +91,21 @@ const themeModuleConfigs = moduleConfigs.map( ( config ) => ( {
 
 const extraConfigs = EXTRA_ENTRIES.filter( ( name ) =>
 	existsSync( join( root, 'theme/src', name, 'index.js' ) )
-).map( ( name ) => ( {
-	...blocksConfig,
-	name,
-	entry: { index: join( root, 'theme/src', name, 'index.js' ) },
-	output: {
-		...blocksConfig.output,
-		path: join( root, 'theme/build', name ),
-	},
-	plugins: withoutBlockPlugins( blocksConfig.plugins ),
-} ) );
+).map( ( name ) => {
+	const base =
+		MODULE_ENTRIES.includes( name ) && moduleConfigs.length
+			? moduleConfigs[ 0 ]
+			: blocksConfig;
+	return {
+		...base,
+		name,
+		entry: { index: join( root, 'theme/src', name, 'index.js' ) },
+		output: {
+			...base.output,
+			path: join( root, 'theme/build', name ),
+		},
+		plugins: withoutBlockPlugins( base.plugins ),
+	};
+} );
 
 export default [ themeBlocksConfig, ...themeModuleConfigs, ...extraConfigs ];
