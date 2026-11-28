@@ -1,0 +1,5 @@
+/* Editor of `pw/locations` (#72): the facade module does not run here, so show the button state. */
+.wp-block-pw-locations .sp-map__show[hidden] {
+	display: inline-flex;
+	pointer-events: none;
+}

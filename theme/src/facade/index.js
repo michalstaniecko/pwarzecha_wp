@@ -4,12 +4,19 @@
  * Contract (shared by pw/video and the map in pw/locations, #72):
  * - container `[data-pw-facade="<kind>"]` with `data-pw-src` (https URL of the iframe),
  *   `data-pw-title` (iframe title) and optional `data-pw-allow` (iframe `allow`);
- * - a `<button type="button">` inside it triggers the swap (click, Enter, Space);
+ * - a `<button type="button">` inside it triggers the swap (click, Enter, Space); a button
+ *   rendered `hidden` (useless without JS, e.g. the map in pw/locations) is shown by this module;
  * - the container's content becomes the iframe, the container gets `data-pw-facade-loaded`
  *   and focus moves to the iframe.
  *
  * Vanilla, no dependencies; nothing is requested from third parties before the click.
  */
+for ( const button of document.querySelectorAll(
+	'[data-pw-facade] button[hidden]'
+) ) {
+	button.hidden = false;
+}
+
 document.addEventListener( 'click', ( event ) => {
 	const button = event.target.closest?.( 'button' );
 	const facade = button?.closest( '[data-pw-facade]' );
