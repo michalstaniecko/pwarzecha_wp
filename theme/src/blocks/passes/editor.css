@@ -1,0 +1,4 @@
+/* Editor only (#69): the server preview is not clickable (buttons are links to the front). */
+.wp-block-pw-passes a {
+	pointer-events: none;
+}
