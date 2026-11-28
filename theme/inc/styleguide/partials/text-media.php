@@ -152,6 +152,22 @@ add_filter(
 					$intro
 				);
 				pw_sg_row_end();
+
+				pw_sg_with_data(
+					'kontakt',
+					array(
+						'nazwaFirmy'      => 'Szkoła Samoobrony Piotr Warzecha',
+						'nip'             => '1234567890',
+						'adresRejestrowy' => "ul. Przykładowa 1\n41-500 Chorzów",
+						'email'           => 'kontakt@pwarzecha.pl',
+						'telefon'         => '+48 600 100 200',
+					),
+					static function () use ( $block ): void {
+						pw_sg_row( 'Kontakt: bez zdjęcia z danymi firmy (pw/company-data, #75)', 'company-data' );
+						$block( array( 'media' => 'brak' ), 'pw-h-sg5875', 'Dane firmy', '<!-- wp:pw/company-data /-->' );
+						pw_sg_row_end();
+					}
+				);
 			},
 		);
 		return $groups;
