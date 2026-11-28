@@ -13,6 +13,16 @@ import { embedVariationsToRemove } from './embed-variations.js';
 const HEADING_LEVELS = [ 2, 3 ];
 
 /**
+ * core/gallery supports that break the DS grid (#65); the same as `pw_gallery_metadata()` in
+ * inc/helpers/gallery.php. Frame and columns are fixed by CSS, whatever the block saves.
+ */
+const GALLERY_SUPPORTS_REMOVED = [ 'spacing', '__experimentalBorder', 'color' ];
+
+/** Same text as `pw_gallery_description()` (inc/helpers/gallery.php). */
+const GALLERY_DESCRIPTION =
+	'Siatka zdjęć 4:3 (3 kolumny, na telefonie 2). Zdjęcia dzieci tylko za zgodą rodziców. Każde zdjęcie potrzebuje tekstu alternatywnego.';
+
+/**
  * @param {Object}  settings   Block type settings.
  * @param {string}  name       Block name.
  * @param {string=} [postType] Post type of the editor screen (`window.pwEditor.postType`,
@@ -40,6 +50,20 @@ export function restrictBlockSettings( settings, name, postType ) {
 			variations: ( settings.variations ?? [] ).filter(
 				( variation ) => ! removed.includes( variation.name )
 			),
+		};
+	}
+
+	if ( name === 'core/gallery' ) {
+		const supports = { ...settings.supports, align: [ 'wide' ] };
+		GALLERY_SUPPORTS_REMOVED.forEach( ( key ) => delete supports[ key ] );
+		return {
+			...settings,
+			description: GALLERY_DESCRIPTION,
+			supports,
+			attributes: {
+				...settings.attributes,
+				linkTo: { ...settings.attributes?.linkTo, default: 'none' },
+			},
 		};
 	}
 
