@@ -147,3 +147,17 @@
 .sg-header--panel {
 	min-height: 100dvh;
 }
+
+/* Footer column demos (group „Kolumny stopki”, #80): the navy footer surface, columns side by side. */
+.sg-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
+	min-height: var(--wp--custom--size--target);
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+}
+
+.sg-footer > * {
+	flex: 1 1 calc(var(--wp--custom--size--icon-box) * 3);
+	min-width: 0;
+}
