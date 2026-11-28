@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/reviews",
+	"title": "Opinie",
+	"category": "pw",
+	"icon": "format-quote",
+	"description": "Opinie jako grafiki (zrzuty z Google, Facebooka, referencje placówek). Pierwsze widać od razu, reszta pod „Pokaż więcej opinii”.",
+	"keywords": [ "opinie", "referencje", "recenzje" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"obrazy": {
+			"type": "array",
+			"items": {
+				"type": "integer"
+			},
+			"default": []
+		},
+		"widoczne": {
+			"type": "integer",
+			"default": 6
+		},
+		"wiecejTekst": {
+			"type": "string",
+			"default": "Pokaż więcej opinii"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

@@ -64,6 +64,17 @@ final class KarnetCenaTest extends TestCase {
 		$this->assertSame( 119, pw_karnet_min_cena_miesieczna( array( self::karnet( 599, 5 ) ) ) );
 	}
 
+	public function test_quarterly_karnet_counts_per_month(): void {
+		// 400 / 3 = 133.33 → 133 (Teaser ceny #70).
+		$this->assertSame( 133, pw_karnet_min_cena_miesieczna( array( self::karnet( 400, 3 ) ) ) );
+	}
+
+	public function test_karnet_without_a_price_is_left_out(): void {
+		// Cena 0 = not set in the panel (meta default) – Teaser ceny #70 must not show „od 0 zł”.
+		$this->assertSame( 150, pw_karnet_min_cena_miesieczna( array( self::karnet( 0, 1 ), self::karnet( 150, 1 ) ) ) );
+		$this->assertNull( pw_karnet_min_cena_miesieczna( array( self::karnet( 0, 1 ), self::karnet( 0, 10 ) ) ) );
+	}
+
 	public function test_formats_whole_zloty_with_non_breaking_space(): void {
 		$this->assertSame( '120' . self::NBSP . 'zł', pw_cena_format( 120 ) );
 	}
