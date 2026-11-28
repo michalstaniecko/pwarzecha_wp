@@ -253,4 +253,14 @@ class SectionTest extends BlockTestCase {
 
 		$this->assertHtmlHasSelector( $html, 'section.sp-section[aria-labelledby="pw-h-44ad9e"]' );
 	}
+
+	public function test_labelledby_matches_the_rendered_section_heading_h2(): void {
+		$html = $this->render_block_markup(
+			'pw/section',
+			array(),
+			self::heading( 'pw/section-heading', array( 'tytul' => 'Grafik <strong>zajęć</strong>' ) ) . self::INNER
+		);
+
+		$this->assertHtmlHasSelector( $html, 'section.sp-section[aria-labelledby="pw-h-d01a1d"] > .sp-container h2#pw-h-d01a1d' );
+	}
 }

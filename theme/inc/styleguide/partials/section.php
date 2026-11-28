@@ -18,7 +18,7 @@ add_filter(
 			'viewports' => array( 375 ),
 			'render'    => static function (): void {
 				/**
-				 * Sekcja with a heading, a paragraph with a link and a button (navy context check).
+				 * Sekcja with a pw/section-heading (→ aria-labelledby), a paragraph with a link and a button (navy context check).
 				 *
 				 * @param array<string, string> $attrs Sekcja attributes.
 				 * @param string                $title Heading text.
@@ -37,7 +37,15 @@ add_filter(
 							'innerBlocks'  => array(),
 							'innerHTML'    => '',
 							'innerContent' => array(
-								'<!-- wp:heading --><h2 class="wp-block-heading">' . esc_html( $title ) . '</h2><!-- /wp:heading -->'
+								serialize_block(
+									array(
+										'blockName'    => 'pw/section-heading',
+										'attrs'        => array( 'tytul' => $title ),
+										'innerBlocks'  => array(),
+										'innerHTML'    => '',
+										'innerContent' => array(),
+									)
+								)
 								. '<!-- wp:paragraph --><p>Treść Sekcji z <a href="#sg-section">linkiem w tekście</a>, tło i odstępy daje kontener.</p><!-- /wp:paragraph -->'
 								. '<!-- wp:html -->' . $button . '<!-- /wp:html -->',
 							),
