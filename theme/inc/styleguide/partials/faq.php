@@ -35,9 +35,13 @@ add_filter(
 				 * @param string[]             $items Serialized questions.
 				 * @param array<string, mixed> $attrs pw/faq attributes.
 				 */
-				$faq = static function ( array $items, array $attrs = array() ): void {
-					$json = array() === $attrs ? '' : serialize_block_attributes( $attrs ) . ' ';
-					echo '<div class="sg-demo__full">' . do_blocks( '<!-- wp:pw/faq ' . $json . '-->' . implode( '', $items ) . '<!-- /wp:pw/faq -->' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
+				$faq = static function ( array $items, array $attrs = array(), string $tlo = '' ): void {
+					$json   = array() === $attrs ? '' : serialize_block_attributes( $attrs ) . ' ';
+					$markup = '<!-- wp:pw/faq ' . $json . '-->' . implode( '', $items ) . '<!-- /wp:pw/faq -->';
+					if ( '' !== $tlo ) {
+						$markup = '<!-- wp:pw/section {"tlo":"' . $tlo . '"} -->' . $markup . '<!-- /wp:pw/section -->';
+					}
+					echo '<div class="sg-demo__full">' . do_blocks( $markup ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
 				};
 
 				$items = array(
@@ -61,11 +65,8 @@ add_filter(
 				$faq( array( $item( '', $p( 'Odpowiedź bez pytania – nie wyświetla się.' ) ), $items[1], $items[2] ) );
 				pw_sg_row_end();
 
-				pw_sg_row( 'Na jasnej Sekcji (sp-section--light)', 'light' );
-				// Stand-in for pw/section light (#55): only the context class and its background.
-				echo '<div class="sg-demo__full sp-section sp-section--light" style="padding: var(--wp--preset--spacing--40); background: var(--wp--preset--color--neutral-100);">';
-				$faq( $items );
-				echo '</div>';
+				pw_sg_row( 'Na jasnej Sekcji (pw/section light)', 'light' );
+				$faq( $items, array(), 'light' );
 				pw_sg_row_end();
 
 				pw_sg_row( 'Na granacie', 'navy', 'navy' );
