@@ -43,3 +43,16 @@
 		grid-template-columns: repeat(4, 1fr);
 	}
 }
+
+/* Section footer under a grid: „Wszystkie Aktualności →”, „Zobacz cennik →” (DS B:181–183). */
+.sp-section-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--50);
+	align-items: center;
+	margin-top: var(--wp--preset--spacing--60);
+}
+
+.sp-section-foot--center {
+	justify-content: center;
+}

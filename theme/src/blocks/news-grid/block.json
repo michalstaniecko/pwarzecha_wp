@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/news-grid",
+	"title": "Aktualności",
+	"category": "pw",
+	"icon": "grid-view",
+	"description": "Karty najnowszych Aktualności albo „Inne Aktualności” (bez bieżącego wpisu) z linkiem do listy. Za mało wpisów → blok się nie pokazuje.",
+	"keywords": [ "aktualności", "wpisy", "najnowsze", "blog" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"tryb": {
+			"type": "string",
+			"enum": [ "najnowsze", "inne" ],
+			"default": "najnowsze"
+		},
+		"liczba": {
+			"type": "number",
+			"default": 3
+		},
+		"minimum": {
+			"type": "number",
+			"default": 2
+		},
+		"linkPokaz": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "pw-news-card-style",
+	"render": "file:./render.php"
+}
