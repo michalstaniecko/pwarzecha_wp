@@ -4,7 +4,7 @@
  */
 
 /**
- * @param {{telefon?: string, email?: string}|undefined} kontakt    Dane strony (`window.pwCtaBar`).
+ * @param {{telefon?: string, email?: string}|undefined} kontakt    Dane strony (`window.pwDaneStrony`).
  * @param {{umowPokaz?: boolean, umowTekst?: string}}    attributes Block attributes.
  * @return {Array<{variant: string, text: string}>} Buttons in render order.
  */

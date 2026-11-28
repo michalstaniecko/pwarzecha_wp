@@ -1,7 +1,7 @@
 /**
  * Editor of pw/icon-tile (#61): icon from the DS meaning map (IconPicker), H3 and text inline,
  * actions in the sidebar (max. 2). Phone and e-mail are previewed from Dane strony
- * (`window.pwIconTile`, pw_icon_tile_editor_data()), never typed.
+ * (`window.pwDaneStrony`, inc/helpers/editor-data.php), never typed.
  */
 import {
 	InspectorControls,
@@ -33,7 +33,7 @@ const TYPY = [
 	{ value: 'link', label: __( 'Link', 'pw-theme' ) },
 ];
 
-const kontakt = () => window.pwIconTile?.kontakt;
+const kontakt = () => window.pwDaneStrony;
 
 function AkcjaFields( { akcja, index, onChange, onRemove } ) {
 	const preview = akcjaPreview( akcja, kontakt() );

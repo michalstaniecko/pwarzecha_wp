@@ -1,6 +1,6 @@
 /**
  * Editor of pw/cta-bar (#63): H2 and sentence inline, „Umów…” in the side panel, phone and
- * e-mail buttons as a read-only preview of Dane strony (`window.pwCtaBar`, inc/helpers/cta-bar.php).
+ * e-mail buttons as a read-only preview of Dane strony (`window.pwDaneStrony`, inc/helpers/editor-data.php).
  */
 import {
 	InspectorControls,
@@ -31,7 +31,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	const target = ctaTarget( umowCel );
 	const [ mode, setMode ] = useState( target.auto ? 'auto' : 'url' );
-	const buttons = previewButtons( window.pwCtaBar, attributes );
+	const buttons = previewButtons( window.pwDaneStrony, attributes );
 
 	return (
 		<>
