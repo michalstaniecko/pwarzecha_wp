@@ -22,17 +22,18 @@ const PW_ICON_TILE_MAX_ACTIONS = 2;
  * @return array<int, array{text: string, href: string}> Unescaped text and href.
  */
 function pw_icon_tile_links( array $akcje ): array {
-	$links = array();
+	$links   = array();
+	$kontakt = pw_kontakt();
 	foreach ( array_slice( array_values( $akcje ), 0, PW_ICON_TILE_MAX_ACTIONS ) as $akcja ) {
 		if ( ! is_array( $akcja ) ) {
 			continue;
 		}
 		$typ = (string) ( $akcja['typ'] ?? '' );
 		if ( 'telefon' === $typ ) {
-			$text = trim( pw_kontakt_pole( 'telefon' ) );
+			$text = trim( $kontakt['telefon'] );
 			$href = pw_tel_href( $text );
 		} elseif ( 'email' === $typ ) {
-			$text = trim( pw_kontakt_pole( 'email' ) );
+			$text = trim( $kontakt['email'] );
 			$href = pw_mailto_href( $text );
 		} elseif ( 'link' === $typ ) {
 			$text = trim( (string) ( $akcja['tekst'] ?? '' ) );
