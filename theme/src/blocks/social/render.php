@@ -11,7 +11,7 @@
 
 $pw_items = pw_social_items( pw_kontakt() );
 if ( ! $pw_items ) {
-	if ( pw_contact_in_preview() ) {
+	if ( pw_in_editor_preview() ) {
 		printf(
 			'<p %s>%s</p>',
 			get_block_wrapper_attributes( array( 'class' => 'sp-social-empty' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes.

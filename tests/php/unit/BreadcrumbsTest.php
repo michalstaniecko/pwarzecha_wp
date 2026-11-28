@@ -139,7 +139,7 @@ final class BreadcrumbsTest extends TestCase {
 
 	public function test_without_yoast_there_are_no_links(): void {
 		Functions\when( 'is_front_page' )->justReturn( false );
-		Functions\when( 'pw_contact_in_preview' )->justReturn( false );
+		Functions\when( 'pw_in_editor_preview' )->justReturn( false );
 
 		$this->assertFalse( function_exists( 'yoast_breadcrumb' ) );
 		$this->assertSame( array(), pw_breadcrumbs_links() );

@@ -54,7 +54,7 @@ function pw_breadcrumbs_html( array $links ): string {
  * @return array<int, array<string, mixed>>
  */
 function pw_breadcrumbs_links(): array {
-	if ( pw_contact_in_preview() ) {
+	if ( pw_in_editor_preview() ) {
 		$links = array(
 			array(
 				'url'  => home_url( '/' ),
