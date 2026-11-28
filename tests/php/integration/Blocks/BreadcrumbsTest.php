@@ -26,6 +26,9 @@ class BreadcrumbsTest extends BlockTestCase {
 			$this->markTestSkipped( 'Yoast SEO is not loaded.' );
 		}
 		$this->set_permalink_structure( '/%postname%/' );
+		// Taxonomies add their permastructs at init only under pretty permalinks; the wp-env
+		// install starts with plain ones (Playground's with /%postname%/), so re-register them.
+		create_initial_taxonomies();
 		WPSEO_Options::set( 'breadcrumbs-enable', true );
 		WPSEO_Options::set( 'breadcrumbs-display-blog-page', true );
 		WPSEO_Options::set( 'breadcrumbs-home', 'Strona główna' );
