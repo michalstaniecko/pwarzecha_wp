@@ -1,0 +1,50 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/text-media",
+	"title": "Tekst ze zdjęciem",
+	"category": "pw",
+	"icon": "align-pull-right",
+	"description": "Sekcja z tekstem (nagłówek, akapity, listy, CheckList) obok zdjęcia 4:3 lub 1:1 albo bez zdjęcia, z opcjonalnym linkiem.",
+	"keywords": [ "tekst", "zdjęcie", "trener", "split" ],
+	"textdomain": "pw-theme",
+	"allowedBlocks": [
+		"pw/section-heading",
+		"core/heading",
+		"core/paragraph",
+		"core/list",
+		"pw/checklist-pair",
+		"pw/social",
+		"pw/company-data"
+	],
+	"attributes": {
+		"media": {
+			"type": "string",
+			"enum": [ "prawo", "lewo", "brak" ],
+			"default": "prawo"
+		},
+		"zdjecieId": {
+			"type": "integer",
+			"default": 0
+		},
+		"proporcja": {
+			"type": "string",
+			"enum": [ "4:3", "1:1" ],
+			"default": "4:3"
+		},
+		"linkTekst": {
+			"type": "string",
+			"default": ""
+		},
+		"linkStronaId": {
+			"type": "integer",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

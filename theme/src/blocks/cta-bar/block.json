@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/cta-bar",
+	"title": "Pasek CTA",
+	"category": "pw",
+	"icon": "megaphone",
+	"description": "Punkt kontaktu: tytuł (H2), zdanie, przyciski telefonu i e-maila z Danych strony oraz opcjonalne „Umów…”.",
+	"keywords": [ "cta", "kontakt", "telefon", "e-mail" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"tytul": {
+			"type": "string",
+			"default": ""
+		},
+		"tekst": {
+			"type": "string",
+			"default": ""
+		},
+		"umowPokaz": {
+			"type": "boolean",
+			"default": false
+		},
+		"umowTekst": {
+			"type": "string",
+			"default": "Umów pierwszy trening"
+		},
+		"umowCel": {
+			"type": "string",
+			"default": "auto"
+		},
+		"naglowekId": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
