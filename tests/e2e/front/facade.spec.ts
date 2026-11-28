@@ -112,7 +112,9 @@ test.describe( 'Film facade (pw/video)', () => {
 						type: node.getAttribute( 'type' ) ?? '',
 					} ) )
 				);
-			// Theme JS only: plugins (CookieYes) and core (the emoji loader) are not the theme's.
+			// Core's emoji loader is off (theme/inc/helpers/emoji.php).
+			expect( await page.content() ).not.toContain( 'wp-emoji' );
+			// Theme JS only: plugin scripts (CookieYes) are not the theme's.
 			return scripts.filter( ( { src } ) =>
 				src.startsWith( '/wp-content/themes/' )
 			);
