@@ -12,7 +12,7 @@ Motyw blokowy (FSE, ADR 0003). Struktura według ADR 0013. W ZIP-ie jako katalog
 | `theme.json` | Tokeny DS (ADR 0002, 0009). Wygląd wyłącznie stąd. |
 | `templates/`, `parts/`, `patterns/` | Szablony, części, wzorce (HTML z bloków). |
 | `src/blocks/<slug>/` | Blok: `block.json`, `render.php`, `edit.js`, `style.css`, `*.test.js`. |
-| `src/{facade,editor,styles,admin}/index.js` | Osobne wejścia webpacka → `build/<nazwa>/`. Wejście buduje się dopiero, gdy istnieje `index.js`. |
+| `src/{facade,editor,styles,admin}/index.js` | Osobne wejścia webpacka → `build/<nazwa>/`. Wejście buduje się dopiero, gdy istnieje `index.js`. `facade` to moduł ES (script module `pw/facade`, rejestrowany w `inc/blocks.php`; bloki deklarują `"viewScriptModule": "pw/facade"`), reszta to zwykłe skrypty. |
 | `build/` | Wynik `npm run build` (poza gitem): `build/blocks/`, `build/blocks-manifest.php`, `build/<wejście>/`. |
 | `inc/bootstrap.php` | Ładuje kolejno `inc/helpers`, `data`, `schema`, `editor`, `migrations`, `styleguide`, `blocks.php`, `styles.php`, `cli` (tylko pod WP-CLI). |
 | `inc/<katalog>/index.php` | Ładuje (`require_once`) pliki katalogu. Nowy plik = nowa linia w `index.php`. Bez autoloadera Composera. Wyjątek: `inc/styleguide/partials/*.php` (bez plików zaczynających się od `_`) nie są wypisane – ładuje je globem `PW\Styleguide\load_partials()` na `wp_loaded`, tylko gdy styleguide jest włączony (filtr `pw/styleguide/enabled` dodany w `after_setup_theme`/`init` działa). Nowa grupa = nowy plik, bez zmian w `index.php`. |

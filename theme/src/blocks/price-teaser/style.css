@@ -1,0 +1,69 @@
+/* pw/price-teaser (#70), DS bundle B:697–713. Amount style `.sp-price` in styles/typography.css. */
+.sp-price-teaser {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--50);
+	padding: var(--wp--preset--spacing--50);
+	border: var(--wp--custom--border--hairline) solid var(--sp-line);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--sp-card);
+}
+
+.sp-section--light .sp-price-teaser {
+	border-color: transparent;
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+:is(.sp-section--navy, .sp-on-navy) .sp-price-teaser {
+	border-color: transparent;
+}
+
+.sp-price-teaser__text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	max-width: var(--wp--style--global--content-size);
+}
+
+.sp-price-teaser__text p {
+	margin: 0;
+}
+
+.sp-price-teaser__offer {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--30);
+}
+
+.sp-price-teaser__amount {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0;
+	color: var(--sp-heading);
+}
+
+.sp-price-teaser__from,
+.sp-price-teaser__unit {
+	color: var(--sp-muted);
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: var(--wp--custom--typography--body-strong--font-weight);
+}
+
+@container (min-width: 880px) {
+
+	.sp-price-teaser {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--wp--preset--spacing--60);
+	}
+
+	.sp-price-teaser__offer {
+		flex: none;
+		align-items: flex-end;
+		text-align: right;
+	}
+}
