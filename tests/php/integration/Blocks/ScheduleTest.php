@@ -266,6 +266,29 @@ class ScheduleTest extends BlockTestCase {
 		$this->assertSame( array( 'Chorzów' ), self::texts( $html, '.sp-schedule__head h3' ) );
 	}
 
+	public function test_a_stale_attribute_falls_back_to_the_lokalizacja_of_the_page(): void {
+		$grupa    = $this->grupa( 'A' );
+		$katowice = $this->lokalizacja( 'Katowice', array( array( 2, '17:00', '18:00', $grupa ) ), 2 );
+		$usunieta = $this->lokalizacja( 'Gliwice', array( array( 3, '17:00', '18:00', $grupa ) ), 3 );
+		wp_update_post(
+			array(
+				'ID'          => $usunieta,
+				'post_status' => 'draft',
+			)
+		);
+		$this->current_page( array( $katowice ) );
+
+		$html = $this->render_block_markup(
+			'pw/schedule',
+			array(
+				'tryb'          => 'jedna',
+				'lokalizacjaId' => $usunieta,
+			)
+		);
+
+		$this->assertSame( array( 'Katowice' ), self::texts( $html, '.sp-schedule__head h3' ) );
+	}
+
 	public function test_one_lokalizacja_without_attribute_and_page_lokalizacje_renders_nothing(): void {
 		$this->lokalizacja( 'Chorzów', array( array( 1, '17:00', '18:00', $this->grupa( 'A' ) ) ) );
 		$this->current_page( array() );

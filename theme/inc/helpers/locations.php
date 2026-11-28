@@ -15,7 +15,8 @@ const PW_LOCATIONS_MAP_NOTE = 'Po kliknięciu „Pokaż mapę” mapa załaduje 
 
 /**
  * Lokalizacje of the block: `wszystkie` = all in `menu_order`; `jedna` = the Lokalizacja of the
- * `lokalizacjaId` attribute, else the first one of the page meta `pw_lokalizacja`; `[]` = none.
+ * `lokalizacjaId` attribute, else (no attribute, or a deleted / unpublished Lokalizacja) the first
+ * one of the page meta `pw_lokalizacja`; `[]` = none.
  *
  * @param array<string, mixed> $attributes Block attributes (`tryb`, `lokalizacjaId`).
  * @param int                  $post_id    Page the block is on (0 = none).
@@ -25,10 +26,10 @@ function pw_locations_lista( array $attributes, int $post_id ): array {
 	if ( 'wszystkie' === ( $attributes['tryb'] ?? '' ) ) {
 		return array_values( pw_lokalizacje() );
 	}
-	$id = absint( $attributes['lokalizacjaId'] ?? 0 );
-	if ( $id > 0 ) {
-		$lokalizacja = pw_lokalizacja( $id );
-		return null === $lokalizacja ? array() : array( $lokalizacja );
+	$id          = absint( $attributes['lokalizacjaId'] ?? 0 );
+	$lokalizacja = $id > 0 ? pw_lokalizacja( $id ) : null;
+	if ( null !== $lokalizacja ) {
+		return array( $lokalizacja );
 	}
 	$strony = $post_id > 0 ? pw_strona_lokalizacje( $post_id ) : array();
 	return array_slice( array_values( $strony ), 0, 1 );
@@ -59,7 +60,8 @@ function pw_location_mapa_src( array $l ): string {
  * Markup of one Lokalizacja card `sp-map` (escaped): preview, name (H3), address, dojazd,
  * „Wyznacz trasę” (always) and „Grafik tej Lokalizacji” (only when it has Grafik rows).
  * With `$mapa` the visual is a `pw/facade` container: preview + „Pokaż mapę” button (`hidden`
- * until the module runs), the note goes outside it, in the body.
+ * until the module runs), the note goes outside it, in the body. Without a preview the whole
+ * container is `hidden` until the module runs (no empty grey box without JS).
  *
  * @param array<string, mixed> $l    Normalised Lokalizacja.
  * @param bool                 $mapa „Pokaż mapę” facade.
@@ -95,7 +97,7 @@ function pw_location_card( array $l, bool $mapa = false ): string {
 	$visual = '' !== $podglad ? '<div class="sp-map__visual">' . $podglad . '</div>' : '';
 	if ( $mapa ) {
 		$visual = '<div class="sp-map__visual" data-pw-facade="map" data-pw-src="' . esc_url( pw_location_mapa_src( $l ) )
-			. '" data-pw-title="' . esc_attr( 'Mapa: ' . $nazwa ) . '">' . $podglad
+			. '" data-pw-title="' . esc_attr( 'Mapa: ' . $nazwa ) . '"' . ( '' === $podglad ? ' hidden' : '' ) . '>' . $podglad
 			. '<button type="button" class="sp-btn sp-btn--secondary sp-map__show" aria-label="' . esc_attr( 'Pokaż mapę: ' . $nazwa ) . '" hidden>'
 			. pw_icon( 'map-pin' ) . 'Pokaż mapę</button></div>';
 	}
