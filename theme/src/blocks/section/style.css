@@ -1,0 +1,45 @@
+/*
+ * pw/section (#55, DS bundle B:152–166, B:673–675). Front end and editor canvas use the same
+ * classes. Colour context (--sp-*) of .sp-section / .sp-section--navy: styles/context.css;
+ * .sp-container(--content): styles/layout.css.
+ */
+.sp-section {
+	padding: var(--wp--preset--spacing--80) var(--wp--preset--spacing--40);
+	background: var(--wp--preset--color--base);
+	color: var(--sp-fg);
+}
+
+.sp-section--light {
+	background: var(--wp--preset--color--neutral-100);
+}
+
+.sp-section--navy {
+	background: var(--wp--preset--color--primary);
+}
+
+/* Full width and no block gap inside constrained content (post content, editor root). */
+.is-layout-constrained > .sp-section {
+	max-width: none;
+	margin-block: 0;
+}
+
+/* The same background twice in a row: no double spacing, a hairline instead. */
+.sp-section--base + .sp-section--base,
+.sp-section--light + .sp-section--light,
+.sp-section--navy + .sp-section--navy,
+.sp-hero--plain + .sp-section--light {
+	padding-top: 0;
+}
+
+.sp-section--base + .sp-section--base > .sp-container,
+.sp-section--light + .sp-section--light > .sp-container,
+.sp-section--navy + .sp-section--navy > .sp-container {
+	border-top: var(--wp--custom--border--hairline) solid var(--sp-line);
+	padding-top: var(--wp--preset--spacing--80);
+}
+
+/* Light Hero without a photo above a light Sekcja: the same line. */
+.sp-hero--plain + .sp-section--light > .sp-container {
+	border-top: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	padding-top: var(--wp--preset--spacing--80);
+}
