@@ -67,3 +67,13 @@
 	font-weight: var(--wp--custom--typography--lead--font-weight);
 	line-height: var(--wp--custom--typography--lead--line-height);
 }
+
+/* DS price (B:247) – Teaser ceny #70, PassCard. Size of the h2 text style. */
+.sp-price {
+	font-family: var(--wp--custom--typography--h-2--font-family);
+	font-size: var(--wp--custom--typography--h-2--font-size);
+	font-weight: var(--wp--custom--typography--h-2--font-weight);
+	font-variation-settings: "wdth" 125;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}

@@ -1,0 +1,11 @@
+/*
+ * Editor only (#70): the server preview shows just the amount line – its own H2 and box
+ * are hidden, the editable H2, sentence and link text are the RichText fields around it.
+ */
+.pw-price-teaser__preview :is(.sp-price-teaser, .sp-price-teaser__offer) {
+	display: contents;
+}
+
+.pw-price-teaser__preview .sp-price-teaser__text {
+	display: none;
+}
