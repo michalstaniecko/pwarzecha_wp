@@ -66,3 +66,21 @@ function pw_section_heading_id( array $inner_blocks ): string {
 	}
 	return '';
 }
+
+/**
+ * `render_block_data`: a Sekcja anchored `kontakt` claims the `#kontakt` anchor before its inner
+ * blocks render, so a pw/contact inside it doesn't add a second `id="kontakt"` (#62). When the
+ * anchor is already taken (an earlier pw/contact or Sekcja), the Sekcja drops its duplicate id.
+ *
+ * @param array<string, mixed> $parsed_block Parsed block.
+ * @return array<string, mixed>
+ */
+function pw_section_claim_contact_anchor( array $parsed_block ): array {
+	if ( 'pw/section' === ( $parsed_block['blockName'] ?? '' )
+		&& 'kontakt' === ( $parsed_block['attrs']['kotwica'] ?? '' )
+		&& ! pw_contact_anchor_claim() ) {
+		$parsed_block['attrs']['kotwica'] = '';
+	}
+	return $parsed_block;
+}
+add_filter( 'render_block_data', 'pw_section_claim_contact_anchor' );

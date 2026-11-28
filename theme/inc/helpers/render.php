@@ -271,14 +271,16 @@ function pw_photo( int $attachment_id, array $args = array() ): string {
  * Where a CTA leads (punkt kontaktu, docs/design/decyzje-ds-i-layoutow.md §1).
  *
  * `#kontakt` when the post content has a `pw/contact` block (also nested or inside a synced
- * pattern), else the Kontakt page anchor. The Kontakt page is recognised by its block, not its slug.
+ * pattern) and that block renders (Dane strony has a phone or an e-mail), else the Kontakt page
+ * anchor. The Kontakt page is recognised by its block, not its slug.
  *
  * @param int|null $post_id Post; default the current post.
  * @return string URL (not escaped), filtered by `pw/contact_target` ( $target, $post_id ).
  */
 function pw_contact_target( ?int $post_id = null ): string {
 	$post   = get_post( $post_id );
-	$target = $post && pw_content_has_block( $post->post_content, 'pw/contact' )
+	$target = $post && pw_contact_items( pw_kontakt(), false )
+		&& pw_content_has_block( $post->post_content, 'pw/contact' )
 		? '#kontakt'
 		: home_url( '/kontakt/#kontakt' );
 

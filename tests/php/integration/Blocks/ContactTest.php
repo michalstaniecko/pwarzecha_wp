@@ -127,6 +127,24 @@ class ContactTest extends BlockTestCase {
 		$this->assertHtmlHasSelector( $html, 'div#kontakt.sp-contact:first-child' );
 	}
 
+	public function test_a_section_anchored_kontakt_around_the_block_keeps_one_kontakt_id(): void {
+		$this->with_data( 'kontakt', self::KONTAKT );
+
+		$html = do_blocks( '<!-- wp:pw/section {"kotwica":"kontakt"} --><!-- wp:pw/contact /--><!-- /wp:pw/section -->' );
+
+		$this->assertSame( 1, substr_count( $html, 'id="kontakt"' ) );
+		$this->assertHtmlHasSelector( $html, 'section#kontakt.sp-section div.sp-contact:not([id])' );
+	}
+
+	public function test_a_section_anchored_kontakt_after_the_block_drops_its_duplicate_id(): void {
+		$this->with_data( 'kontakt', self::KONTAKT );
+
+		$html = do_blocks( '<!-- wp:pw/contact /--><!-- wp:pw/section {"kotwica":"kontakt"} --><!-- wp:paragraph --><p>Hej</p><!-- /wp:paragraph --><!-- /wp:pw/section -->' );
+
+		$this->assertSame( 1, substr_count( $html, 'id="kontakt"' ) );
+		$this->assertHtmlHasSelector( $html, 'div#kontakt.sp-contact' );
+	}
+
 	public function test_an_empty_block_does_not_claim_the_anchor(): void {
 		$this->with_data( 'kontakt', array() );
 		$this->render_block_markup( 'pw/contact' );
@@ -144,7 +162,20 @@ class ContactTest extends BlockTestCase {
 		$this->assertHtmlHasSelector( $this->render_block_markup( 'pw/contact' ), 'div#kontakt.sp-contact' );
 	}
 
+	public function test_contact_target_is_the_contact_page_when_the_block_renders_nothing(): void {
+		$this->with_data( 'kontakt', array() );
+		$post_id = self::factory()->post->create(
+			array(
+				'post_type'    => 'page',
+				'post_content' => '<!-- wp:pw/contact /-->',
+			)
+		);
+
+		$this->assertSame( home_url( '/kontakt/#kontakt' ), pw_contact_target( $post_id ) );
+	}
+
 	public function test_contact_target_is_the_anchor_when_the_page_has_the_block(): void {
+		$this->with_data( 'kontakt', self::KONTAKT );
 		$post_id = self::factory()->post->create(
 			array(
 				'post_type'    => 'page',

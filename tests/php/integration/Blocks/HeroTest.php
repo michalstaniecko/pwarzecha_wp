@@ -149,6 +149,7 @@ class HeroTest extends BlockTestCase {
 	}
 
 	public function test_automatic_cta_leads_to_the_contact_block_on_the_page(): void {
+		$this->with_data( 'kontakt', array( 'telefon' => '+48 600 100 200' ) );
 		$html = $this->render_on_page( '<!-- wp:pw/contact /-->' );
 
 		$this->assertHtmlHasSelector( $html, '.sp-hero__content a.sp-btn.sp-btn--primary[href="#kontakt"]' );

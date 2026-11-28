@@ -14,6 +14,11 @@ use WP_UnitTestCase;
  */
 class ContactTargetTest extends WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		add_filter( 'pw/data/kontakt', static fn() => array( 'telefon' => '+48 600 100 200' ) );
+	}
+
 	/**
 	 * Page with the given content.
 	 *
