@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/price-teaser",
+	"title": "Teaser ceny",
+	"category": "pw",
+	"icon": "money-alt",
+	"description": "H2, zdanie i „od X zł / mies.” z Karnetów, z linkiem do Cennika.",
+	"keywords": [ "cena", "cennik", "karnet", "teaser" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"tytul": {
+			"type": "string",
+			"default": "Ile kosztują zajęcia?"
+		},
+		"tekst": {
+			"type": "string",
+			"default": ""
+		},
+		"linkTekst": {
+			"type": "string",
+			"default": "Zobacz cennik"
+		},
+		"linkStronaId": {
+			"type": "number"
+		},
+		"naglowekId": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
