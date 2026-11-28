@@ -1,0 +1,95 @@
+/*
+ * pw/topbar (#77, DS bundle B:441–458, variant A): contact bar above the header, not sticky.
+ * Narrow: phone and `kontakt@…`; from a 760 px container (`.wp-site-blocks`) the full e-mail
+ * and the „free first training” line. Exception to the DS: icon 18 px (between the icon tokens).
+ */
+.sp-topbar {
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--wp--preset--color--neutral-300);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.2;
+}
+
+.sp-topbar__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--40);
+	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
+	min-height: var(--wp--custom--size--target-compact);
+	margin-inline: auto;
+	padding: 0 var(--wp--preset--spacing--40);
+}
+
+.sp-topbar__contacts {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--40);
+	min-width: 0;
+}
+
+.sp-topbar a {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	min-width: 0;
+	min-height: var(--wp--custom--size--target-compact);
+	color: var(--wp--preset--color--base);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.sp-topbar a span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The number never wraps (white-space above) and keeps its digits aligned. */
+.sp-topbar .sp-topbar__phone span {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+}
+
+.sp-topbar a:hover span {
+	text-decoration: underline;
+	text-underline-offset: var(--wp--custom--offset--underline);
+}
+
+.sp-topbar a:focus-visible {
+	outline: var(--wp--custom--border--focus) solid var(--wp--preset--color--accent);
+	outline-offset: var(--wp--custom--offset--focus);
+}
+
+.sp-topbar .sp-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: var(--wp--preset--color--accent);
+}
+
+.sp-topbar__email-full {
+	display: none;
+}
+
+.sp-topbar__free {
+	display: none;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0;
+}
+
+@container (min-width: 760px) {
+
+	.sp-topbar__free {
+		display: inline-flex;
+	}
+
+	.sp-topbar__email-full {
+		display: inline;
+	}
+
+	.sp-topbar__email-short {
+		display: none;
+	}
+}
