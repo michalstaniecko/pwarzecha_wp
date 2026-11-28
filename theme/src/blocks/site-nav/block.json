@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/site-nav",
+	"title": "Menu główne",
+	"category": "pw",
+	"icon": "menu",
+	"description": "Menu główne i mobilne z wpisu Nawigacji (Edytor witryny), przycisk Kontakt i telefon. Tylko w nagłówku.",
+	"keywords": [ "menu", "nawigacja", "nagłówek" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"menuRef": {
+			"type": "number"
+		},
+		"kontaktStronaId": {
+			"type": "number"
+		}
+	},
+	"supports": {
+		"html": false,
+		"inserter": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js",
+	"render": "file:./render.php"
+}
