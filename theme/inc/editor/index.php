@@ -11,3 +11,4 @@ require_once __DIR__ . '/allowed-blocks.php';
 require_once __DIR__ . '/embeds.php';
 require_once __DIR__ . '/settings.php';
 require_once __DIR__ . '/assets.php';
+require_once __DIR__ . '/youtube-thumbnail.php';
