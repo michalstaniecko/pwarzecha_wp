@@ -79,7 +79,16 @@
 	margin: 0;
 }
 
+/* Only the free line, which narrow screens hide: no empty strip. */
+.sp-topbar--free-only {
+	display: none;
+}
+
 @container (min-width: 760px) {
+
+	.sp-topbar--free-only {
+		display: block;
+	}
 
 	.sp-topbar__free {
 		display: inline-flex;

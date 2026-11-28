@@ -3,6 +3,7 @@
  * Server render of pw/topbar (#77, DS bundle B:441–458): contact bar above the header – phone,
  * e-mail (full on wide screens, `kontakt@…` on narrow ones, both in the HTML) and the
  * „free first training” line, all from Dane strony. Empty fields are hidden, all empty → nothing.
+ * Only the free line (hidden on narrow screens) → `sp-topbar--free-only`: no empty strip there.
  *
  * @package PW
  */
@@ -16,7 +17,7 @@ if ( '' === $pw_tel && '' === $pw_mailto && '' === $pw_free ) {
 	return;
 }
 ?>
-<div <?php echo get_block_wrapper_attributes( array( 'class' => 'sp-topbar' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
+<div <?php echo get_block_wrapper_attributes( array( 'class' => '' === $pw_tel && '' === $pw_mailto ? 'sp-topbar sp-topbar--free-only' : 'sp-topbar' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
 	<div class="sp-topbar__inner">
 		<div class="sp-topbar__contacts">
 			<?php if ( '' !== $pw_tel ) : ?>

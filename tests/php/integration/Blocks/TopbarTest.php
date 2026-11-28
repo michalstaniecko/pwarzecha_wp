@@ -66,6 +66,18 @@ class TopbarTest extends BlockTestCase {
 		$this->assertStringNotContainsString( 'sp-topbar__free', $html );
 	}
 
+	public function test_only_the_free_line_marks_the_bar_as_hidden_on_narrow_screens(): void {
+		$this->with_data( 'kontakt', array( 'topbarTekst' => 'Pierwszy trening gratis' ) );
+
+		$this->assertHtmlHasSelector( $this->render_block_markup( 'pw/topbar' ), 'div.sp-topbar.sp-topbar--free-only' );
+	}
+
+	public function test_a_bar_with_contacts_is_not_marked_free_only(): void {
+		$this->with_data( 'kontakt', self::FULL );
+
+		$this->assertStringNotContainsString( 'sp-topbar--free-only', $this->render_block_markup( 'pw/topbar' ) );
+	}
+
 	public function test_renders_nothing_without_any_data(): void {
 		$this->with_data( 'kontakt', array( 'nazwaFirmy' => 'Samoobrona Przemek' ) );
 
