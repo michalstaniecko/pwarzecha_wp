@@ -3,12 +3,12 @@
  * `pw/facade` module swaps in the youtube-nocookie.com iframe on Enter, and it is the only
  * script the theme adds to the page.
  */
-import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 
+import { watchThirdParty } from '../utils/third-party';
+
 const ID = 'dQw4w9WgXcQ';
-const THIRD_PARTY =
-	/(^|\.)(google|googleapis|gstatic|googletagmanager|doubleclick|youtube|youtube-nocookie|ytimg)\.[a-z.]+$/;
+const PLAYER = /youtube-nocookie\.com/;
 
 // ADR 0005/0008: the facade and the site navigation (#78) are the only front-end JS of the theme.
 const NAVIGATION_OR_FACADE =
@@ -18,28 +18,6 @@ let postUrl = '';
 let postId = 0;
 let pageUrl = '';
 let pageId = 0;
-
-/**
- * Records requests to Google/YouTube; the iframe request itself is answered locally so the test
- * does not depend on the network.
- *
- * @param page Playwright page.
- */
-async function watchThirdParty( page: Page ) {
-	const requests: string[] = [];
-	page.on( 'request', ( request ) => {
-		if ( THIRD_PARTY.test( new URL( request.url() ).hostname ) ) {
-			requests.push( request.url() );
-		}
-	} );
-	await page.route( /youtube-nocookie\.com/, ( route ) =>
-		route.fulfill( {
-			contentType: 'text/html',
-			body: '<title>player</title>',
-		} )
-	);
-	return requests;
-}
 
 test.describe( 'Film facade (pw/video)', () => {
 	test.use( { storageState: { cookies: [], origins: [] } } );
@@ -78,7 +56,7 @@ test.describe( 'Film facade (pw/video)', () => {
 	test( 'requests nothing from Google or YouTube before the click', async ( {
 		page,
 	} ) => {
-		const requests = await watchThirdParty( page );
+		const requests = await watchThirdParty( page, PLAYER );
 
 		await page.goto( postUrl, { waitUntil: 'load' } );
 
@@ -94,7 +72,7 @@ test.describe( 'Film facade (pw/video)', () => {
 	test( 'Enter on the play button swaps in the nocookie iframe and focuses it', async ( {
 		page,
 	} ) => {
-		const requests = await watchThirdParty( page );
+		const requests = await watchThirdParty( page, PLAYER );
 		await page.goto( postUrl, { waitUntil: 'load' } );
 
 		const button = page.getByRole( 'button', {

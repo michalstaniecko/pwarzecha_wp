@@ -6,31 +6,11 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 
-const GROUP = '/?pw_styleguide=1&group=locations';
-const GOOGLE = /(^|\.)(google|googleapis|gstatic)\.[a-z.]+$/;
-const NAME = 'Pokaż mapę: Hala MOSiR Katowice';
+import { watchThirdParty } from '../utils/third-party';
 
-/**
- * Records requests to Google; the iframe itself is answered locally so the test does not depend
- * on the network (the request is still recorded).
- *
- * @param page Playwright page.
- */
-async function watchGoogle( page: Page ) {
-	const requests: string[] = [];
-	page.on( 'request', ( request ) => {
-		if ( GOOGLE.test( new URL( request.url() ).hostname ) ) {
-			requests.push( request.url() );
-		}
-	} );
-	await page.route( /^https:\/\/www\.google\.com\/maps/, ( route ) =>
-		route.fulfill( {
-			contentType: 'text/html',
-			body: '<title>map</title>',
-		} )
-	);
-	return requests;
-}
+const GROUP = '/?pw_styleguide=1&group=locations';
+const MAP_IFRAME = /^https:\/\/www\.google\.com\/maps/;
+const NAME = 'Pokaż mapę: Hala MOSiR Katowice';
 
 /**
  * The row with one Lokalizacja, the map and the film.
@@ -45,7 +25,7 @@ test.describe( 'Map facade (pw/locations)', () => {
 	test( 'requests nothing from Google before the click', async ( {
 		page,
 	} ) => {
-		const requests = await watchGoogle( page );
+		const requests = await watchThirdParty( page, MAP_IFRAME );
 
 		await page.goto( GROUP, { waitUntil: 'load' } );
 
@@ -78,7 +58,7 @@ test.describe( 'Map facade (pw/locations)', () => {
 	test( 'click swaps in the map iframe with a title and focuses it', async ( {
 		page,
 	} ) => {
-		const requests = await watchGoogle( page );
+		const requests = await watchThirdParty( page, MAP_IFRAME );
 		await page.goto( GROUP, { waitUntil: 'load' } );
 
 		await filmRow( page ).getByRole( 'button', { name: NAME } ).click();
@@ -107,7 +87,7 @@ test.describe( 'Map facade (pw/locations)', () => {
 		test( `${ key } on the button swaps in the map iframe`, async ( {
 			page,
 		} ) => {
-			await watchGoogle( page );
+			await watchThirdParty( page, MAP_IFRAME );
 			await page.goto( GROUP, { waitUntil: 'load' } );
 
 			const button = page

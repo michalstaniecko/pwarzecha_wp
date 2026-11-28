@@ -14,11 +14,10 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 
+import { watchThirdParty } from './utils/third-party';
+
 const STYLEGUIDE = '/?pw_styleguide=1';
 const WCAG_TAGS = [ 'wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa' ];
-// ADR 0008: third-party content only behind facades – the styleguide must not load any.
-const THIRD_PARTY =
-	/(^|\.)(google|googleapis|gstatic|googletagmanager|doubleclick|youtube|youtube-nocookie|ytimg)\.[a-z.]+$/;
 
 /**
  * Opens the styleguide and records console errors and third-party requests.
@@ -27,19 +26,14 @@ const THIRD_PARTY =
  */
 async function openStyleguide( page: Page ) {
 	const errors: string[] = [];
-	const thirdParty: string[] = [];
+	// ADR 0008: third-party content only behind facades – the styleguide must not load any.
+	const thirdParty = await watchThirdParty( page );
 	page.on( 'console', ( message ) => {
 		if ( message.type() === 'error' ) {
 			errors.push( message.text() );
 		}
 	} );
 	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
-	page.on( 'request', ( request ) => {
-		const { hostname } = new URL( request.url() );
-		if ( THIRD_PARTY.test( hostname ) ) {
-			thirdParty.push( request.url() );
-		}
-	} );
 
 	const response = await page.goto( STYLEGUIDE, { waitUntil: 'load' } );
 	const sections = await page
