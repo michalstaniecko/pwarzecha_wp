@@ -1,0 +1,146 @@
+<?php
+/**
+ * Styleguide group „Tekst ze zdjęciem” (#58): pw/text-media – photo right / left 4:3, no photo,
+ * 1:1 with a link (Trener), with CheckList (#59), with the age badge, on navy.
+ *
+ * @package PW
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_filter(
+	'pw/styleguide/groups',
+	static function ( array $groups ): array {
+		$groups[] = array(
+			'slug'      => 'text-media',
+			'title'     => 'Tekst ze zdjęciem',
+			'note'      => 'pw/text-media: sp-split (1 kolumna, od 900 px 7fr/5fr, --media-left 5fr/7fr), gap spacing 60/70, tekst w sp-prose, zdjęcie pw_photo() lazy 4:3 albo 1:1 (sp-photo--square), sp-link w sp-split__action (spacing 50). Bez zdjęcia albo media = brak – sp-split--text w content-size. Kolejność w DOM: tekst, zdjęcie (na telefonie tekst pierwszy). Wiersz z CheckList jest pusty w liście, dopóki nie ma pw/checklist-pair (#59).',
+			'order'     => 100,
+			'viewports' => array( 375 ),
+			'render'    => static function (): void {
+				$photo_id  = pw_sg_fixture_image( 'photo' );
+				$square_id = pw_sg_fixture_image( 'square' );
+				$link_page = get_posts(
+					array(
+						'post_type'   => 'page',
+						'post_status' => 'publish',
+						'numberposts' => 1,
+						'fields'      => 'ids',
+						'orderby'     => 'ID',
+						'order'       => 'ASC',
+					)
+				);
+
+				/**
+				 * Prints pw/text-media (through do_blocks()) with a Sekcja heading and the given inner blocks.
+				 *
+				 * @param array<string, mixed> $attrs Block attributes.
+				 * @param string               $id    naglowekId of the heading (unique on the page).
+				 * @param string               $title H2 text.
+				 * @param string               $inner Serialized inner blocks after the heading.
+				 */
+				$block = static function ( array $attrs, string $id, string $title, string $inner ): void {
+					$heading = '<!-- wp:pw/section-heading ' . wp_json_encode(
+						array(
+							'tytul'      => $title,
+							'naglowekId' => $id,
+						)
+					) . ' /-->';
+					$markup  = '<!-- wp:pw/text-media ' . wp_json_encode( $attrs ) . ' -->' . $heading . $inner . '<!-- /wp:pw/text-media -->';
+					echo '<div class="sg-demo__full">' . do_blocks( $markup ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
+				};
+
+				$paragraphs = static fn( string ...$texts ): string => implode(
+					'',
+					array_map( static fn( string $t ): string => '<!-- wp:paragraph --><p>' . esc_html( $t ) . '</p><!-- /wp:paragraph -->', $texts )
+				);
+
+				$intro = $paragraphs(
+					'Na zajęciach uczysz się, jak rozpoznać zagrożenie, zachować spokój i bezpiecznie wyjść z trudnej sytuacji. Ćwiczymy w parach, w kontrolowanych warunkach, z rozgrzewką i asekuracją.',
+					'Nie potrzebujesz doświadczenia ani kondycji – zaczynasz od podstaw, a trener dopasowuje tempo do grupy.'
+				);
+
+				pw_sg_row( 'Zdjęcie po prawej, 4:3', 'prawo' );
+				$block( array( 'zdjecieId' => $photo_id ), 'pw-h-sg5801', 'Samoobrona dla dorosłych', $intro );
+				pw_sg_row_end();
+
+				pw_sg_row( 'Zdjęcie po lewej, 4:3, z listą i H3', 'lewo' );
+				$block(
+					array(
+						'media'     => 'lewo',
+						'zdjecieId' => $photo_id,
+					),
+					'pw-h-sg5802',
+					'Program zajęć',
+					'<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Pierwszy miesiąc</h3><!-- /wp:heading -->'
+						. $paragraphs( 'Zaczynamy od postawy, poruszania się i uwalniania z chwytów.' )
+						. '<!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>uwolnienia z chwytów za nadgarstek i ubranie</li><!-- /wp:list-item --><!-- wp:list-item --><li>bezpieczne padanie</li><!-- /wp:list-item --><!-- wp:list-item --><li>praca z dystansem i głosem</li><!-- /wp:list-item --></ul><!-- /wp:list -->'
+				);
+				pw_sg_row_end();
+
+				pw_sg_row( 'Bez zdjęcia (sp-split--text, szerokość do czytania)', 'brak' );
+				$block(
+					array( 'media' => 'brak' ),
+					'pw-h-sg5803',
+					'Jak liczymy cenę',
+					$paragraphs(
+						'Karnet obejmuje wszystkie zajęcia Twojej grupy w danym miesiącu. Nieobecności nie przechodzą na kolejny miesiąc, ale możesz odrobić zajęcia w innej grupie.',
+						'Pierwszy trening jest zawsze bezpłatny.'
+					)
+				);
+				pw_sg_row_end();
+
+				pw_sg_row( 'Trener: zdjęcie 1:1 z linkiem „Więcej o trenerze”', 'trener' );
+				$block(
+					array(
+						'zdjecieId'    => $square_id,
+						'proporcja'    => '1:1',
+						'linkTekst'    => 'Więcej o trenerze',
+						'linkStronaId' => (int) ( $link_page[0] ?? 0 ),
+					),
+					'pw-h-sg5804',
+					'Trener',
+					$paragraphs( 'Instruktor samoobrony z kilkunastoletnim doświadczeniem w pracy z dziećmi, młodzieżą i dorosłymi. Prowadzi zajęcia w Chorzowie i Katowicach.' )
+				);
+				pw_sg_row_end();
+
+				pw_sg_row( 'Z CheckList ❌/✅ (pw/checklist-pair, #59)', 'checklist' );
+				$block(
+					array( 'zdjecieId' => $photo_id ),
+					'pw-h-sg5805',
+					'Czego uczymy, a czego nie',
+					$paragraphs( 'Uczymy reagowania, nie walki dla sportu.' ) . '<!-- wp:pw/checklist-pair /-->'
+				);
+				pw_sg_row_end();
+
+				pw_sg_row( 'Z plakietką wieku (akapit, styl „Plakietka”)', 'plakietka' );
+				$block(
+					array(
+						'media'     => 'lewo',
+						'zdjecieId' => $photo_id,
+					),
+					'pw-h-sg5806',
+					'Zajęcia dla dzieci',
+					'<!-- wp:paragraph {"className":"is-style-badge-quiet"} --><p class="is-style-badge-quiet">7–12 lat</p><!-- /wp:paragraph -->'
+						. $paragraphs( 'Zabawa ruchowa, koordynacja i zasady bezpiecznego zachowania w szkole i na podwórku.' )
+				);
+				pw_sg_row_end();
+
+				pw_sg_row( 'Na granacie', 'navy', 'navy' );
+				$block(
+					array(
+						'zdjecieId'    => $square_id,
+						'proporcja'    => '1:1',
+						'linkTekst'    => 'Więcej o trenerze',
+						'linkStronaId' => (int) ( $link_page[0] ?? 0 ),
+					),
+					'pw-h-sg5807',
+					'Trener na granacie',
+					$intro
+				);
+				pw_sg_row_end();
+			},
+		);
+		return $groups;
+	}
+);
