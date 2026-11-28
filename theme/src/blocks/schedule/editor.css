@@ -1,0 +1,4 @@
+/* pw/schedule (#71) in the editor: links of the server preview do not navigate away. */
+.wp-block-pw-schedule .sp-schedule__more a {
+	pointer-events: none;
+}
