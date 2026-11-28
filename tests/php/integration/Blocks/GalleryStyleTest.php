@@ -78,6 +78,35 @@ class GalleryStyleTest extends BlockTestCase {
 	}
 
 	/**
+	 * Only images of a gallery lose a saved lightbox; a standalone image keeps its attributes.
+	 */
+	public function test_a_standalone_image_keeps_its_saved_lightbox_attribute(): void {
+		$parsed = array(
+			'blockName'    => 'core/image',
+			'attrs'        => array( 'lightbox' => array( 'enabled' => true ) ),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		);
+
+		$this->assertSame( $parsed, apply_filters( 'render_block_data', $parsed, $parsed, null ) );
+	}
+
+	/**
+	 * The gallery stylesheet is not part of the shared stylesheet: it loads with core/gallery.
+	 */
+	public function test_gallery_styles_load_only_with_a_gallery(): void {
+		$this->assertStringNotContainsString( 'sp-gallery', (string) file_get_contents( get_theme_file_path( 'build/styles/index.css' ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+		$this->assertStringContainsString( 'sp-gallery', (string) file_get_contents( get_theme_file_path( 'build/styles/blocks/gallery.css' ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+
+		wp_dequeue_style( 'pw-gallery' );
+		do_blocks( '<!-- wp:paragraph --><p>Bez galerii</p><!-- /wp:paragraph -->' );
+		$this->assertFalse( wp_style_is( 'pw-gallery', 'enqueued' ), 'no gallery rendered' );
+		do_blocks( self::gallery_markup( 1 ) );
+		$this->assertTrue( wp_style_is( 'pw-gallery', 'enqueued' ) );
+	}
+
+	/**
 	 * Settings that break the DS grid (gap, spacing, border, colours) are not offered; only
 	 * the wide alignment of a Sekcja; new galleries do not link their photos.
 	 */
