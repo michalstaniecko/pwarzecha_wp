@@ -23,9 +23,8 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import icons from '../../../build/icons.json';
-import IconPicker from '../../editor/components/IconPicker.js';
-import { IKONY } from '../icon-tile/ikony.js';
+import IconPicker, { iconSvg } from '../../editor/components/IconPicker.js';
+import { IKONY } from '../../shared/ikony.js';
 import { ctaTarget } from '../../shared/cta-target.js';
 import { countHeroes } from './hero.js';
 import './editor.css';
@@ -43,7 +42,7 @@ const ZRODLA = [
 ];
 
 function Icon( { name } ) {
-	const svg = icons.find( ( icon ) => icon.name === name )?.svg;
+	const svg = iconSvg( name );
 	return svg ? (
 		<span
 			// Trusted SVG from the theme's own icon manifest.

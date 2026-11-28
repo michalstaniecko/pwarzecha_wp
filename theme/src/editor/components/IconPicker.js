@@ -10,6 +10,15 @@ import { RawHTML, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import icons from '../../../build/icons.json';
 import { filterIcons } from './filter-icons.js';
+import { findIconSvg } from './icon-svg.js';
+
+/**
+ * SVG markup of a manifest icon for editor previews ('' for an unknown name).
+ *
+ * @param {string|undefined} name Manifest name.
+ * @return {string} SVG.
+ */
+export const iconSvg = ( name ) => findIconSvg( icons, name );
 
 /**
  * @param {Object}                 props

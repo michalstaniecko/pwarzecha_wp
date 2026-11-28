@@ -16,8 +16,7 @@ import {
 	TextControl,
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import icons from '../../../build/icons.json';
-import IconPicker from '../../editor/components/IconPicker.js';
+import IconPicker, { iconSvg } from '../../editor/components/IconPicker.js';
 import {
 	MAX_AKCJE,
 	addAkcja,
@@ -26,7 +25,7 @@ import {
 	removeAkcja,
 	updateAkcja,
 } from './akcje.js';
-import { IKONY } from './ikony.js';
+import { IKONY } from '../../shared/ikony.js';
 
 const TYPY = [
 	{ value: 'telefon', label: __( 'Telefon (z Danych strony)', 'pw-theme' ) },
@@ -90,7 +89,7 @@ function AkcjaFields( { akcja, index, onChange, onRemove } ) {
 export default function Edit( { attributes, setAttributes } ) {
 	const { ikona, tytul, tekst } = attributes;
 	const akcje = Array.isArray( attributes.akcje ) ? attributes.akcje : [];
-	const svg = icons.find( ( icon ) => icon.name === ikona )?.svg;
+	const svg = iconSvg( ikona );
 	const setAkcje = ( next ) => setAttributes( { akcje: next } );
 	const previews = akcje
 		.slice( 0, MAX_AKCJE )
