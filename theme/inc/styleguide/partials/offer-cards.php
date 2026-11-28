@@ -73,12 +73,15 @@ add_filter(
 				 *
 				 * @param string[] $cards Serialized cards.
 				 */
-				$grid = static function ( array $cards ) use ( $lokalizacje ): void {
+				$grid = static function ( array $cards, string $tlo = '' ) use ( $lokalizacje ): void {
 					pw_sg_with_data(
 						'lokalizacje',
 						$lokalizacje,
-						static function () use ( $cards ): void {
+						static function () use ( $cards, $tlo ): void {
 							$markup = '<!-- wp:pw/offer-cards -->' . implode( '', $cards ) . '<!-- /wp:pw/offer-cards -->';
+							if ( '' !== $tlo ) {
+								$markup = '<!-- wp:pw/section {"tlo":"' . $tlo . '"} -->' . $markup . '<!-- /wp:pw/section -->';
+							}
 							echo '<div class="sg-demo__full">' . do_blocks( $markup ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
 						}
 					);
@@ -211,9 +214,7 @@ add_filter(
 				pw_sg_row_end();
 
 				pw_sg_row( 'Na jasnym tle sekcji (cień zamiast ramki)', 'light' );
-				echo '<div class="sp-section sp-section--light sg-demo__full">'; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup.
-				$grid( $oferty );
-				echo '</div>';
+				$grid( $oferty, 'light' );
 				pw_sg_row_end();
 			},
 		);

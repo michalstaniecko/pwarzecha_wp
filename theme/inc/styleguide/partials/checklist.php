@@ -51,7 +51,7 @@ add_filter(
 				pw_sg_row_end();
 
 				pw_sg_row( 'Para na jasnej sekcji', 'para-light' );
-				echo do_blocks( '<!-- wp:group {"className":"sp-section sp-section--light","backgroundColor":"neutral-100"} --><div class="wp-block-group sp-section sp-section--light has-neutral-100-background-color has-background">' . $pair( $no, $yes ) . '</div><!-- /wp:group -->' ); // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
+				echo '<div class="sg-demo__full">' . do_blocks( '<!-- wp:pw/section {"tlo":"light"} -->' . $pair( $no, $yes ) . '<!-- /wp:pw/section -->' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
 				pw_sg_row_end();
 
 				pw_sg_row( 'Para z pustą kolumną (✗ ukryta)', 'pusta-kolumna' );

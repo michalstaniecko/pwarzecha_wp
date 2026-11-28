@@ -27,8 +27,11 @@ add_filter(
 				 * @param string   $kolumny `3` | `4`.
 				 * @param string[] $tiles   Serialized inner blocks.
 				 */
-				$grid = static function ( string $kolumny, array $tiles ): void {
+				$grid = static function ( string $kolumny, array $tiles, string $tlo = '' ): void {
 					$markup = '<!-- wp:pw/tiles {"kolumny":"' . $kolumny . '"} -->' . implode( '', $tiles ) . '<!-- /wp:pw/tiles -->';
+					if ( '' !== $tlo ) {
+						$markup = '<!-- wp:pw/section {"tlo":"' . $tlo . '"} -->' . $markup . '<!-- /wp:pw/section -->';
+					}
 					echo '<div class="sg-demo__full">' . do_blocks( $markup ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
 				};
 
@@ -160,11 +163,8 @@ add_filter(
 						);
 						pw_sg_row_end();
 
-						pw_sg_row( 'Na jasnej Sekcji (sp-section--light): cień, bez ramki', 'icon-light' );
-						// Stand-in for pw/section light (#55): only the context class and its background.
-						echo '<div class="sg-demo__full sp-section sp-section--light" style="padding: var(--wp--preset--spacing--40); background: var(--wp--preset--color--neutral-100);">';
-						$grid( '3', $info );
-						echo '</div>';
+						pw_sg_row( 'Na jasnej Sekcji (pw/section light): cień, bez ramki', 'icon-light' );
+						$grid( '3', $info, 'light' );
 						pw_sg_row_end();
 
 						pw_sg_row( 'Kafelki z ikoną na granacie', 'icon-navy', 'navy' );
