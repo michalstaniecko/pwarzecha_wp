@@ -1,7 +1,7 @@
 <?php
 /**
  * Styleguide group „Tekst ze zdjęciem” (#58): pw/text-media – photo right / left 4:3, no photo,
- * 1:1 with a link (Trener), with CheckList (#59), with the age badge, on navy.
+ * 1:1 with a link (Trener), with CheckList (#59), with the age badge, with Social (#74), on navy.
  *
  * @package PW
  */
@@ -138,6 +138,25 @@ add_filter(
 						. $paragraphs( 'Zabawa ruchowa, koordynacja i zasady bezpiecznego zachowania w szkole i na podwórku.' )
 				);
 				pw_sg_row_end();
+
+				pw_sg_with_data(
+					'kontakt',
+					array(
+						'facebook'  => 'https://www.facebook.com/example',
+						'instagram' => 'https://www.instagram.com/example',
+						'youtube'   => 'https://www.youtube.com/@example',
+					),
+					static function () use ( $block, $paragraphs ): void {
+						pw_sg_row( 'Bez zdjęcia z Social (pw/social, #74; Kontakt)', 'social' );
+						$block(
+							array( 'media' => 'brak' ),
+							'pw-h-sg5809',
+							'Znajdziesz nas też tutaj',
+							$paragraphs( 'Zdjęcia z treningów i krótkie filmy z ćwiczeń publikujemy w mediach społecznościowych.' ) . '<!-- wp:pw/social /-->'
+						);
+						pw_sg_row_end();
+					}
+				);
 
 				pw_sg_row( 'Na granacie', 'navy', 'navy' );
 				$block(
