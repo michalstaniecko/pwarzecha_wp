@@ -10,8 +10,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Button row of the Hero: primary CTA and the phone button (`sp-btn--phone`).
  *
- * The CTA target is pw_contact_target() for `ctaCel` `auto` (or empty), otherwise the URL typed by
- * the editor. The number always comes from Dane strony; no number = no phone button.
+ * The CTA target is pw_cta_href( `ctaCel` ): pw_contact_target() for `auto` or empty, otherwise the
+ * URL typed by the editor. The number always comes from Dane strony; no number = no phone button.
  *
  * @param array<string, mixed> $attributes Block attributes.
  * @return string Escaped `sp-btn-row`, '' without buttons.
@@ -20,15 +20,14 @@ function pw_hero_buttons( array $attributes ): string {
 	$buttons = '';
 	$text    = trim( (string) ( $attributes['ctaTekst'] ?? '' ) );
 	if ( false !== ( $attributes['ctaPokaz'] ?? true ) && '' !== $text ) {
-		$target   = trim( (string) ( $attributes['ctaCel'] ?? 'auto' ) );
 		$buttons .= pw_button(
 			array(
 				'text' => $text,
-				'href' => '' === $target || 'auto' === $target ? pw_contact_target() : $target,
+				'href' => pw_cta_href( (string) ( $attributes['ctaCel'] ?? 'auto' ) ),
 			)
 		);
 	}
-	$telefon = trim( pw_kontakt_pole( 'telefon' ) );
+	$telefon = trim( pw_kontakt()['telefon'] );
 	if ( false !== ( $attributes['telefonPokaz'] ?? true ) && '' !== pw_tel_href( $telefon ) ) {
 		$buttons .= pw_button(
 			array(

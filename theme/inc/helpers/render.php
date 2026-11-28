@@ -288,6 +288,17 @@ function pw_contact_target( ?int $post_id = null ): string {
 }
 
 /**
+ * Href of a CTA button with a target attribute (`ctaCel`, `umowCel`): `auto` or empty →
+ * pw_contact_target(), otherwise the URL typed by the editor (escaped by the caller).
+ *
+ * @param string $cel Target attribute.
+ */
+function pw_cta_href( string $cel ): string {
+	$cel = trim( $cel );
+	return '' === $cel || 'auto' === $cel ? pw_contact_target() : $cel;
+}
+
+/**
  * Whether block markup contains a block, looking into synced patterns (`core/block` refs).
  *
  * @param string     $content    Block markup.

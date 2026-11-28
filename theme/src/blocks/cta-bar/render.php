@@ -16,13 +16,12 @@ $pw_kontakt = pw_kontakt();
 $pw_buttons = array();
 
 if ( ! empty( $attributes['umowPokaz'] ) ) {
-	$pw_cel       = trim( (string) ( $attributes['umowCel'] ?? 'auto' ) );
 	$pw_umow      = trim( (string) ( $attributes['umowTekst'] ?? '' ) );
 	$pw_buttons[] = pw_button(
 		array(
 			'variant' => 'primary',
 			'text'    => '' !== $pw_umow ? $pw_umow : __( 'Umów pierwszy trening', 'pw-theme' ),
-			'href'    => '' === $pw_cel || 'auto' === $pw_cel ? pw_contact_target() : $pw_cel,
+			'href'    => pw_cta_href( (string) ( $attributes['umowCel'] ?? 'auto' ) ),
 		)
 	);
 }

@@ -94,4 +94,16 @@ class ContactTargetTest extends WP_UnitTestCase {
 
 		$this->assertSame( home_url( '/kontakt/#kontakt' ) . '?z=' . $id, pw_contact_target( $id ) );
 	}
+
+	public function test_cta_target_auto_or_empty_is_the_contact_target(): void {
+		$id = $this->page( '<!-- wp:pw/contact /-->' );
+		$this->go_to( get_permalink( $id ) );
+
+		$this->assertSame( '#kontakt', pw_cta_href( 'auto' ) );
+		$this->assertSame( '#kontakt', pw_cta_href( '  ' ) );
+	}
+
+	public function test_cta_target_typed_by_the_editor_is_kept(): void {
+		$this->assertSame( '/zapisy/', pw_cta_href( ' /zapisy/ ' ) );
+	}
 }
