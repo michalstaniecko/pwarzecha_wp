@@ -1,0 +1,84 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/hero",
+	"title": "Hero",
+	"category": "pw",
+	"icon": "cover-image",
+	"description": "Początek strony z jedynym H1: zdjęcie-tło albo jasne tło, lead, przycisk kontaktu, telefon z Danych strony i linijka „Pierwszy trening jest zawsze bezpłatny”.",
+	"keywords": [ "hero", "h1", "nagłówek strony", "baner" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"media": {
+			"type": "string",
+			"enum": [ "zdjecie", "brak" ],
+			"default": "zdjecie"
+		},
+		"zdjecieId": {
+			"type": "integer",
+			"default": 0
+		},
+		"rozmiar": {
+			"type": "string",
+			"enum": [ "standard", "duzy" ],
+			"default": "standard"
+		},
+		"nadtytul": {
+			"type": "string",
+			"default": ""
+		},
+		"tytul": {
+			"type": "string",
+			"default": ""
+		},
+		"lead": {
+			"type": "string",
+			"default": ""
+		},
+		"ctaPokaz": {
+			"type": "boolean",
+			"default": true
+		},
+		"ctaTekst": {
+			"type": "string",
+			"default": "Umów pierwszy trening"
+		},
+		"ctaCel": {
+			"type": "string",
+			"default": "auto"
+		},
+		"telefonPokaz": {
+			"type": "boolean",
+			"default": true
+		},
+		"linijkaPokaz": {
+			"type": "boolean",
+			"default": true
+		},
+		"linijkaTekst": {
+			"type": "string",
+			"default": "Pierwszy trening jest zawsze bezpłatny"
+		},
+		"linijkaIkona": {
+			"type": "string",
+			"default": "gift"
+		},
+		"meta": {
+			"type": "string",
+			"default": ""
+		},
+		"zrodlo": {
+			"type": "string",
+			"enum": [ "wlasne", "strona-wpisow", "wyszukiwanie" ],
+			"default": "wlasne"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
