@@ -14,7 +14,7 @@ add_filter(
 		$groups[] = array(
 			'slug'      => 'text-media',
 			'title'     => 'Tekst ze zdjęciem',
-			'note'      => 'pw/text-media: sp-split (1 kolumna, od 900 px 7fr/5fr, --media-left 5fr/7fr), gap spacing 60/70, tekst w sp-prose, zdjęcie pw_photo() lazy 4:3 albo 1:1 (sp-photo--square), sp-link w sp-split__action (spacing 50). Bez zdjęcia albo media = brak – sp-split--text w content-size. Kolejność w DOM: tekst, zdjęcie (na telefonie tekst pierwszy). Wiersz z CheckList jest pusty w liście, dopóki nie ma pw/checklist-pair (#59).',
+			'note'      => 'pw/text-media: sp-split (1 kolumna, od 900 px 7fr/5fr, --media-left 5fr/7fr), gap spacing 60/70, tekst w sp-prose, zdjęcie pw_photo() lazy 4:3 albo 1:1 (sp-photo--square), sp-link w sp-split__action (spacing 50). Bez zdjęcia albo media = brak – sp-split--text w content-size. Kolejność w DOM: tekst, zdjęcie (na telefonie tekst pierwszy). Z CheckList (#59) obok zdjęcia kolumny listy zawsze jedna pod drugą; bez zdjęcia – dwie od 720 px.',
 			'order'     => 100,
 			'viewports' => array( 375 ),
 			'render'    => static function (): void {
@@ -59,6 +59,15 @@ add_filter(
 					'Na zajęciach uczysz się, jak rozpoznać zagrożenie, zachować spokój i bezpiecznie wyjść z trudnej sytuacji. Ćwiczymy w parach, w kontrolowanych warunkach, z rozgrzewką i asekuracją.',
 					'Nie potrzebujesz doświadczenia ani kondycji – zaczynasz od podstaw, a trener dopasowuje tempo do grupy.'
 				);
+
+				$list      = static fn( string $kind, array $items ): string => '<!-- wp:list {"className":"is-style-check-' . $kind . '"} --><ul class="wp-block-list is-style-check-' . $kind . '">'
+					. implode( '', array_map( static fn( string $i ): string => '<!-- wp:list-item --><li>' . esc_html( $i ) . '</li><!-- /wp:list-item -->', $items ) )
+					. '</ul><!-- /wp:list -->';
+				$h3        = static fn( string $text ): string => '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">' . esc_html( $text ) . '</h3><!-- /wp:heading -->';
+				$checklist = '<!-- wp:pw/checklist-pair -->'
+					. $h3( 'Czego unikamy' ) . $list( 'no', array( 'Sparingów bez przygotowania', 'Ćwiczeń „na siłę”' ) )
+					. $h3( 'Co robimy' ) . $list( 'yes', array( 'Zaczynamy od techniki', 'Pracujemy w dobranych parach' ) )
+					. '<!-- /wp:pw/checklist-pair -->';
 
 				pw_sg_row( 'Zdjęcie po prawej, 4:3', 'prawo' );
 				$block( array( 'zdjecieId' => $photo_id ), 'pw-h-sg5801', 'Samoobrona dla dorosłych', $intro );
@@ -109,8 +118,12 @@ add_filter(
 					array( 'zdjecieId' => $photo_id ),
 					'pw-h-sg5805',
 					'Czego uczymy, a czego nie',
-					$paragraphs( 'Uczymy reagowania, nie walki dla sportu.' ) . '<!-- wp:pw/checklist-pair /-->'
+					$paragraphs( 'Uczymy reagowania, nie walki dla sportu.' ) . $checklist
 				);
+				pw_sg_row_end();
+
+				pw_sg_row( 'Bez zdjęcia z CheckList (dwie kolumny)', 'checklist-brak' );
+				$block( array( 'media' => 'brak' ), 'pw-h-sg5808', 'Nasze zasady', $checklist );
 				pw_sg_row_end();
 
 				pw_sg_row( 'Z plakietką wieku (akapit, styl „Plakietka”)', 'plakietka' );
