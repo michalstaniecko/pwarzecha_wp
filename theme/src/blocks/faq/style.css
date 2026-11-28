@@ -45,8 +45,8 @@
 	display: grid;
 	flex: none;
 	place-items: center;
-	width: calc(var(--wp--custom--size--icon) * 1.8);
-	height: calc(var(--wp--custom--size--icon) * 1.8);
+	width: var(--wp--custom--size--icon-chip);
+	height: var(--wp--custom--size--icon-chip);
 	border-radius: var(--wp--custom--radius--full);
 	background: var(--sp-icon-bg);
 	color: var(--sp-icon);

@@ -24,8 +24,8 @@
 }
 
 .sp-news__date .sp-icon {
-	width: 16px;
-	height: 16px;
+	width: var(--wp--custom--size--icon-small);
+	height: var(--wp--custom--size--icon-small);
 	color: var(--sp-icon);
 }
 
@@ -41,14 +41,14 @@
 	color: inherit;
 	text-decoration: none;
 	background-image: linear-gradient(currentcolor, currentcolor);
-	background-size: 0 2px;
+	background-size: 0 var(--wp--custom--border--control);
 	background-repeat: no-repeat;
 	background-position: 0 100%;
 	transition: background-size 0.2s ease;
 }
 
 .sp-news__title a:hover {
-	background-size: 100% 2px;
+	background-size: 100% var(--wp--custom--border--control);
 }
 
 .sp-news__lead {

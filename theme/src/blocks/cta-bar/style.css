@@ -20,7 +20,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
-	max-width: 640px;
+	max-width: var(--wp--custom--width--cta-copy);
 }
 
 .sp-cta-band__text p {

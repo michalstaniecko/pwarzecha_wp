@@ -226,7 +226,8 @@
 			"radius": {
 				"small": "4px",
 				"medium": "8px",
-				"full": "999px"
+				"full": "999px",
+				"x-small": "2px"
 			},
 			"border": {
 				"hairline": "1px",
@@ -241,7 +242,10 @@
 			},
 			"hero-min-height-large": "620px",
 			"spacing": {
-				"10": "4px"
+				"5": "2px",
+				"10": "4px",
+				"15": "6px",
+				"25": "10px"
 			},
 			"size": {
 				"target": "48px",
@@ -250,12 +254,33 @@
 				"icon": "20px",
 				"icon-large": "28px",
 				"icon-box": "56px",
-				"rule": "32px"
+				"rule": "32px",
+				"dot": "10px",
+				"icon-compact": "18px",
+				"icon-toggle": "26px",
+				"icon-play": "32px",
+				"icon-chip": "36px",
+				"logo-small": "40px",
+				"logo": "48px",
+				"logo-large": "64px",
+				"header": "64px",
+				"header-large": "80px",
+				"target-large": "56px",
+				"play": "76px",
+				"contact-row": "88px"
+			},
+			"width": {
+				"column": "260px",
+				"dropdown": "300px",
+				"cta-copy": "640px",
+				"hero-copy": "680px"
 			},
 			"offset": {
 				"underline": "3px",
 				"underline-large": "4px",
-				"focus": "3px"
+				"focus": "3px",
+				"logo-tag": "5px",
+				"nav-caret": "30px"
 			},
 			"prose": {
 				"flow": "1em",
@@ -328,6 +353,10 @@
 					"fontWeight": 700,
 					"lineHeight": 1.4,
 					"letterSpacing": "0.08em"
+				},
+				"logo-tag": {
+					"fontSize": "0.690625rem",
+					"fontSizeCompact": "0.625625rem"
 				},
 				"meta": {
 					"fontFamily": "var(--wp--preset--font-family--source-sans-3)",

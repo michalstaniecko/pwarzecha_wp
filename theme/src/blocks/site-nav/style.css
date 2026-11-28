@@ -20,7 +20,7 @@
 	align-items: center;
 	gap: var(--wp--preset--spacing--30);
 	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
-	min-height: 64px;
+	min-height: var(--wp--custom--size--header);
 	margin-inline: auto;
 	padding: 0 var(--wp--preset--spacing--40);
 }
@@ -56,11 +56,11 @@
 	content: "";
 	position: absolute;
 	right: var(--wp--preset--spacing--40);
-	bottom: 4px;
+	bottom: var(--wp--custom--spacing--10);
 	left: var(--wp--preset--spacing--40);
 	height: var(--wp--custom--border--accent);
 	background: var(--wp--preset--color--primary);
-	border-radius: calc(var(--wp--custom--radius--small) / 2);
+	border-radius: var(--wp--custom--radius--x-small);
 }
 
 /* ---------- Main menu (desktop) ---------- */
@@ -71,7 +71,7 @@
 .sp-nav > ul {
 	display: flex;
 	align-items: center;
-	gap: calc(var(--wp--custom--spacing--10) / 2);
+	gap: var(--wp--custom--spacing--5);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -84,7 +84,7 @@
 	align-items: center;
 	gap: var(--wp--custom--spacing--10);
 	min-height: var(--wp--custom--size--target);
-	padding: 0 calc(var(--wp--preset--spacing--20) + var(--wp--custom--border--control));
+	padding: 0 var(--wp--custom--spacing--25);
 	color: var(--wp--preset--color--base);
 	font-size: var(--wp--preset--font-size--medium);
 	font-weight: 600;
@@ -104,16 +104,16 @@
 .sp-nav__group > summary::after {
 	content: "";
 	position: absolute;
-	right: 10px;
-	bottom: 4px;
-	left: 10px;
+	right: var(--wp--custom--spacing--25);
+	bottom: var(--wp--custom--spacing--10);
+	left: var(--wp--custom--spacing--25);
 	height: var(--wp--custom--border--accent);
 	background: transparent;
-	border-radius: calc(var(--wp--custom--radius--small) / 2);
+	border-radius: var(--wp--custom--radius--x-small);
 }
 
 .sp-nav__group > summary::after {
-	right: 30px;
+	right: var(--wp--custom--offset--nav-caret);
 }
 
 .sp-nav__link:where(:hover)::after,
@@ -149,10 +149,10 @@
 	--sp-fg: var(--wp--preset--color--contrast);
 	--sp-focus: var(--wp--preset--color--primary);
 	position: absolute;
-	top: calc(100% + 12px);
+	top: calc(100% + var(--wp--preset--spacing--30));
 	left: 0;
 	z-index: 11;
-	min-width: 300px;
+	min-width: var(--wp--custom--width--dropdown);
 	margin: 0;
 	padding: var(--wp--preset--spacing--20);
 	list-style: none;
@@ -167,7 +167,7 @@
 	align-items: center;
 	gap: var(--wp--preset--spacing--30);
 	min-height: var(--wp--custom--size--target);
-	padding: calc(var(--wp--preset--spacing--20) + var(--wp--custom--border--control)) var(--wp--preset--spacing--30);
+	padding: var(--wp--custom--spacing--25) var(--wp--preset--spacing--30);
 	color: var(--wp--preset--color--primary);
 	text-decoration: none;
 	border-radius: var(--wp--custom--radius--small);
@@ -180,7 +180,7 @@
 .sp-nav__sub a > span {
 	display: flex;
 	flex-direction: column;
-	gap: calc(var(--wp--custom--spacing--10) / 2);
+	gap: var(--wp--custom--spacing--5);
 	margin-right: auto;
 }
 
@@ -195,8 +195,8 @@
 }
 
 .sp-nav__sub a .sp-icon {
-	width: 18px;
-	height: 18px;
+	width: var(--wp--custom--size--icon-compact);
+	height: var(--wp--custom--size--icon-compact);
 	color: var(--wp--preset--color--accent-dark);
 }
 
@@ -223,8 +223,8 @@
 }
 
 .sp-menu > summary .sp-icon {
-	width: 26px;
-	height: 26px;
+	width: var(--wp--custom--size--icon-toggle);
+	height: var(--wp--custom--size--icon-toggle);
 }
 
 .sp-menu .sp-menu__close,
@@ -247,7 +247,7 @@
 	left: 0;
 	display: flex;
 	flex-direction: column;
-	height: calc(100dvh - 64px);
+	height: calc(100dvh - var(--wp--custom--size--header));
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
 	overflow-y: auto;
 	overscroll-behavior: contain;
@@ -266,7 +266,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	min-height: 56px;
+	min-height: var(--wp--custom--size--target-large);
 	padding: 0 var(--wp--custom--spacing--10);
 	color: var(--wp--preset--color--base);
 	font-size: var(--wp--preset--font-size--large);
@@ -338,7 +338,7 @@
 	font-size: var(--wp--custom--typography--badge--font-size);
 	font-variation-settings: "wdth" 112;
 	font-weight: 700;
-	letter-spacing: 0.14em;
+	letter-spacing: var(--wp--custom--typography--eyebrow--letter-spacing);
 	text-transform: uppercase;
 }
 
@@ -356,7 +356,7 @@
 
 	.sp-header__bar {
 		gap: var(--wp--preset--spacing--40);
-		min-height: 80px;
+		min-height: var(--wp--custom--size--header-large);
 	}
 
 	.sp-nav {

@@ -41,7 +41,7 @@
 	flex: none;
 	width: var(--wp--custom--size--icon-small);
 	height: var(--wp--custom--size--icon-small);
-	margin: 0 calc(var(--wp--preset--spacing--30) / 2);
+	margin: 0 var(--wp--custom--spacing--15);
 	background: var(--sp-muted);
 	mask: var(--sp-chev) center / var(--wp--custom--size--icon-small) no-repeat;
 }
