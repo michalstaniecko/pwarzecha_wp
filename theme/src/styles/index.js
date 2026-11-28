@@ -12,3 +12,4 @@ import './prose.css';
 import './blocks.css';
 import './icons.css';
 import './checklist.css';
+import './blocks/gallery.css';
