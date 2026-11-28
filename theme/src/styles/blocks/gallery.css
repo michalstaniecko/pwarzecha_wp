@@ -1,0 +1,73 @@
+/*
+ * Galeria (#65, DS bundle B:692–695): core/gallery with `.sp-gallery` (inc/helpers/gallery.php).
+ * Grid of 4:3 photos, 2 columns, 3 from a 760 px container (exception to `sp-grid`); the last
+ * row stays left-aligned. Columns, crop and aspect ratio saved in the block are ignored.
+ *
+ * Selectors start with the full core chain (`.wp-block-gallery.has-nested-images`) to outweigh
+ * the core gallery stylesheet. `!important` only where core wins otherwise: per-image widths use `:not(#individual-image)`
+ * (ID weight) and the gallery aspect ratio is an inline style on every <img>.
+ *
+ * Captions: hidden in a Sekcja, under the photo elsewhere (`sp-prose`, DS B:730).
+ */
+.wp-block-gallery.has-nested-images.sp-gallery {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--30);
+	align-items: start;
+}
+
+@container (min-width: 760px) {
+
+	.wp-block-gallery.has-nested-images.sp-gallery {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--wp--preset--spacing--40);
+	}
+}
+
+.wp-block-gallery.has-nested-images.sp-gallery > figure.wp-block-image {
+	width: auto !important;
+	margin: 0 !important;
+	display: block;
+}
+
+.wp-block-gallery.has-nested-images.sp-gallery > figure.wp-block-image::before {
+	content: none;
+}
+
+.wp-block-gallery.has-nested-images.sp-gallery > figure.wp-block-image > a {
+	display: block;
+}
+
+.wp-block-gallery.has-nested-images.sp-gallery > figure.wp-block-image img {
+	display: block;
+	width: 100% !important;
+	height: auto !important;
+	aspect-ratio: var(--wp--custom--ratio--photo) !important;
+	object-fit: cover !important;
+	object-position: 50% 30%;
+	border-radius: var(--wp--custom--radius--small);
+	background: var(--wp--preset--color--neutral-300);
+}
+
+.wp-block-gallery.has-nested-images.sp-gallery > figure.wp-block-image figcaption,
+.wp-block-gallery.has-nested-images.sp-gallery > figcaption.blocks-gallery-caption {
+	position: static;
+	margin: var(--wp--preset--spacing--20) 0 0;
+	padding: 0;
+	overflow: visible;
+	background: none;
+	color: var(--sp-muted);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+	text-align: start;
+	text-shadow: none;
+}
+
+.wp-block-gallery.has-nested-images.sp-gallery > figcaption.blocks-gallery-caption {
+	grid-column: 1 / -1;
+}
+
+.sp-section .wp-block-gallery.has-nested-images.sp-gallery > figure.wp-block-image figcaption,
+.sp-section .wp-block-gallery.has-nested-images.sp-gallery > figcaption.blocks-gallery-caption {
+	display: none;
+}
