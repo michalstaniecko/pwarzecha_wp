@@ -1,0 +1,87 @@
+/*
+ * Check lists ✓ / ✗ (DS bundle B:274–282, #59): core/list styles `check-yes` / `check-no`
+ * get `sp-checklist sp-checklist--yes|no` and a `__mark` per item on the front
+ * (theme/inc/helpers/checklist.php). Global, because single lists live in post content
+ * (`sp-prose`), not only in pw/checklist-pair.
+ *
+ * Exception to the DS: the item is not a flex row (DS `li { display: flex }`) – the mark is
+ * positioned in the item's start padding, so inline text (strong, links) stays one flow.
+ */
+.wp-block-list.sp-checklist {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	margin-inline: 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(.sp-checklist) {
+	margin-block: 0;
+}
+
+.wp-block-list.sp-checklist > li {
+	position: relative;
+	min-height: var(--wp--custom--size--icon-large);
+	margin: 0;
+	padding-inline-start: calc(var(--wp--custom--size--icon-large) + var(--wp--preset--spacing--30));
+	line-height: 1.5;
+}
+
+.sp-checklist__mark {
+	position: absolute;
+	inset-inline-start: 0;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: var(--wp--custom--size--icon-large);
+	height: var(--wp--custom--size--icon-large);
+	border-radius: var(--wp--custom--radius--full);
+	color: var(--wp--preset--color--base);
+}
+
+.sp-checklist__mark .sp-icon {
+	width: var(--wp--custom--size--icon-small);
+	height: var(--wp--custom--size--icon-small);
+	stroke-width: 3;
+}
+
+.sp-checklist--yes .sp-checklist__mark {
+	background: var(--wp--preset--color--success);
+}
+
+.sp-checklist--no .sp-checklist__mark {
+	background: var(--wp--preset--color--danger);
+}
+
+.sp-section--navy .sp-checklist__mark,
+.sp-on-navy .sp-checklist__mark {
+	background: var(--wp--preset--color--base);
+}
+
+.sp-section--navy .sp-checklist--yes .sp-checklist__mark,
+.sp-on-navy .sp-checklist--yes .sp-checklist__mark {
+	color: var(--wp--preset--color--success);
+}
+
+.sp-section--navy .sp-checklist--no .sp-checklist__mark,
+.sp-on-navy .sp-checklist--no .sp-checklist__mark {
+	color: var(--wp--preset--color--danger);
+}
+
+/* Editor canvas: the marks are added on render only, so the styles show a coloured ✓ / ✗. */
+.editor-styles-wrapper .wp-block-list.is-style-check-yes {
+	list-style: "✓  ";
+}
+
+.editor-styles-wrapper .wp-block-list.is-style-check-no {
+	list-style: "✗  ";
+}
+
+.editor-styles-wrapper .is-style-check-yes > li::marker {
+	color: var(--wp--preset--color--success);
+}
+
+.editor-styles-wrapper .is-style-check-no > li::marker {
+	color: var(--wp--preset--color--danger);
+}

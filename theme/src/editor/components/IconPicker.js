@@ -16,10 +16,14 @@ import { filterIcons } from './filter-icons.js';
  * @param {string}                 props.value    Selected icon name ('' = none).
  * @param {(name: string) => void} props.onChange Called with the picked name.
  * @param {string}                 [props.label]  Search field label.
+ * @param {string[]}               [props.names]  Only these icons (e.g. the DS meaning map); all when omitted.
  */
-export default function IconPicker( { value, onChange, label } ) {
+export default function IconPicker( { value, onChange, label, names } ) {
 	const [ query, setQuery ] = useState( '' );
-	const matches = filterIcons( icons, query );
+	const available = names
+		? icons.filter( ( icon ) => names.includes( icon.name ) )
+		: icons;
+	const matches = filterIcons( available, query );
 
 	return (
 		<div className="pw-icon-picker">

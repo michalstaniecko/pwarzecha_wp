@@ -15,7 +15,7 @@ add_filter(
 		$groups[] = array(
 			'slug'      => 'tiles',
 			'title'     => 'Kafelki',
-			'note'      => 'pw/tiles: sp-grid--3 (1 kolumna, 2 od 640 px, 3 od 960 px) i sp-grid--4 (1, 2×2 od 640 px, 4 od 1100 px), jeden rodzaj kafelka na siatkę. pw/photo-tile: zdjęcie 4:3 (custom.ratio.photo, radius.medium, lazy), akcent nad H3 (custom.size.rule × custom.border.accent, accent), tekst do 160 znaków. Bez zdjęcia – sam tytuł i tekst; pusty tytuł – kafelek się nie renderuje.',
+			'note'      => 'pw/tiles: sp-grid--3 (1 kolumna, 2 od 640 px, 3 od 960 px) i sp-grid--4 (1, 2×2 od 640 px, 4 od 1100 px), jeden rodzaj kafelka na siatkę. pw/photo-tile: zdjęcie 4:3 (custom.ratio.photo, radius.medium, lazy), akcent nad H3 (custom.size.rule × custom.border.accent, accent), tekst do 160 znaków. Bez zdjęcia – sam tytuł i tekst; pusty tytuł – kafelek się nie renderuje. pw/icon-tile: karta (radius.medium, --sp-card, hairline --sp-line; na light shadow.card bez ramki), ikona w polu custom.size.icon-box (--sp-icon-bg, --sp-icon), akcje sp-link (font-size small) jedna pod drugą na dole kafelka; telefon i e-mail tylko z Danych strony, puste – akcja pominięta; długi e-mail zawija się.',
 			'order'     => 100,
 			'viewports' => array( 375, 768 ),
 			'render'    => static function (): void {
@@ -87,6 +87,117 @@ add_filter(
 				pw_sg_row( 'Na granacie, sp-grid--3', 'navy', 'navy' );
 				$grid( '3', array_slice( $tiles, 0, 3 ) );
 				pw_sg_row_end();
+
+				/**
+				 * Serialized pw/icon-tile block (#61).
+				 *
+				 * @param string                            $ikona Icon name.
+				 * @param string                            $tytul Title.
+				 * @param string                            $tekst Text.
+				 * @param array<int, array<string, string>> $akcje Actions.
+				 */
+				$icon_tile = static function ( string $ikona, string $tytul, string $tekst, array $akcje = array() ): string {
+					return serialize_block(
+						array(
+							'blockName'    => 'pw/icon-tile',
+							'attrs'        => array(
+								'ikona' => $ikona,
+								'tytul' => $tytul,
+								'tekst' => $tekst,
+								'akcje' => $akcje,
+							),
+							'innerBlocks'  => array(),
+							'innerHTML'    => '',
+							'innerContent' => array(),
+						)
+					);
+				};
+
+				$kontakt = array(
+					'telefon' => '+48 600 100 200',
+					'email'   => 'kontakt@pwarzecha.pl',
+				);
+				$zapis   = $icon_tile(
+					'phone',
+					'Jak się zapisać?',
+					'Zadzwoń albo napisz – odpowiemy i zaproponujemy termin.',
+					array( array( 'typ' => 'telefon' ), array( 'typ' => 'email' ) )
+				);
+				$info    = array(
+					$icon_tile( 'gift', 'Pierwszy trening', 'Pierwsze zajęcia są bezpłatne i do niczego nie zobowiązują.' ),
+					$icon_tile(
+						'file-text',
+						'Regulamin',
+						'Zasady zajęć, płatności i odwoływania treningów.',
+						array(
+							array(
+								'typ'   => 'link',
+								'tekst' => 'Przeczytaj regulamin',
+								'url'   => home_url( '/regulamin/' ),
+							),
+						)
+					),
+					$zapis,
+				);
+
+				pw_sg_with_data(
+					'kontakt',
+					$kontakt,
+					static function () use ( $grid, $info, $icon_tile, $zapis ): void {
+						pw_sg_row( 'Kafelki z ikoną: bez akcji, 1 link, 2 akcje (telefon + e-mail), sp-grid--3', 'icon-3' );
+						$grid( '3', $info );
+						pw_sg_row_end();
+
+						pw_sg_row( 'sp-grid--4, kafelki z ikoną', 'icon-4' );
+						$grid(
+							'4',
+							array(
+								$info[0],
+								$icon_tile( 'shield-check', 'Bezpieczeństwo', 'Ćwiczymy z asekuracją i pod okiem trenera.' ),
+								$icon_tile( 'backpack', 'Co zabrać', 'Wygodny strój sportowy, wodę i ręcznik.' ),
+								$zapis,
+							)
+						);
+						pw_sg_row_end();
+
+						pw_sg_row( 'Na jasnej Sekcji (sp-section--light): cień, bez ramki', 'icon-light' );
+						// Stand-in for pw/section light (#55): only the context class and its background.
+						echo '<div class="sg-demo__full sp-section sp-section--light" style="padding: var(--wp--preset--spacing--40); background: var(--wp--preset--color--neutral-100);">';
+						$grid( '3', $info );
+						echo '</div>';
+						pw_sg_row_end();
+
+						pw_sg_row( 'Kafelki z ikoną na granacie', 'icon-navy', 'navy' );
+						$grid( '3', $info );
+						pw_sg_row_end();
+					}
+				);
+
+				pw_sg_with_data(
+					'kontakt',
+					array(
+						'telefon' => '',
+						'email'   => '',
+					),
+					static function () use ( $grid, $info, $zapis ): void {
+						pw_sg_row( 'Puste dane kontaktowe: akcje telefon i e-mail pominięte', 'icon-puste' );
+						$grid( '3', array( $zapis, $info[0] ) );
+						pw_sg_row_end();
+					}
+				);
+
+				pw_sg_with_data(
+					'kontakt',
+					array(
+						'telefon' => '+48 600 100 200',
+						'email'   => 'zapisy.na.zajecia.samoobrony@pwarzecha-szkolenia.pl',
+					),
+					static function () use ( $grid, $zapis ): void {
+						pw_sg_row( 'Długi e-mail (zawija się, zobacz zrzut 375 px)', 'icon-dlugi-email' );
+						$grid( '3', array( $zapis ) );
+						pw_sg_row_end();
+					}
+				);
 			},
 		);
 		return $groups;
