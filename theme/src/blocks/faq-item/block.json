@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/faq-item",
+	"title": "Pytanie FAQ",
+	"category": "pw",
+	"icon": "editor-help",
+	"description": "Pytanie (H3) i odpowiedź (akapity, lista). Bez pytania albo odpowiedzi nie wyświetla się.",
+	"textdomain": "pw-theme",
+	"parent": [ "pw/faq" ],
+	"allowedBlocks": [ "core/paragraph", "core/list" ],
+	"attributes": {
+		"pytanie": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"usesContext": [ "pw/faqFirstOpen" ],
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}
