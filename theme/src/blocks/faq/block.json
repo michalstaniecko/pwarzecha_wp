@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/faq",
+	"title": "FAQ",
+	"category": "pw",
+	"icon": "editor-help",
+	"description": "Akordeon pytań i odpowiedzi na natywnym <details> (bez JS); pytania trafiają do węzła FAQPage w danych strukturalnych.",
+	"textdomain": "pw-theme",
+	"allowedBlocks": [ "pw/faq-item" ],
+	"attributes": {
+		"pierwszeOtwarte": {
+			"type": "boolean",
+			"default": true
+		},
+		"schema": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"providesContext": {
+		"pw/faqFirstOpen": "pierwszeOtwarte"
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
