@@ -1,0 +1,38 @@
+/* Editor of `pw/reviews` (#66): thumbnail list with the alt under each Opinia. */
+.pw-reviews-editor {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: var(--wp--preset--spacing--30);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pw-reviews-editor__item {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	padding: var(--wp--preset--spacing--20);
+	border: var(--wp--custom--border--hairline) solid var(--sp-line);
+	border-radius: var(--wp--custom--radius--small);
+}
+
+.pw-reviews-editor__item.is-missing-alt {
+	border-color: var(--wp--preset--color--danger);
+}
+
+.pw-reviews-editor__item img {
+	width: 100%;
+	height: auto;
+}
+
+.pw-reviews-editor__alt {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--sp-muted);
+}
+
+.pw-reviews-editor__actions {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+}

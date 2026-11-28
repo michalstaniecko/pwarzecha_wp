@@ -1,0 +1,128 @@
+/*
+ * pw/contact (DS bundle B:399–425): one card link per channel, phone first in accent. Colours from
+ * the --sp-* context (light / navy). Exceptions to the DS: icon disc 56 px (icon-box) instead of
+ * 52 px, icon 28 px (icon-large) instead of 26 px, hint 16 px (meta) instead of 14 px – nearest tokens.
+ */
+.sp-contact {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--wp--preset--spacing--40);
+}
+
+@container (min-width: 820px) {
+
+	.sp-contact {
+		grid-template-columns: 1.3fr 1fr 1fr;
+	}
+}
+
+.sp-contact__item {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--40);
+	min-height: 88px;
+	padding: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+	border: var(--wp--custom--border--control) solid var(--sp-line);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--sp-card);
+	color: var(--sp-heading);
+	text-decoration: none;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sp-section--light .sp-contact__item {
+	border-color: transparent;
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+.sp-contact__item:hover {
+	border-color: var(--wp--preset--color--accent);
+}
+
+.sp-contact__item:focus-visible {
+	outline: var(--wp--custom--border--focus) solid var(--sp-focus);
+	outline-offset: var(--wp--custom--offset--focus);
+}
+
+.sp-contact__icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--wp--custom--size--icon-box);
+	height: var(--wp--custom--size--icon-box);
+	border-radius: var(--wp--custom--radius--full);
+	background: var(--sp-icon-bg);
+	color: var(--sp-icon);
+}
+
+.sp-contact__icon .sp-icon {
+	width: var(--wp--custom--size--icon-large);
+	height: var(--wp--custom--size--icon-large);
+}
+
+.sp-contact__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.sp-contact__label {
+	font-family: var(--wp--custom--typography--badge--font-family);
+	font-size: var(--wp--custom--typography--badge--font-size);
+	font-variation-settings: "wdth" 112;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--sp-muted);
+}
+
+.sp-contact__value {
+	font-family: var(--wp--custom--typography--body--font-family);
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.sp-contact__hint {
+	font-size: var(--wp--custom--typography--meta--font-size);
+	color: var(--sp-muted);
+}
+
+.sp-contact__item--phone {
+	border-color: var(--wp--preset--color--accent);
+	background: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--primary);
+}
+
+.sp-contact__item--phone .sp-contact__icon {
+	background: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--accent);
+}
+
+.sp-contact__item--phone .sp-contact__label,
+.sp-contact__item--phone .sp-contact__hint {
+	color: var(--wp--preset--color--primary);
+}
+
+.sp-contact__item--phone .sp-contact__value {
+	font-family: var(--wp--custom--typography--h-3--font-family);
+	font-size: var(--wp--preset--font-size--x-large);
+	font-variant-numeric: tabular-nums;
+	font-variation-settings: "wdth" 112;
+	font-weight: 700;
+}
+
+.sp-contact__item--phone:hover {
+	border-color: var(--wp--preset--color--accent-light);
+	background: var(--wp--preset--color--accent-light);
+}
+
+/* Editor only (render.php without data in the block preview). */
+.sp-contact-empty {
+	margin: 0;
+	padding: var(--wp--preset--spacing--40);
+	border: var(--wp--custom--border--control) dashed var(--sp-line);
+	border-radius: var(--wp--custom--radius--medium);
+	color: var(--sp-muted);
+}
