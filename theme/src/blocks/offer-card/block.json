@@ -1,0 +1,62 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/offer-card",
+	"title": "Karta oferty",
+	"category": "pw",
+	"icon": "id-alt",
+	"description": "Karta oferty: zdjęcie 4:3, nadtytuł, plakietka, tytuł (H3), miejsce, tekst i przycisk do Strony oferty.",
+	"textdomain": "pw-theme",
+	"parent": [ "pw/offer-cards" ],
+	"attributes": {
+		"zdjecieId": {
+			"type": "integer",
+			"default": 0
+		},
+		"nadtytul": {
+			"type": "string",
+			"enum": [ "", "Treningi grupowe", "Treningi indywidualne", "Dla firm i instytucji" ],
+			"default": ""
+		},
+		"plakietka": {
+			"type": "string",
+			"default": ""
+		},
+		"tytul": {
+			"type": "string",
+			"default": ""
+		},
+		"miejsce": {
+			"type": "string",
+			"enum": [ "lokalizacja", "obszar", "brak" ],
+			"default": "brak"
+		},
+		"lokalizacjaId": {
+			"type": "integer",
+			"default": 0
+		},
+		"obszarTekst": {
+			"type": "string",
+			"default": ""
+		},
+		"tekst": {
+			"type": "string",
+			"default": ""
+		},
+		"przyciskTekst": {
+			"type": "string",
+			"default": "Zobacz zajęcia"
+		},
+		"stronaId": {
+			"type": "integer",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
