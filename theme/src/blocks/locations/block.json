@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/locations",
+	"title": "Lokalizacja",
+	"category": "pw",
+	"icon": "location",
+	"description": "Karta Lokalizacji (adres, dojazd, podgląd, „Wyznacz trasę”, link do Grafiku) albo lista wszystkich. Mapa Google dopiero po kliknięciu (ADR 0008).",
+	"keywords": [ "lokalizacja", "mapa", "adres", "dojazd", "sala" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"tryb": {
+			"type": "string",
+			"enum": [ "jedna", "wszystkie" ],
+			"default": "jedna"
+		},
+		"lokalizacjaId": {
+			"type": "number"
+		},
+		"pokazMape": {
+			"type": "boolean",
+			"default": false
+		},
+		"pokazFilm": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

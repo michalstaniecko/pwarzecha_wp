@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/passes",
+	"title": "Karnety",
+	"category": "pw",
+	"icon": "tickets-alt",
+	"description": "Karty wszystkich opublikowanych Karnetów (Cennik): nazwa, cena, co obejmuje, przycisk.",
+	"keywords": [ "karnet", "cennik", "cena", "pass" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"ctaTekst": {
+			"type": "string",
+			"default": "Zapisz dziecko"
+		},
+		"ctaCel": {
+			"type": "string",
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
