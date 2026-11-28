@@ -24,6 +24,9 @@ test.describe( 'Sekcja (pw/section) in the editor', () => {
 		page,
 	} ) => {
 		await admin.createNewPost( { postType: 'page', title: 'Sekcje e2e' } );
+		// The floating block toolbar of the top block can sit under the wp-admin menu, which
+		// then swallows the "Move up" click; the fixed top toolbar is never covered.
+		await editor.setIsFixedToolbar( true );
 
 		const valid = await page.evaluate( ( markup ) => {
 			const blocks = window.wp.blocks.parse( markup );
@@ -53,6 +56,8 @@ test.describe( 'Sekcja (pw/section) in the editor', () => {
 		// Druga up: Druga, Pierwsza, Pierwsza.
 		await editor.selectBlocks( sections.nth( 1 ) );
 		await editor.clickBlockToolbarButton( 'Move up' );
+		// The preference is per user and outlives the test: restore it while still in the editor.
+		await editor.setIsFixedToolbar( false );
 
 		await expect( sections.locator( 'h2' ) ).toHaveText( [
 			'Druga',
