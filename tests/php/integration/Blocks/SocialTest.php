@@ -136,4 +136,10 @@ class SocialTest extends BlockTestCase {
 		$this->assertSame( 4, substr_count( $html, '<li' ) );
 		$this->assertStringNotContainsString( 'sp-social-empty', $html );
 	}
+
+	public function test_kontekst_has_no_generated_control_with_raw_enum_labels(): void {
+		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'pw/social' );
+
+		$this->assertArrayNotHasKey( 'autoGenerateControl', $type->attributes['kontekst'] );
+	}
 }

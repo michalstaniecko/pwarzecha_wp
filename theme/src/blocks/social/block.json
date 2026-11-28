@@ -13,8 +13,7 @@
 			"type": "string",
 			"enum": [ "sekcja", "stopka" ],
 			"default": "sekcja",
-			"label": "Kontekst",
-			"autoGenerateControl": true
+			"label": "Kontekst"
 		}
 	},
 	"supports": {
