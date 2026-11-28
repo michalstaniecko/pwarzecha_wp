@@ -14,7 +14,7 @@ import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 import { useHeadingId } from '../../shared/use-heading-id.js';
-import { cennikOptions } from './cennik-options.js';
+import { recordOptions } from '../../shared/record-options.js';
 import './editor.css';
 
 const PAGES_QUERY = {
@@ -60,7 +60,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						label={ __( 'Strona Cennika', 'pw-theme' ) }
 						value={ linkStronaId ? String( linkStronaId ) : '' }
-						options={ cennikOptions( pages, linkStronaId ) }
+						options={ recordOptions( pages, {
+							empty: __(
+								'Domyślnie: strona /cennik/',
+								'pw-theme'
+							),
+							chosen: linkStronaId,
+							/* translators: %d: page ID. */
+							missing: __( 'Strona #%d', 'pw-theme' ),
+						} ) }
 						onChange={ ( value ) =>
 							setAttributes( {
 								linkStronaId: value
