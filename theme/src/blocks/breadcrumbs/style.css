@@ -1,0 +1,64 @@
+/**
+ * Okruszki pw/breadcrumbs (#79), DS „Okruszki” + „Okruszki: jasny pasek nad Hero”.
+ * The list carries `.sp-breadcrumbs` (the DS has it on the nav). The separator is a CSS-generated
+ * chevron (mask, empty `content`), so screen readers read only the crumbs.
+ */
+
+.sp-breadcrumbs-bar {
+	background: var(--wp--preset--color--neutral-100);
+	color: var(--wp--preset--color--contrast);
+}
+
+.sp-breadcrumbs-bar__inner {
+	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
+	margin-inline: auto;
+	padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+}
+
+.sp-breadcrumbs {
+	--sp-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wp--custom--spacing--10) 0;
+	margin: 0;
+	padding: 0;
+	font-family: var(--wp--custom--typography--meta--font-family);
+	font-size: var(--wp--custom--typography--meta--font-size);
+	line-height: 1.4;
+	list-style: none;
+}
+
+.sp-breadcrumbs li {
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.sp-breadcrumbs li + li::before {
+	content: "";
+	flex: none;
+	width: var(--wp--custom--size--icon-small);
+	height: var(--wp--custom--size--icon-small);
+	margin: 0 calc(var(--wp--preset--spacing--30) / 2);
+	background: var(--sp-muted);
+	mask: var(--sp-chev) center / var(--wp--custom--size--icon-small) no-repeat;
+}
+
+.sp-breadcrumbs a {
+	color: var(--sp-muted);
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: var(--wp--custom--offset--underline);
+}
+
+.sp-breadcrumbs a:is(:hover, .is-hover) {
+	color: var(--sp-fg);
+	text-decoration-color: currentcolor;
+}
+
+.sp-breadcrumbs [aria-current] {
+	color: var(--sp-fg);
+	font-weight: 600;
+}

@@ -243,7 +243,7 @@ class SeedTest extends WP_UnitTestCase {
 				'grafik'      => 5,
 				'karnety'     => 3,
 				'menu'        => 3,
-				'yoast'       => 7,
+				'yoast'       => 9,
 			),
 			$report
 		);
@@ -254,7 +254,7 @@ class SeedTest extends WP_UnitTestCase {
 
 		$report = ( new Seed_Command() )->run( array(), array( 'only' => 'yoast' ) );
 
-		$this->assertSame( array( 'yoast' => 7 ), $report );
+		$this->assertSame( array( 'yoast' => 9 ), $report );
 		$this->assertTrue( \WPSEO_Options::get( 'disable-author' ) );
 		$this->assertTrue( \WPSEO_Options::get( 'disable-date' ) );
 		$this->assertTrue( \WPSEO_Options::get( 'noindex-tax-category' ) );
@@ -263,6 +263,9 @@ class SeedTest extends WP_UnitTestCase {
 		$this->assertSame( 'sc-pipe', \WPSEO_Options::get( 'separator' ) );
 		$this->assertTrue( \WPSEO_Options::get( 'breadcrumbs-enable' ) );
 		$this->assertTrue( \WPSEO_Options::get( 'breadcrumbs-display-blog-page' ) );
+		// Okruszki (#79): „Strona główna › …”, 404 „Strona główna › Nie znaleziono strony”.
+		$this->assertSame( 'Strona główna', \WPSEO_Options::get( 'breadcrumbs-home' ) );
+		$this->assertSame( 'Nie znaleziono strony', \WPSEO_Options::get( 'breadcrumbs-404crumb' ) );
 	}
 
 	public function test_only_karnety_seeds_nothing_else(): void {
