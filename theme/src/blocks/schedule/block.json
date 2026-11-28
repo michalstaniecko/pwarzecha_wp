@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/schedule",
+	"title": "Grafik",
+	"category": "pw",
+	"icon": "calendar-alt",
+	"description": "Grafik zajęć (dzień, godzina, Grupa) z Lokalizacji: wszystkich albo jednej.",
+	"keywords": [ "grafik", "plan", "zajęcia", "godziny", "lokalizacja" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"tryb": {
+			"type": "string",
+			"enum": [ "pelny", "jedna" ],
+			"default": "pelny"
+		},
+		"lokalizacjaId": {
+			"type": "number"
+		},
+		"pokazLinkOferty": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

@@ -1,7 +1,7 @@
 <?php
 /**
  * Styleguide group „Tekst ze zdjęciem” (#58): pw/text-media – photo right / left 4:3, no photo,
- * 1:1 with a link (Trener), with CheckList (#59), with the age badge, on navy.
+ * 1:1 with a link (Trener), with CheckList (#59), with the age badge, with Social (#74), on navy.
  *
  * @package PW
  */
@@ -139,6 +139,25 @@ add_filter(
 				);
 				pw_sg_row_end();
 
+				pw_sg_with_data(
+					'kontakt',
+					array(
+						'facebook'  => 'https://www.facebook.com/example',
+						'instagram' => 'https://www.instagram.com/example',
+						'youtube'   => 'https://www.youtube.com/@example',
+					),
+					static function () use ( $block, $paragraphs ): void {
+						pw_sg_row( 'Bez zdjęcia z Social (pw/social, #74; Kontakt)', 'social' );
+						$block(
+							array( 'media' => 'brak' ),
+							'pw-h-sg5809',
+							'Znajdziesz nas też tutaj',
+							$paragraphs( 'Zdjęcia z treningów i krótkie filmy z ćwiczeń publikujemy w mediach społecznościowych.' ) . '<!-- wp:pw/social /-->'
+						);
+						pw_sg_row_end();
+					}
+				);
+
 				pw_sg_row( 'Na granacie', 'navy', 'navy' );
 				$block(
 					array(
@@ -152,6 +171,22 @@ add_filter(
 					$intro
 				);
 				pw_sg_row_end();
+
+				pw_sg_with_data(
+					'kontakt',
+					array(
+						'nazwaFirmy'      => 'Szkoła Samoobrony Piotr Warzecha',
+						'nip'             => '1234567890',
+						'adresRejestrowy' => "ul. Przykładowa 1\n41-500 Chorzów",
+						'email'           => 'kontakt@pwarzecha.pl',
+						'telefon'         => '+48 600 100 200',
+					),
+					static function () use ( $block ): void {
+						pw_sg_row( 'Kontakt: bez zdjęcia z danymi firmy (pw/company-data, #75)', 'company-data' );
+						$block( array( 'media' => 'brak' ), 'pw-h-sg5875', 'Dane firmy', '<!-- wp:pw/company-data /-->' );
+						pw_sg_row_end();
+					}
+				);
 			},
 		);
 		return $groups;

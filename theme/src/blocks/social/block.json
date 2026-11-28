@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/social",
+	"title": "Social",
+	"category": "pw",
+	"icon": "share",
+	"description": "Ikony profili Facebook, Instagram, YouTube i TikTok z Danych strony. Puste serwisy są ukryte.",
+	"keywords": [ "social", "facebook", "instagram", "youtube", "tiktok" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"kontekst": {
+			"type": "string",
+			"enum": [ "sekcja", "stopka" ],
+			"default": "sekcja",
+			"label": "Kontekst",
+			"autoGenerateControl": true
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

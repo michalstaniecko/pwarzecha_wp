@@ -1,0 +1,33 @@
+/*
+ * pw/company-data (#75): label/value pairs or address lines. Typography from the surrounding
+ * sp-prose / body text; labels in body-strong.
+ */
+.sp-company {
+	margin-block: 0;
+	font-style: normal;
+}
+
+dl.sp-company {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40);
+}
+
+.sp-company dt {
+	color: var(--sp-heading);
+	font-weight: var(--wp--custom--typography--body-strong--font-weight);
+}
+
+.sp-company dd {
+	margin: 0;
+	color: var(--sp-fg);
+}
+
+.sp-company__line {
+	display: block;
+	color: var(--sp-fg);
+}
+
+.sp-company__line + .sp-company__line {
+	margin-block-start: var(--wp--preset--spacing--20);
+}

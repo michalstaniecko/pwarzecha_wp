@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/topbar",
+	"title": "Pasek kontaktowy",
+	"category": "pw",
+	"icon": "phone",
+	"description": "Pasek nad menu z telefonem, e-mailem i linijką „Pierwszy trening bezpłatny” z Danych strony. Tylko w nagłówku.",
+	"keywords": [ "topbar", "telefon", "e-mail", "nagłówek" ],
+	"textdomain": "pw-theme",
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"inserter": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

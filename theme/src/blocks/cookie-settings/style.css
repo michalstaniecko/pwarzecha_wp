@@ -1,0 +1,49 @@
+/*
+ * pw/cookie-settings (#76): a `<button>` that looks like a link. In text (`sp-prose`, default)
+ * like a prose link (prose.css), in the navy footer like a footer link (footer.css), with the
+ * 44 px target there. Focus ring from utilities.css (`:focus-visible`, border-focus);
+ * `.is-focus` forces it for the styleguide demo only.
+ */
+.sp-cookie-settings {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--sp-link);
+	font: inherit;
+	font-weight: var(--wp--custom--typography--body-strong--font-weight);
+	line-height: inherit;
+	text-align: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: var(--wp--custom--border--hairline);
+	text-underline-offset: var(--wp--custom--offset--underline);
+	cursor: pointer;
+}
+
+.sp-cookie-settings:hover {
+	color: var(--sp-link-hover);
+	text-decoration-thickness: var(--wp--custom--border--control);
+}
+
+/* Footer legal bar: like a footer link, at least 44 px high. */
+.sp-footer .sp-cookie-settings {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--wp--custom--size--target-compact);
+	color: var(--wp--preset--color--base);
+	font-weight: inherit;
+	text-decoration: none;
+}
+
+.sp-footer .sp-cookie-settings:hover {
+	color: var(--wp--preset--color--base);
+	text-decoration: underline;
+	text-decoration-thickness: var(--wp--custom--border--hairline);
+}
+
+.sp-cookie-settings.is-focus {
+	outline: var(--wp--custom--border--focus) solid var(--sp-focus);
+	outline-offset: var(--wp--custom--offset--focus);
+}
