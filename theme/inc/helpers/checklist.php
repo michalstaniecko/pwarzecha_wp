@@ -92,12 +92,14 @@ function pw_checklist_pair_columns( iterable $inner_blocks ): array {
 	return $ordered;
 }
 
-add_filter(
-	'render_block_core/list',
-	static function ( string $html, array $block ): string {
-		$variant = pw_checklist_variant( (string) ( $block['attrs']['className'] ?? '' ) );
-		return '' === $variant ? $html : pw_checklist_markup( $html, $variant );
-	},
-	10,
-	2
-);
+/**
+ * `render_block_core/list`: DS checklist markup for the `check-yes` / `check-no` block styles.
+ *
+ * @param string               $html  Rendered list.
+ * @param array<string, mixed> $block Parsed block.
+ */
+function pw_checklist_render_list( string $html, array $block ): string {
+	$variant = pw_checklist_variant( (string) ( $block['attrs']['className'] ?? '' ) );
+	return '' === $variant ? $html : pw_checklist_markup( $html, $variant );
+}
+add_filter( 'render_block_core/list', 'pw_checklist_render_list', 10, 2 );
