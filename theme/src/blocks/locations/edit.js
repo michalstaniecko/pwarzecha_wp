@@ -14,7 +14,8 @@ import { useEntityRecords } from '@wordpress/core-data';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
-import { emptyMessage, lokalizacjaOptions } from './options.js';
+import { recordOptions } from '../../shared/record-options.js';
+import { emptyMessage } from './options.js';
 
 const QUERY = {
 	per_page: -1,
@@ -71,11 +72,15 @@ export default function Edit( { attributes, setAttributes, context } ) {
 								'Domyślnie pierwsza z Lokalizacji strony (panel „Lokalizacje i schema”).',
 								'pw-theme'
 							) }
-							value={ lokalizacjaId ?? 0 }
-							options={ lokalizacjaOptions(
-								lokalizacje.records,
-								__( '— Z Lokalizacji strony —', 'pw-theme' )
-							) }
+							value={
+								lokalizacjaId ? String( lokalizacjaId ) : ''
+							}
+							options={ recordOptions( lokalizacje.records, {
+								empty: __(
+									'— Z Lokalizacji strony —',
+									'pw-theme'
+								),
+							} ) }
 							onChange={ ( value ) =>
 								setAttributes( {
 									lokalizacjaId: Number( value ) || undefined,

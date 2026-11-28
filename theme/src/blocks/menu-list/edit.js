@@ -14,7 +14,8 @@ import { useEntityRecords } from '@wordpress/core-data';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
-import { menuEditUrl, postOptions } from '../site-nav/options.js';
+import { menuEditUrl } from '../../shared/menu-edit-url.js';
+import { recordOptions } from '../../shared/record-options.js';
 
 const QUERY = {
 	per_page: -1,
@@ -40,11 +41,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
 						label={ __( 'Menu', 'pw-theme' ) }
-						value={ menuRef ?? 0 }
-						options={ postOptions(
-							menus.records,
-							__( '— Wybierz menu —', 'pw-theme' )
-						) }
+						value={ menuRef ? String( menuRef ) : '' }
+						options={ recordOptions( menus.records, {
+							empty: __( '— Wybierz menu —', 'pw-theme' ),
+						} ) }
 						onChange={ ( value ) =>
 							setAttributes( {
 								menuRef: Number( value ) || undefined,

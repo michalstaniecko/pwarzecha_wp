@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { previewButtons, umowTarget } from './preview.js';
+import { previewButtons } from './preview.js';
 
 const KONTAKT = { telefon: '+48 600 000 000', email: 'kontakt@example.com' };
 
@@ -25,17 +25,5 @@ describe( 'previewButtons', () => {
 			previewButtons( { telefon: '', email: 'a@b.pl' }, {} )
 		).toEqual( [ { variant: 'email', text: 'a@b.pl' } ] );
 		expect( previewButtons( undefined, {} ) ).toEqual( [] );
-	} );
-} );
-
-describe( 'umowTarget', () => {
-	it( 'is automatic for auto and empty, else the URL', () => {
-		expect( umowTarget( 'auto' ) ).toEqual( { auto: true, url: '' } );
-		expect( umowTarget( '' ) ).toEqual( { auto: true, url: '' } );
-		expect( umowTarget( undefined ) ).toEqual( { auto: true, url: '' } );
-		expect( umowTarget( '/zapisy/' ) ).toEqual( {
-			auto: false,
-			url: '/zapisy/',
-		} );
 	} );
 } );

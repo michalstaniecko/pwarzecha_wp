@@ -3,23 +3,6 @@
  */
 
 /**
- * SelectControl options for Lokalizacje from core-data (`context: 'edit'` → raw titles).
- *
- * @param {Array<{id: number, title: {raw?: string}}>|null} records     Lokalizacje, null while loading.
- * @param {string}                                          placeholder Label of the page default (value 0).
- * @return {Array<{label: string, value: number}>} Options.
- */
-export function lokalizacjaOptions( records, placeholder ) {
-	return [
-		{ label: placeholder, value: 0 },
-		...( records ?? [] ).map( ( { id, title } ) => ( {
-			label: ( title?.raw ?? '' ).trim() || `#${ id }`,
-			value: id,
-		} ) ),
-	];
-}
-
-/**
  * Notice shown in the editor when the block renders nothing on the front.
  *
  * @param {string}           tryb          `jedna` | `wszystkie`.

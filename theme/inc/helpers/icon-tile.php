@@ -71,25 +71,3 @@ function pw_icon_tile_actions( array $links ): string {
 	}
 	return $html . '</p>';
 }
-
-/**
- * Phone and e-mail from Dane strony for the editor preview of the actions (`window.pwIconTile`):
- * the editor never types these values, it only shows what the page will.
- */
-function pw_icon_tile_editor_data(): void {
-	$kontakt = pw_kontakt();
-	wp_add_inline_script(
-		generate_block_asset_handle( 'pw/icon-tile', 'editorScript' ),
-		'window.pwIconTile = ' . wp_json_encode(
-			array(
-				'kontakt' => array(
-					'telefon' => $kontakt['telefon'],
-					'email'   => $kontakt['email'],
-				),
-			),
-			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG
-		) . ';',
-		'before'
-	);
-}
-add_action( 'enqueue_block_editor_assets', 'pw_icon_tile_editor_data' );

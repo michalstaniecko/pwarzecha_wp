@@ -189,15 +189,4 @@ class CtaBarTest extends BlockTestCase {
 		$this->assertStringNotContainsString( 'javascript:', $html );
 		$this->assertHtmlHasSelector( $html, 'section[aria-labelledby="script-alert-1-script-b-onclick-alert-1-x-b"] h2#script-alert-1-script-b-onclick-alert-1-x-b' );
 	}
-
-	public function test_editor_script_gets_phone_and_email_for_the_read_only_preview(): void {
-		$this->with_data( 'kontakt', self::KONTAKT + array( 'nip' => '1234567890' ) );
-		$handle = generate_block_asset_handle( 'pw/cta-bar', 'editorScript' );
-
-		do_action( 'enqueue_block_editor_assets' );
-
-		$inline = implode( '', (array) wp_scripts()->get_data( $handle, 'before' ) );
-		$this->assertStringContainsString( 'window.pwCtaBar = {"telefon":"+48 600 000 000","email":"kontakt@example.com"};', $inline );
-		$this->assertStringNotContainsString( '1234567890', $inline );
-	}
 }

@@ -15,7 +15,8 @@ import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
-import { grafikEditUrl, lokalizacjaOptions } from './panel.js';
+import { recordOptions } from '../../shared/record-options.js';
+import { grafikEditUrl } from './panel.js';
 
 const LOKALIZACJE_QUERY = {
 	per_page: 100,
@@ -84,10 +85,15 @@ export default function Edit( { attributes, setAttributes } ) {
 							value={
 								lokalizacjaId ? String( lokalizacjaId ) : ''
 							}
-							options={ lokalizacjaOptions(
-								lokalizacje,
-								lokalizacjaId
-							) }
+							options={ recordOptions( lokalizacje, {
+								empty: __(
+									'Domyślnie: Lokalizacja strony',
+									'pw-theme'
+								),
+								chosen: lokalizacjaId,
+								/* translators: %d: Lokalizacja ID. */
+								missing: __( 'Lokalizacja #%d', 'pw-theme' ),
+							} ) }
 							onChange={ ( value ) =>
 								setAttributes( {
 									lokalizacjaId: value

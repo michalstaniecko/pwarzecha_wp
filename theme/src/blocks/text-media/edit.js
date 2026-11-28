@@ -23,6 +23,7 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { recordOptions } from '../../shared/record-options.js';
 import { hasSectionH2, photoRatio, splitClassName } from './layout.js';
 
 const ALLOWED_MEDIA = [ 'image' ];
@@ -117,13 +118,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'pw-theme'
 						) }
 						value={ linkStronaId ? String( linkStronaId ) : null }
-						options={ ( pages ?? [] ).map( ( page ) => ( {
-							value: String( page.id ),
-							label:
-								page.title?.raw ||
-								page.title?.rendered ||
-								`#${ page.id }`,
-						} ) ) }
+						options={ recordOptions( pages ) }
 						onChange={ onPage }
 					/>
 					<TextControl

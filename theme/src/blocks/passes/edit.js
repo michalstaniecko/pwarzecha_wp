@@ -14,7 +14,7 @@ import {
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
-import { ctaCelFromUrl, ctaTarget } from './cta-target.js';
+import { ctaCelFromUrl, ctaTarget } from '../../shared/cta-target.js';
 
 const KARNETY_URL = 'edit.php?post_type=karnet';
 
