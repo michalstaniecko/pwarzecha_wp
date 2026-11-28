@@ -23,6 +23,7 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { recordOptions } from '../../shared/record-options.js';
 import { lokalizacjaAdres, placeFields, placeMode } from './fields.js';
 
 const ALLOWED_MEDIA = [ 'image' ];
@@ -49,12 +50,6 @@ const PLACE_OPTIONS = [
 	},
 	{ value: 'brak', label: __( 'Bez miejsca', 'pw-theme' ) },
 ];
-
-const recordOptions = ( records ) =>
-	( records ?? [] ).map( ( record ) => ( {
-		value: String( record.id ),
-		label: record.title?.raw || record.title?.rendered || `#${ record.id }`,
-	} ) );
 
 export default function Edit( { attributes, setAttributes } ) {
 	const {

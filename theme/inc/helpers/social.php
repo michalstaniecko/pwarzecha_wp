@@ -42,3 +42,20 @@ function pw_social_items( array $kontakt ): array {
 	}
 	return $items;
 }
+
+/**
+ * Turns off the inspector control WordPress generates for `kontekst` (`supports.autoRegister`
+ * marks every scalar attribute): its select shows the raw enum values. The editor script adds a
+ * select with Polish labels instead (src/blocks/social/kontekst.js).
+ *
+ * @param array<string, mixed> $args       Block type arguments.
+ * @param string               $block_type Block name.
+ * @return array<string, mixed>
+ */
+function pw_social_without_generated_control( array $args, string $block_type ): array {
+	if ( 'pw/social' === $block_type && isset( $args['attributes']['kontekst'] ) ) {
+		unset( $args['attributes']['kontekst']['autoGenerateControl'] );
+	}
+	return $args;
+}
+add_filter( 'register_block_type_args', 'pw_social_without_generated_control', 6, 2 );

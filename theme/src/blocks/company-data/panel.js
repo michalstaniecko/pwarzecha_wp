@@ -15,7 +15,7 @@ import {
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
-import { DANE_STRONY_URL } from '../contact/dane-strony-link.js';
+import { DANE_STRONY_URL } from '../../shared/dane-strony-link.js';
 import { fieldRows, moveField, toggleField } from './fields.js';
 
 /**

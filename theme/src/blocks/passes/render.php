@@ -18,8 +18,7 @@ if ( ! $pw_karnety ) {
 }
 
 $pw_cta_tekst = trim( wp_strip_all_tags( (string) ( $attributes['ctaTekst'] ?? '' ) ) );
-$pw_cta_cel   = trim( (string) ( $attributes['ctaCel'] ?? 'auto' ) );
-$pw_cta_href  = '' === $pw_cta_cel || 'auto' === $pw_cta_cel ? pw_contact_target() : $pw_cta_cel;
+$pw_cta_href  = pw_cta_href( (string) ( $attributes['ctaCel'] ?? 'auto' ) );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'sp-pass-grid' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes. ?>>
 	<?php foreach ( $pw_karnety as $pw_karnet ) : ?>

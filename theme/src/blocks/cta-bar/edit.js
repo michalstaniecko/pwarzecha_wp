@@ -1,6 +1,6 @@
 /**
  * Editor of pw/cta-bar (#63): H2 and sentence inline, „Umów…” in the side panel, phone and
- * e-mail buttons as a read-only preview of Dane strony (`window.pwCtaBar`, inc/helpers/cta-bar.php).
+ * e-mail buttons as a read-only preview of Dane strony (`window.pwDaneStrony`, inc/helpers/editor-data.php).
  */
 import {
 	InspectorControls,
@@ -16,7 +16,8 @@ import {
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useHeadingId } from '../../shared/use-heading-id.js';
-import { previewButtons, umowTarget } from './preview.js';
+import { ctaCelFromUrl, ctaTarget } from '../../shared/cta-target.js';
+import { previewButtons } from './preview.js';
 
 const LABEL_CLASS = {
 	phone: 'sp-btn__number sp-nowrap',
@@ -28,9 +29,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		attributes;
 	useHeadingId( clientId, naglowekId, setAttributes );
 
-	const target = umowTarget( umowCel );
+	const target = ctaTarget( umowCel );
 	const [ mode, setMode ] = useState( target.auto ? 'auto' : 'url' );
-	const buttons = previewButtons( window.pwCtaBar, attributes );
+	const buttons = previewButtons( window.pwDaneStrony, attributes );
 
 	return (
 		<>
@@ -91,7 +92,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									value={ target.url }
 									onChange={ ( value ) =>
 										setAttributes( {
-											umowCel: value.trim() || 'auto',
+											umowCel: ctaCelFromUrl( value ),
 										} )
 									}
 								/>
@@ -125,7 +126,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						/>
 					</div>
 					<div
-						className="sp-cta-band__actions"
+						className="sp-btn-row sp-cta-band__actions"
 						title={ __(
 							'Telefon i e-mail z Danych strony',
 							'pw-theme'

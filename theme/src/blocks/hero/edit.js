@@ -23,10 +23,10 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import icons from '../../../build/icons.json';
-import IconPicker from '../../editor/components/IconPicker.js';
-import { IKONY } from '../icon-tile/ikony.js';
-import { countHeroes, isAutoTarget } from './hero.js';
+import IconPicker, { iconSvg } from '../../editor/components/IconPicker.js';
+import { IKONY } from '../../shared/ikony.js';
+import { ctaTarget } from '../../shared/cta-target.js';
+import { countHeroes } from './hero.js';
 import './editor.css';
 
 const ZRODLA = [
@@ -42,7 +42,7 @@ const ZRODLA = [
 ];
 
 function Icon( { name } ) {
-	const svg = icons.find( ( icon ) => icon.name === name )?.svg;
+	const svg = iconSvg( name );
 	return svg ? (
 		<span
 			// Trusted SVG from the theme's own icon manifest.
@@ -122,7 +122,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		image?.media_details?.sizes?.[ 'pw-hero' ]?.source_url ??
 		image?.source_url;
 	const hasPhoto = media === 'zdjecie' && zdjecieId > 0;
-	const auto = isAutoTarget( ctaCel );
+	const auto = ctaTarget( ctaCel ).auto;
 	const set = ( key ) => ( value ) => setAttributes( { [ key ]: value } );
 
 	const blockProps = useBlockProps( {
@@ -321,7 +321,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						<img src={ imageUrl } alt="" />
 					</div>
 				) }
-				<div className="sp-hero__inner">
+				<div className="sp-hero__inner sp-container sp-container--gutter">
 					<div className="sp-hero__content">
 						<RichText
 							tagName="p"

@@ -223,21 +223,4 @@ class IconTileTest extends BlockTestCase {
 
 		$this->assertSame( '', trim( $html ) );
 	}
-
-	public function test_editor_script_gets_phone_and_email_for_the_preview(): void {
-		$this->with_data(
-			'kontakt',
-			array(
-				'telefon' => '+48 600 100 200',
-				'email'   => 'kontakt@example.com',
-				'nip'     => '1234567890',
-			)
-		);
-
-		do_action( 'enqueue_block_editor_assets' );
-
-		$handle = generate_block_asset_handle( 'pw/icon-tile', 'editorScript' );
-		$inline = implode( "\n", (array) wp_scripts()->get_data( $handle, 'before' ) );
-		$this->assertStringContainsString( 'window.pwIconTile = {"kontakt":{"telefon":"+48 600 100 200","email":"kontakt@example.com"}};', $inline );
-	}
 }

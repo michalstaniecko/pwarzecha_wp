@@ -25,13 +25,13 @@ $pw_photo     = 'brak' === $pw_media ? '' : pw_photo(
 		'sizes' => '(min-width: 1240px) 480px, (min-width: 900px) 40vw, 100vw',
 	)
 );
-$pw_link_page = (int) ( $attributes['linkStronaId'] ?? 0 );
+$pw_link_url  = pw_page_url( (int) ( $attributes['linkStronaId'] ?? 0 ) );
 $pw_link_text = trim( (string) ( $attributes['linkTekst'] ?? '' ) );
-$pw_link      = $pw_link_page > 0 && '' !== $pw_link_text && 'publish' === get_post_status( $pw_link_page )
+$pw_link      = '' !== $pw_link_url && '' !== $pw_link_text
 	? pw_link(
 		array(
 			'text' => $pw_link_text,
-			'href' => (string) get_permalink( $pw_link_page ),
+			'href' => $pw_link_url,
 		)
 	)
 	: '';

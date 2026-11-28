@@ -33,7 +33,7 @@
 	}
 
 	/* No visual: the body takes the whole card. */
-	.sp-map:not(:has(> .sp-map__visual)) {
+	.sp-map:not(:has(> .sp-map__visual:not([hidden]))) {
 		grid-template-columns: 1fr;
 	}
 }
@@ -76,7 +76,9 @@
 	color: var(--wp--preset--color--base);
 }
 
-/* `hidden` until the facade module runs: without JS the button would do nothing. */
+/* `hidden` until the facade module runs: without JS the button (and a visual without a preview)
+ * would do nothing. */
+.sp-map__visual[hidden],
 .sp-map__show[hidden] {
 	display: none;
 }

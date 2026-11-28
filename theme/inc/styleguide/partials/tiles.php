@@ -87,6 +87,10 @@ add_filter(
 				$grid( '4', array_slice( $tiles, 0, 4 ) );
 				pw_sg_row_end();
 
+				pw_sg_row( 'Na jasnej Sekcji (pw/section light), sp-grid--3', 'photo-light' );
+				$grid( '3', array_slice( $tiles, 0, 3 ), 'light' );
+				pw_sg_row_end();
+
 				pw_sg_row( 'Na granacie, sp-grid--3', 'navy', 'navy' );
 				$grid( '3', array_slice( $tiles, 0, 3 ) );
 				pw_sg_row_end();

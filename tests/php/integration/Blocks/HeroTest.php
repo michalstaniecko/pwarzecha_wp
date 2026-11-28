@@ -75,7 +75,7 @@ class HeroTest extends BlockTestCase {
 		);
 
 		$this->assertHtmlHasSelector( $html, 'section.sp-hero > div.sp-hero__media:first-child > img' );
-		$this->assertHtmlHasSelector( $html, 'div.sp-hero__media + div.sp-hero__inner > div.sp-hero__content > h1' );
+		$this->assertHtmlHasSelector( $html, 'div.sp-hero__media + div.sp-hero__inner.sp-container.sp-container--gutter > div.sp-hero__content > h1' );
 		$this->assertStringNotContainsString( 'sp-hero--plain', $html );
 		$img = $this->element( $html, '.sp-hero__media > img' );
 		$this->assertNotSame( 'lazy', $img->getAttribute( 'loading' ), 'LCP image is never lazy' );
@@ -149,6 +149,7 @@ class HeroTest extends BlockTestCase {
 	}
 
 	public function test_automatic_cta_leads_to_the_contact_block_on_the_page(): void {
+		$this->with_data( 'kontakt', array( 'telefon' => '+48 600 100 200' ) );
 		$html = $this->render_on_page( '<!-- wp:pw/contact /-->' );
 
 		$this->assertHtmlHasSelector( $html, '.sp-hero__content a.sp-btn.sp-btn--primary[href="#kontakt"]' );

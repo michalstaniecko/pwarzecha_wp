@@ -26,7 +26,7 @@ class TopbarTest extends BlockTestCase {
 
 		$html = $this->render_block_markup( 'pw/topbar' );
 
-		$this->assertHtmlHasSelector( $html, 'div.sp-topbar > div.sp-topbar__inner > div.sp-topbar__contacts' );
+		$this->assertHtmlHasSelector( $html, 'div.sp-topbar > div.sp-topbar__inner.sp-container.sp-container--gutter > div.sp-topbar__contacts' );
 		$this->assertHtmlHasSelector( $html, '.sp-topbar__contacts > a.sp-topbar__phone[href="tel:+48600100200"] > svg.sp-icon[aria-hidden="true"]' );
 		$this->assertHtmlHasSelector( $html, '.sp-topbar__phone > span' );
 		$this->assertStringContainsString( '>+48 600 100 200</span>', $html );
@@ -64,6 +64,18 @@ class TopbarTest extends BlockTestCase {
 
 		$this->assertHtmlHasSelector( $html, 'a.sp-topbar__phone' );
 		$this->assertStringNotContainsString( 'sp-topbar__free', $html );
+	}
+
+	public function test_only_the_free_line_marks_the_bar_as_hidden_on_narrow_screens(): void {
+		$this->with_data( 'kontakt', array( 'topbarTekst' => 'Pierwszy trening gratis' ) );
+
+		$this->assertHtmlHasSelector( $this->render_block_markup( 'pw/topbar' ), 'div.sp-topbar.sp-topbar--free-only' );
+	}
+
+	public function test_a_bar_with_contacts_is_not_marked_free_only(): void {
+		$this->with_data( 'kontakt', self::FULL );
+
+		$this->assertStringNotContainsString( 'sp-topbar--free-only', $this->render_block_markup( 'pw/topbar' ) );
 	}
 
 	public function test_renders_nothing_without_any_data(): void {

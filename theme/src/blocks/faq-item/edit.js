@@ -9,11 +9,11 @@ import {
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
-import icons from '../../../build/icons.json';
+import { iconSvg } from '../../editor/components/IconPicker.js';
 
 const ANSWER = [ 'core/paragraph', 'core/list' ];
 const TEMPLATE = [ [ 'core/paragraph' ] ];
-const chevron = icons.find( ( icon ) => icon.name === 'chevron-down' )?.svg;
+const chevron = iconSvg( 'chevron-down' );
 
 export default function Edit( { attributes, setAttributes } ) {
 	const answerProps = useInnerBlocksProps(

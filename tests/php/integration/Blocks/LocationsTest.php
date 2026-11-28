@@ -203,7 +203,35 @@ class LocationsTest extends BlockTestCase {
 			$html,
 			'[data-pw-facade="map"][data-pw-src="https://www.google.com/maps?q=ul.%20Wolno%C5%9Bci%201%2C%2041-500%20Chorz%C3%B3w&output=embed"]'
 		);
-		$this->assertHtmlHasSelector( $html, 'article.sp-map > .sp-map__visual > button.sp-map__show', 'without a preview the visual holds only the button' );
+	}
+
+	public function test_pokaz_mape_without_a_preview_hides_the_visual_until_the_facade_runs(): void {
+		$html = $this->render_one( self::chorzow(), array( 'pokazMape' => true ) );
+
+		$this->assertHtmlHasSelector( $html, 'article.sp-map > .sp-map__visual[data-pw-facade="map"][hidden] > button.sp-map__show' );
+	}
+
+	public function test_pokaz_mape_with_a_preview_shows_the_visual_without_js(): void {
+		$attachment = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+
+		$html = $this->render_one( self::chorzow( array( 'podgladId' => $attachment ) ), array( 'pokazMape' => true ) );
+
+		$this->assertHtmlHasSelector( $html, 'article.sp-map > .sp-map__visual[data-pw-facade="map"]:not([hidden]) > .sp-photo' );
+	}
+
+	public function test_jedna_with_a_stale_attribute_falls_back_to_the_lokalizacja_of_the_page(): void {
+		$katowice = $this->lokalizacja( 'Katowice', 1 );
+		$this->on_page( array( $katowice ) );
+
+		$html = $this->render_block_markup(
+			'pw/locations',
+			array(
+				'tryb'          => 'jedna',
+				'lokalizacjaId' => 999999,
+			)
+		);
+
+		$this->assertStringContainsString( 'Sala Katowice', $html );
 	}
 
 	public function test_requests_nothing_from_google_before_the_click(): void {

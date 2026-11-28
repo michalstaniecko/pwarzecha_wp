@@ -18,8 +18,8 @@ const PW_SCHEDULE_MIEJSCOWNIK = array(
 
 /**
  * Lokalizacje of the block. `pelny`: every published one (`pw_lokalizacje()`, `menu_order`);
- * `jedna`: the one from `lokalizacjaId`, otherwise the first Lokalizacja of the page
- * (`pw_strona_lokalizacje()`), `[]` when neither exists.
+ * `jedna`: the one from `lokalizacjaId`, otherwise (no attribute, or a deleted / unpublished
+ * Lokalizacja) the first Lokalizacja of the page (`pw_strona_lokalizacje()`), `[]` when neither exists.
  *
  * @param array<string, mixed> $attributes Block attributes.
  * @param int                  $post_id    Current page ID (0 outside a page).
@@ -29,10 +29,10 @@ function pw_schedule_lokalizacje( array $attributes, int $post_id ): array {
 	if ( 'jedna' !== ( $attributes['tryb'] ?? 'pelny' ) ) {
 		return pw_lokalizacje();
 	}
-	$id = absint( $attributes['lokalizacjaId'] ?? 0 );
-	if ( $id > 0 ) {
-		$lokalizacja = pw_lokalizacja( $id );
-		return null === $lokalizacja ? array() : array( $lokalizacja );
+	$id          = absint( $attributes['lokalizacjaId'] ?? 0 );
+	$lokalizacja = $id > 0 ? pw_lokalizacja( $id ) : null;
+	if ( null !== $lokalizacja ) {
+		return array( $lokalizacja );
 	}
 	$strony = $post_id > 0 ? pw_strona_lokalizacje( $post_id ) : array();
 	return array_slice( array_values( $strony ), 0, 1 );

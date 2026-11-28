@@ -35,7 +35,7 @@ class CtaBarTest extends BlockTestCase {
 		$html = $this->render_block_markup( 'pw/cta-bar', self::ATTRS );
 
 		$this->assertHtmlHasSelector( $html, 'section.sp-cta-band > div.sp-cta-band__inner.sp-container > div.sp-cta-band__text > h2.sp-h2#pw-h-cta001 + p' );
-		$this->assertHtmlHasSelector( $html, '.sp-cta-band__inner > .sp-cta-band__text + div.sp-cta-band__actions' );
+		$this->assertHtmlHasSelector( $html, '.sp-cta-band__inner > .sp-cta-band__text + div.sp-btn-row.sp-cta-band__actions' );
 		$this->assertHtmlHasSelector( $html, '.sp-cta-band__actions > a.sp-btn--phone[href="tel:+48600000000"]:first-child + a.sp-btn--email[href="mailto:kontakt@example.com"]:last-child' );
 		$this->assertStringContainsString( 'Zapisz dziecko na zajęcia</h2>', $html );
 		$this->assertStringContainsString( 'Pierwszy trening jest bezpłatny.</p>', $html );
@@ -188,16 +188,5 @@ class CtaBarTest extends BlockTestCase {
 		$this->assertNoUnescaped( $html );
 		$this->assertStringNotContainsString( 'javascript:', $html );
 		$this->assertHtmlHasSelector( $html, 'section[aria-labelledby="script-alert-1-script-b-onclick-alert-1-x-b"] h2#script-alert-1-script-b-onclick-alert-1-x-b' );
-	}
-
-	public function test_editor_script_gets_phone_and_email_for_the_read_only_preview(): void {
-		$this->with_data( 'kontakt', self::KONTAKT + array( 'nip' => '1234567890' ) );
-		$handle = generate_block_asset_handle( 'pw/cta-bar', 'editorScript' );
-
-		do_action( 'enqueue_block_editor_assets' );
-
-		$inline = implode( '', (array) wp_scripts()->get_data( $handle, 'before' ) );
-		$this->assertStringContainsString( 'window.pwCtaBar = {"telefon":"+48 600 000 000","email":"kontakt@example.com"};', $inline );
-		$this->assertStringNotContainsString( '1234567890', $inline );
 	}
 }

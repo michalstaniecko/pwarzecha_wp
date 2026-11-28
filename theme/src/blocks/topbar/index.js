@@ -4,12 +4,20 @@
  * „Edytuj Dane strony” link and loads the styles.
  */
 import { addFilter } from '@wordpress/hooks';
+import { __ } from '@wordpress/i18n';
 
-import { withDaneStronyLink } from './dane-strony-link.js';
+import { withDaneStronyLink } from '../../shared/dane-strony-link.js';
 import './style.css';
 
 addFilter(
 	'editor.BlockEdit',
 	'pw/topbar/dane-strony-link',
-	withDaneStronyLink
+	withDaneStronyLink(
+		'pw/topbar',
+		__( 'Dane kontaktowe', 'pw-theme' ),
+		__(
+			'Telefon, e-mail i linijka „Pierwszy trening bezpłatny” pochodzą z Danych strony. Puste pole ukrywa pozycję.',
+			'pw-theme'
+		)
+	)
 );

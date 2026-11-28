@@ -13,7 +13,8 @@ import { useEntityRecords } from '@wordpress/core-data';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
-import { menuEditUrl, postOptions } from './options.js';
+import { menuEditUrl } from '../../shared/menu-edit-url.js';
+import { recordOptions } from '../../shared/record-options.js';
 
 const QUERY = {
 	per_page: -1,
@@ -41,11 +42,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
 						label={ __( 'Menu główne', 'pw-theme' ) }
-						value={ menuRef ?? 0 }
-						options={ postOptions(
-							menus.records,
-							__( '— Wybierz menu —', 'pw-theme' )
-						) }
+						value={ menuRef ? String( menuRef ) : '' }
+						options={ recordOptions( menus.records, {
+							empty: __( '— Wybierz menu —', 'pw-theme' ),
+						} ) }
 						onChange={ ( value ) =>
 							setAttributes( { menuRef: toId( value ) } )
 						}
@@ -68,11 +68,12 @@ export default function Edit( { attributes, setAttributes } ) {
 							'Cel przycisku „Kontakt” na komputerze.',
 							'pw-theme'
 						) }
-						value={ kontaktStronaId ?? 0 }
-						options={ postOptions(
-							pages.records,
-							__( '— Bez przycisku —', 'pw-theme' )
-						) }
+						value={
+							kontaktStronaId ? String( kontaktStronaId ) : ''
+						}
+						options={ recordOptions( pages.records, {
+							empty: __( '— Bez przycisku —', 'pw-theme' ),
+						} ) }
 						onChange={ ( value ) =>
 							setAttributes( { kontaktStronaId: toId( value ) } )
 						}

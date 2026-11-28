@@ -68,7 +68,7 @@ add_filter(
 				};
 				$header = static function ( string $html, string $frame = '' ): void {
 					printf(
-						'<div class="sg-demo__full sg-header %s"><div class="sp-header"><div class="sp-header__bar">%s</div></div></div>',
+						'<div class="sg-demo__full sg-header %s"><div class="sp-header"><div class="sp-header__bar sp-container sp-container--gutter">%s</div></div></div>',
 						esc_attr( $frame ),
 						$html // phpcs:ignore WordPress.Security.EscapeOutput -- block output.
 					);

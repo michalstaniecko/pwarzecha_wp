@@ -20,7 +20,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
-	max-width: 640px;
+	max-width: var(--wp--custom--width--cta-copy);
 }
 
 .sp-cta-band__text p {
@@ -29,11 +29,7 @@
 }
 
 .sp-cta-band__actions {
-	display: flex;
 	flex: 0 1 auto;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--wp--preset--spacing--30);
 	max-width: 100%;
 }
 
@@ -58,13 +54,14 @@
 /* Phone: buttons one under another, full width; a long e-mail wraps inside its button. */
 @container (max-width: 599px) {
 
-	.sp-cta-band__inner,
-	.sp-cta-band__actions {
+	.sp-cta-band__inner {
 		align-items: stretch;
 	}
 
-	.sp-cta-band__actions {
+	/* Two classes: beats the shared `.sp-btn-row` (styles/layout.css, loaded after block CSS). */
+	.sp-cta-band .sp-cta-band__actions {
 		flex-direction: column;
+		align-items: stretch;
 	}
 }
 
@@ -84,7 +81,7 @@
 		min-width: 0;
 	}
 
-	.sp-cta-band__actions {
+	.sp-cta-band .sp-cta-band__actions {
 		justify-content: flex-end;
 	}
 }

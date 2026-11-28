@@ -1,5 +1,6 @@
 /**
- * Icons offered for pw/icon-tile (#61, DS „Ikony – mapa znaczeń”); `calendar` is only for dates.
+ * Icons offered by the IconPicker of pw/icon-tile (#61) and pw/hero (#57), DS „Ikony – mapa
+ * znaczeń”; `calendar` is only for dates.
  */
 export const IKONY = [
 	'gift',

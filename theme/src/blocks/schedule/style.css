@@ -107,8 +107,8 @@
 
 .sp-table__dot {
 	flex: none;
-	width: 10px;
-	height: 10px;
+	width: var(--wp--custom--size--dot);
+	height: var(--wp--custom--size--dot);
 	border-radius: var(--wp--custom--radius--full);
 	background: var(--wp--preset--color--accent);
 }

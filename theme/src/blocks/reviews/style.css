@@ -4,7 +4,7 @@
  * button and disappears once open. The card stays white on navy (a screenshot is a white image).
  */
 .sp-reviews {
-	columns: 3 260px;
+	columns: 3 var(--wp--custom--width--column);
 	column-gap: var(--wp--preset--spacing--50);
 }
 
@@ -36,8 +36,8 @@
 
 .sp-review figcaption .sp-icon {
 	flex: none;
-	width: 16px;
-	height: 16px;
+	width: var(--wp--custom--size--icon-small);
+	height: var(--wp--custom--size--icon-small);
 	color: var(--wp--preset--color--accent-dark);
 }
 

@@ -15,10 +15,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--wp--preset--spacing--40);
-	max-width: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--preset--spacing--40));
 	min-height: var(--wp--custom--size--target-compact);
-	margin-inline: auto;
-	padding: 0 var(--wp--preset--spacing--40);
 }
 
 .sp-topbar__contacts {
@@ -63,8 +60,8 @@
 
 .sp-topbar .sp-icon {
 	flex: none;
-	width: 18px;
-	height: 18px;
+	width: var(--wp--custom--size--icon-compact);
+	height: var(--wp--custom--size--icon-compact);
 	color: var(--wp--preset--color--accent);
 }
 
@@ -79,7 +76,16 @@
 	margin: 0;
 }
 
+/* Only the free line, which narrow screens hide: no empty strip. */
+.sp-topbar--free-only {
+	display: none;
+}
+
 @container (min-width: 760px) {
+
+	.sp-topbar--free-only {
+		display: block;
+	}
 
 	.sp-topbar__free {
 		display: inline-flex;

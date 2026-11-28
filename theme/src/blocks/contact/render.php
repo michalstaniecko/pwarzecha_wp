@@ -12,7 +12,7 @@
 
 $pw_items = pw_contact_items( pw_kontakt(), false !== ( $attributes['pokazMessenger'] ?? true ) );
 if ( ! $pw_items ) {
-	if ( pw_contact_in_preview() ) {
+	if ( pw_in_editor_preview() ) {
 		printf(
 			'<p %s>%s</p>',
 			get_block_wrapper_attributes( array( 'class' => 'sp-contact-empty' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core escapes wrapper attributes.
