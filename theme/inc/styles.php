@@ -36,6 +36,10 @@ function block_styles(): array {
 		'core/post-template' => array(
 			'sp-results' => __( 'Wyniki wyszukiwania', 'pw-theme' ),
 		),
+		'core/list'          => array(
+			'check-yes' => __( 'Lista ✓ (co robimy)', 'pw-theme' ),
+			'check-no'  => __( 'Lista ✗ (czego unikamy)', 'pw-theme' ),
+		),
 	);
 }
 

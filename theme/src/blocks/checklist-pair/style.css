@@ -1,0 +1,41 @@
+/*
+ * pw/checklist-pair (DS bundle B:268–273, #59): two columns from 720 px of the page, `--no`
+ * first on phones. The lists themselves: theme/src/styles/checklist.css.
+ */
+.sp-checklist-pair {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--wp--preset--spacing--50);
+}
+
+@container (min-width: 720px) {
+
+	.sp-checklist-pair {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.sp-checklist-col {
+	padding: var(--wp--preset--spacing--50);
+	border: var(--wp--custom--border--hairline) solid var(--sp-line);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--sp-card);
+}
+
+.sp-section--light .sp-checklist-col {
+	border-color: transparent;
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+/* H3 with the DS `sp-h4` look. */
+.sp-checklist-col > h3 {
+	margin-block: 0 var(--wp--preset--spacing--40);
+	font-family: var(--wp--custom--typography--h-4--font-family);
+	font-size: var(--wp--custom--typography--h-4--font-size);
+	font-weight: var(--wp--custom--typography--h-4--font-weight);
+	line-height: var(--wp--custom--typography--h-4--line-height);
+}
+
+.sp-checklist-col > .sp-checklist {
+	margin: 0;
+}
