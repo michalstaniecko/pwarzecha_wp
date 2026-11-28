@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/contact",
+	"title": "Kontakt",
+	"category": "pw",
+	"icon": "phone",
+	"description": "Główny punkt kontaktu (#kontakt): telefon z godzinami, e-mail i Messenger z Danych strony.",
+	"keywords": [ "kontakt", "telefon", "e-mail", "messenger" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"pokazMessenger": {
+			"type": "boolean",
+			"default": true,
+			"label": "Pokaż Messenger",
+			"autoGenerateControl": true
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

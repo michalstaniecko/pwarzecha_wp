@@ -1,0 +1,124 @@
+/*
+ * Footer columns (DS bundle B:589–621, #80): navy footer surface `.sp-footer` and the column
+ * content of pw/footer-contact, pw/footer-locations and pw/menu-list. Shared here, because the
+ * two data columns have no block stylesheet (autoRegister) and the part (`parts/footer.html`)
+ * is on every page. The column grid, logo and social row belong to the footer part.
+ *
+ * Exceptions to the DS: links are at least 44 px high (target size, #80), so the lists have no
+ * extra gap; the title uses the badge size (DS 13 px), the subtitle the meta size (DS 14 px).
+ */
+.sp-footer {
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--wp--preset--color--neutral-300);
+	border-top: var(--wp--custom--border--accent) solid var(--wp--preset--color--accent);
+	font-size: var(--wp--custom--typography--meta--font-size);
+}
+
+.sp-footer__title {
+	margin: 0 0 var(--wp--preset--spacing--30);
+	color: var(--wp--preset--color--accent);
+	font-family: var(--wp--custom--typography--eyebrow--font-family);
+	font-size: var(--wp--custom--typography--badge--font-size);
+	font-weight: var(--wp--custom--typography--eyebrow--font-weight);
+	font-variation-settings: "wdth" 112;
+	line-height: var(--wp--custom--typography--eyebrow--line-height);
+	letter-spacing: var(--wp--custom--typography--eyebrow--letter-spacing);
+	text-transform: uppercase;
+}
+
+.sp-footer__subtitle {
+	margin: var(--wp--preset--spacing--30) 0 0;
+	color: var(--wp--preset--color--neutral-300);
+	font-family: var(--wp--custom--typography--meta--font-family);
+	font-size: var(--wp--custom--typography--meta--font-size);
+	font-weight: 600;
+	line-height: var(--wp--custom--typography--meta--line-height);
+}
+
+.sp-footer__title + .sp-footer__subtitle {
+	margin-top: 0;
+}
+
+/* Phone and e-mail larger: the ways to sign up. The number never breaks. */
+.sp-footer__row--big {
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: 600;
+}
+
+.sp-footer__row--big a {
+	font-variant-numeric: tabular-nums;
+}
+
+.sp-footer__row--big a[href^="tel:"] {
+	white-space: nowrap;
+}
+
+.sp-footer__contact ul,
+.sp-footer__places,
+.sp-footer__links {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sp-footer__contact a,
+.sp-footer__places a,
+.sp-footer__links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--wp--custom--size--target-compact);
+	color: var(--wp--preset--color--base);
+	text-decoration: none;
+}
+
+.sp-footer__contact a:hover,
+.sp-footer__places a:hover,
+.sp-footer__links a:hover {
+	text-decoration: underline;
+	text-underline-offset: var(--wp--custom--offset--underline);
+}
+
+.sp-footer__links a[aria-current="page"] {
+	color: var(--wp--preset--color--accent);
+}
+
+.sp-footer__row {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	align-items: center;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.sp-footer__row .sp-icon {
+	flex: none;
+	width: var(--wp--custom--size--icon);
+	height: var(--wp--custom--size--icon);
+	color: var(--wp--preset--color--accent);
+}
+
+/* Lokalizacja: icon at the city line, address below it; Lokalizacje apart. */
+.sp-footer__places {
+	gap: var(--wp--preset--spacing--30);
+}
+
+.sp-footer__places .sp-footer__row {
+	align-items: flex-start;
+}
+
+.sp-footer__places .sp-footer__row .sp-icon {
+	margin-top: calc((var(--wp--custom--size--target-compact) - var(--wp--custom--size--icon)) / 2);
+}
+
+.sp-footer__places address {
+	font-style: normal;
+}
+
+/* City line as high as a link, also without a link, so the icon lines up. */
+.sp-footer__places address > span {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--wp--custom--size--target-compact);
+}
