@@ -16,7 +16,8 @@ import {
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useHeadingId } from '../../shared/use-heading-id.js';
-import { previewButtons, umowTarget } from './preview.js';
+import { ctaCelFromUrl, ctaTarget } from '../../shared/cta-target.js';
+import { previewButtons } from './preview.js';
 
 const LABEL_CLASS = {
 	phone: 'sp-btn__number sp-nowrap',
@@ -28,7 +29,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		attributes;
 	useHeadingId( clientId, naglowekId, setAttributes );
 
-	const target = umowTarget( umowCel );
+	const target = ctaTarget( umowCel );
 	const [ mode, setMode ] = useState( target.auto ? 'auto' : 'url' );
 	const buttons = previewButtons( window.pwCtaBar, attributes );
 
@@ -91,7 +92,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									value={ target.url }
 									onChange={ ( value ) =>
 										setAttributes( {
-											umowCel: value.trim() || 'auto',
+											umowCel: ctaCelFromUrl( value ),
 										} )
 									}
 								/>

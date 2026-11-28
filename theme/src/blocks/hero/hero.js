@@ -15,14 +15,3 @@ export function countHeroes( blocks ) {
 		0
 	);
 }
-
-/**
- * Whether the CTA uses the automatic contact target (pw_contact_target() on the page).
- *
- * @param {string} [cel] `ctaCel` attribute.
- * @return {boolean} `auto` or empty.
- */
-export function isAutoTarget( cel ) {
-	const value = String( cel ?? '' ).trim();
-	return value === '' || value === 'auto';
-}

@@ -1,6 +1,6 @@
 /**
  * Pure editor logic of pw/cta-bar (#63), mirroring render.php: which buttons the read-only
- * preview shows and how `umowCel` reads in the panel.
+ * preview shows (`umowCel` in the panel: shared/cta-target.js).
  */
 
 /**
@@ -20,15 +20,4 @@ export function previewButtons( kontakt, { umowPokaz, umowTekst } ) {
 		buttons.push( { variant: 'email', text: kontakt.email } );
 	}
 	return buttons;
-}
-
-/**
- * @param {string|undefined} umowCel Attribute: `auto` (pw_contact_target()) or a URL.
- * @return {{auto: boolean, url: string}} Panel state.
- */
-export function umowTarget( umowCel ) {
-	const value = ( umowCel ?? '' ).trim();
-	return value === '' || value === 'auto'
-		? { auto: true, url: '' }
-		: { auto: false, url: value };
 }

@@ -26,7 +26,8 @@ import { __ } from '@wordpress/i18n';
 import icons from '../../../build/icons.json';
 import IconPicker from '../../editor/components/IconPicker.js';
 import { IKONY } from '../icon-tile/ikony.js';
-import { countHeroes, isAutoTarget } from './hero.js';
+import { ctaTarget } from '../../shared/cta-target.js';
+import { countHeroes } from './hero.js';
 import './editor.css';
 
 const ZRODLA = [
@@ -122,7 +123,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		image?.media_details?.sizes?.[ 'pw-hero' ]?.source_url ??
 		image?.source_url;
 	const hasPhoto = media === 'zdjecie' && zdjecieId > 0;
-	const auto = isAutoTarget( ctaCel );
+	const auto = ctaTarget( ctaCel ).auto;
 	const set = ( key ) => ( value ) => setAttributes( { [ key ]: value } );
 
 	const blockProps = useBlockProps( {

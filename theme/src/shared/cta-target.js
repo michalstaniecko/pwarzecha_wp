@@ -1,10 +1,11 @@
 /**
- * `ctaCel` of pw/passes (#69) in the panel, mirroring render.php: `auto` (or empty) =
- * pw_contact_target(), anything else = own URL. Pure (Vitest, no DOM).
+ * CTA target attributes in the panel – `ctaCel` of pw/hero (#57) and pw/passes (#69), `umowCel`
+ * of pw/cta-bar (#63) – mirroring render.php: `auto` (or empty) = pw_contact_target(), anything
+ * else = own URL. Pure (Vitest, no DOM).
  */
 
 /**
- * @param {string|undefined} ctaCel Attribute value.
+ * @param {string|undefined} ctaCel Attribute value (`ctaCel`, `umowCel`).
  * @return {{auto: boolean, url: string}} Panel state.
  */
 export function ctaTarget( ctaCel ) {
