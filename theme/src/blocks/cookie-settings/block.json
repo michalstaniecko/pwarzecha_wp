@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/cookie-settings",
+	"title": "Zmień ustawienia cookies",
+	"category": "pw",
+	"icon": "shield",
+	"description": "Przycisk, który ponownie otwiera panel preferencji CookieYes (polityka prywatności, pasek prawny stopki). Bez aktywnej wtyczki CookieYes nic się nie renderuje.",
+	"keywords": [ "cookies", "ciasteczka", "zgoda", "prywatność" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"tekst": {
+			"type": "string",
+			"default": "Zmień ustawienia cookies"
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
