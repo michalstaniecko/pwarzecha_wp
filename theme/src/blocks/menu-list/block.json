@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/menu-list",
+	"title": "Stopka: lista linków z menu",
+	"category": "pw",
+	"icon": "list-view",
+	"description": "Kolumna stopki z tytułem i płaską listą linków z wpisu Nawigacji (Edytor witryny); grupy menu jako podtytuły. Tylko w stopce.",
+	"keywords": [ "stopka", "menu", "linki" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"menuRef": {
+			"type": "number"
+		},
+		"tytul": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"inserter": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}
