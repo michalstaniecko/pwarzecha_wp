@@ -127,3 +127,23 @@
 .sg-demo > * > :first-child {
 	margin-top: 0;
 }
+
+/* Header bar demos (group „Menu główne”, #78): not sticky inside a row, room for the open
+   dropdown and panel; mobile rows get their own 375 px container. */
+.sg-header .sp-header {
+	position: relative;
+	z-index: auto;
+}
+
+.sg-header--dropdown {
+	min-height: 280px;
+}
+
+.sg-header--narrow {
+	max-width: 375px;
+	container-type: inline-size;
+}
+
+.sg-header--panel {
+	min-height: 100dvh;
+}
