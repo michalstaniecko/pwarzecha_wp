@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/video",
+	"title": "Film",
+	"category": "pw",
+	"icon": "video-alt3",
+	"description": "Film YouTube za fasadą: miniatura z naszego serwera, iframe youtube-nocookie.com dopiero po kliknięciu (ADR 0008).",
+	"keywords": [ "youtube", "wideo", "film" ],
+	"textdomain": "pw-theme",
+	"attributes": {
+		"youtubeId": {
+			"type": "string",
+			"default": ""
+		},
+		"tytul": {
+			"type": "string",
+			"default": ""
+		},
+		"meta": {
+			"type": "string",
+			"default": ""
+		},
+		"miniaturaId": {
+			"type": "integer",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "pw/facade",
+	"render": "file:./render.php"
+}

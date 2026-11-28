@@ -49,3 +49,23 @@ function add_category( array $categories ): array {
 	return $categories;
 }
 add_filter( 'block_categories_all', __NAMESPACE__ . '\add_category' );
+
+/**
+ * Registers the shared script module `pw/facade` (build/facade/, source src/facade/index.js,
+ * #64, ADR 0008). Blocks load it with `"viewScriptModule": "pw/facade"` in block.json, so it
+ * is printed only on pages that render such a block. Nothing in an unbuilt theme.
+ */
+function register_facade_module(): void {
+	$asset_file = get_theme_file_path( 'build/facade/index.asset.php' );
+	if ( ! file_exists( $asset_file ) ) {
+		return;
+	}
+	$asset = require $asset_file;
+	wp_register_script_module(
+		'pw/facade',
+		get_theme_file_uri( 'build/facade/index.js' ),
+		array(),
+		(string) ( $asset['version'] ?? '' )
+	);
+}
+add_action( 'init', __NAMESPACE__ . '\register_facade_module', 5 );

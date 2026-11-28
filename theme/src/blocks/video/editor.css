@@ -1,0 +1,22 @@
+/* Editor of `pw/video` (#64): inline title and meta fields inside the facade preview. */
+.wp-block-pw-video .sp-video__caption {
+	pointer-events: auto;
+}
+
+.wp-block-pw-video .sp-video__caption textarea {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	resize: none;
+}
+
+.wp-block-pw-video .sp-video__title {
+	flex: 1;
+}
+
+.wp-block-pw-video .sp-video__meta {
+	flex: 0 0 8em;
+	text-align: right;
+}

@@ -1,0 +1,53 @@
+/*
+ * pw/text-media (#58), DS bundle B:677–690. The text column is also `sp-prose`
+ * (theme/src/styles/prose.css), so inner blocks get the prose flow. DOM order is text → media;
+ * `--media-left` moves the photo with `order` only from 900 px, so phones always show the text first.
+ */
+.sp-split {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--wp--preset--spacing--60);
+	align-items: center;
+}
+
+.sp-split__text,
+.sp-split__media {
+	min-width: 0;
+}
+
+.sp-split__text > .sp-section-head {
+	margin-bottom: var(--wp--preset--spacing--50);
+}
+
+.sp-split__text > * + .sp-checklist-pair {
+	margin-top: var(--wp--preset--spacing--50);
+}
+
+.sp-split__text > .sp-split__action {
+	margin: var(--wp--preset--spacing--50) 0 0;
+}
+
+.sp-split:not(.sp-split--text) .sp-checklist-pair {
+	grid-template-columns: 1fr;
+}
+
+@container (min-width: 900px) {
+
+	.sp-split {
+		grid-template-columns: 7fr 5fr;
+		gap: var(--wp--preset--spacing--70);
+	}
+
+	.sp-split--media-left {
+		grid-template-columns: 5fr 7fr;
+	}
+
+	.sp-split--media-left > .sp-split__media {
+		order: -1;
+	}
+}
+
+.sp-split--text {
+	grid-template-columns: 1fr;
+	max-width: var(--wp--style--global--content-size);
+}
