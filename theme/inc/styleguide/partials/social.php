@@ -14,7 +14,7 @@ add_filter(
 		$groups[] = array(
 			'slug'   => 'social',
 			'title'  => 'Social',
-			'note'   => 'pw/social: sp-social, linki 44 × 44 px (size-target-compact), radius-full, ikony Simple Icons (pw_icon() brand-*) 20 px, focus border-focus w kolorze kontekstu. Tło ikony: --sp-icon-bg (base), --sp-card (light, granat, stopka); hover accent. Kolejność: Facebook, Instagram, YouTube, TikTok; puste serwisy ukryte, brak profili – blok nic nie renderuje. Wyjątek: kontekst „stopka” ma odstęp spacing 20 zamiast 30.',
+			'note'   => 'pw/social: sp-social, linki 44 × 44 px (size-target-compact), radius-full, ikony Simple Icons (pw_icon() brand-*) 20 px, focus border-focus w kolorze kontekstu. Tło ikony: --sp-icon-bg (base), --sp-card (light, granat, stopka); hover accent. Kolejność: Facebook, Instagram, YouTube, TikTok; puste serwisy ukryte, brak profili – blok nic nie renderuje. Odstęp spacing 20 w każdym kontekście (jak w DS).',
 			'order'  => 100,
 			'render' => static function (): void {
 				$full = array(

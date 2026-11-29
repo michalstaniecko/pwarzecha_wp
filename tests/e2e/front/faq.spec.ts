@@ -86,3 +86,39 @@ test.describe( 'FAQ (pw/faq)', () => {
 		).toEqual( [] );
 	} );
 } );
+
+test.describe( 'FAQ chevron on Sekcja light and navy (odbiór M3)', () => {
+	test.use( { storageState: { cookies: [], origins: [] } } );
+
+	for ( const state of [ 'light', 'navy' ] ) {
+		test( `the closed chevron circle stands out from the ${ state } background`, async ( {
+			page,
+		} ) => {
+			await page.goto( '/?pw_styleguide=1&group=faq', {
+				waitUntil: 'load',
+			} );
+			const chev = page
+				.locator(
+					`[data-sg-state="${ state }"] .sp-faq__item:not([open]) .sp-faq__chev`
+				)
+				.first();
+			const { circle, behind } = await chev.evaluate( ( el ) => {
+				let node = el.parentElement;
+				let bg = 'rgba(0, 0, 0, 0)';
+				while ( node ) {
+					bg = getComputedStyle( node ).backgroundColor;
+					if ( bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' ) {
+						break;
+					}
+					node = node.parentElement;
+				}
+				return {
+					circle: getComputedStyle( el ).backgroundColor,
+					behind: bg,
+				};
+			} );
+			expect( behind ).not.toBe( 'rgba(0, 0, 0, 0)' );
+			expect( circle ).not.toBe( behind );
+		} );
+	}
+} );
