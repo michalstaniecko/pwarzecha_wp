@@ -78,4 +78,10 @@ class LogoTest extends BlockTestCase {
 		$this->assertNoUnescaped( $html );
 		$this->assertStringContainsString( 'Przemek&quot;&#039;&gt;&lt;script&gt;', $html );
 	}
+
+	public function test_rozmiar_has_no_generated_control_with_raw_enum_labels(): void {
+		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'pw/logo' );
+
+		$this->assertArrayNotHasKey( 'autoGenerateControl', $type->attributes['rozmiar'] );
+	}
 }
