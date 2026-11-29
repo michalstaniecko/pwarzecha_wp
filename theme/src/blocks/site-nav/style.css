@@ -237,6 +237,8 @@
 	background: var(--wp--preset--color--primary-light);
 }
 
+/* Fills the space under the header: border-box, so the padding and the accent border fit
+   inside the height and the panel's end is reachable (no global box-sizing in the theme). */
 .sp-menu__panel {
 	position: absolute;
 	top: 100%;
@@ -244,6 +246,7 @@
 	left: 0;
 	display: flex;
 	flex-direction: column;
+	box-sizing: border-box;
 	height: calc(100dvh - var(--wp--custom--size--header));
 	padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
 	overflow-y: auto;

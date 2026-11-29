@@ -145,7 +145,7 @@
 }
 
 /* The block sizes the open panel from the viewport (100dvh minus the header). In the demo it
-   gets a fixed outer height (border-box; the block's panel is content-box) and the frame
+   gets a fixed height (the block's panel is border-box) and the frame
    reserves the header plus the panel, so the row contains it and the screenshot does not
    depend on the window height. */
 .sg-header--panel {
@@ -154,7 +154,6 @@
 }
 
 .sg-header--panel .sp-menu__panel {
-	box-sizing: border-box;
 	height: var(--sg-panel-height);
 }
 
