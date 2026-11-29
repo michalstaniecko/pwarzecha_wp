@@ -1,6 +1,8 @@
 /*
  * pw/faq + pw/faq-item (DS bundle B:284–299, #67): native <details>/<summary>, no JS. Colours
  * from the --sp-* context (light / navy); focus ring from utilities.css (:focus-visible).
+ * The closed chevron circle uses --sp-icon-bg, on a light section and navy the card colour
+ * (like pw/social, DS bundle B:797–799) – --sp-icon-bg equals those backgrounds there.
  * `.sp-faq__summary` / `.is-open` are the editor's always-expanded stand-ins.
  */
 .sp-faq {
@@ -48,9 +50,16 @@
 	width: var(--wp--custom--size--icon-chip);
 	height: var(--wp--custom--size--icon-chip);
 	border-radius: var(--wp--custom--radius--full);
-	background: var(--sp-icon-bg);
+	background: var(--sp-faq-chev-bg, var(--sp-icon-bg));
 	color: var(--sp-icon);
 	transition: transform 0.2s ease;
+}
+
+/* Light section (neutral-100) and navy: the card colour (base / primary-light). */
+.sp-section--light .sp-faq,
+.sp-section--navy .sp-faq,
+.sp-on-navy .sp-faq {
+	--sp-faq-chev-bg: var(--sp-card);
 }
 
 .sp-faq__chev .sp-icon {
