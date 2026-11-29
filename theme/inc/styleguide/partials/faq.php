@@ -14,7 +14,7 @@ add_filter(
 		$groups[] = array(
 			'slug'      => 'faq',
 			'title'     => 'FAQ',
-			'note'      => 'Natywne <details>/<summary>, zero JS. Pytanie H3 (typografia h-4, font-size large) w <summary>, chevron w kółku (radius.full, --sp-icon-bg; otwarte: accent/primary, obrót 180°), separatory border.hairline --sp-line, szerokość content-size, odpowiedź do 64ch. Focus: border.focus --sp-focus (:focus-visible). Pytanie bez treści albo bez odpowiedzi – pominięte (także w FAQPage).',
+			'note'      => 'Natywne <details>/<summary>, zero JS. Pytanie H3 (typografia h-4, font-size large) w <summary>, chevron w kółku (radius.full, --sp-icon-bg; na jasnej Sekcji i granacie --sp-card; otwarte: accent/primary, obrót 180°), separatory border.hairline --sp-line, szerokość content-size, odpowiedź do 64ch. Focus: border.focus --sp-focus (:focus-visible). Pytanie bez treści albo bez odpowiedzi – pominięte (także w FAQPage).',
 			'order'     => 100,
 			'viewports' => array( 375 ),
 			'render'    => static function (): void {

@@ -2,12 +2,12 @@
  * pw/social (#74, DS bundle B:622–625, B:795–800): round 44 px icon links. Colours from the
  * colour context (context.css): on light the icon background, on navy (pw/section navy, the
  * footer, `sp-on-navy`, kontekst „stopka”) the card colour. Focus ring: utilities.css.
- * Exception to the DS: the „stopka” gap is one step smaller than in a section.
+ * Gap spacing 20 in every context, as in the DS (B:622).
  */
 .sp-social {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--wp--preset--spacing--30);
+	gap: var(--wp--preset--spacing--20);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -30,11 +30,10 @@
 	--sp-social-bg: var(--sp-card);
 }
 
-/* „stopka” (after the contexts, so it wins): always the navy colours of the footer, smaller gap. */
+/* „stopka” (after the contexts, so it wins): always the navy colours of the footer. */
 .sp-social--stopka {
 	--sp-social-bg: var(--wp--preset--color--primary-light);
 	--sp-heading: var(--wp--preset--color--base);
-	gap: var(--wp--preset--spacing--20);
 }
 
 .sp-social a,

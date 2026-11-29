@@ -42,8 +42,18 @@ class ContactTest extends BlockTestCase {
 		$this->assertHtmlHasSelector( $html, 'a.sp-contact__item > span.sp-contact__icon[aria-hidden="true"]:first-child > svg.sp-icon' );
 		$this->assertHtmlHasSelector( $html, 'span.sp-contact__icon + span.sp-contact__text > span.sp-contact__label:first-child + span.sp-contact__value' );
 		$this->assertStringContainsString( '<span class="sp-contact__label">Telefon</span><span class="sp-contact__value">+48 600 100 200</span>', $html );
-		$this->assertStringContainsString( '<span class="sp-contact__label">E-mail</span><span class="sp-contact__value">kontakt@example.com</span>', $html );
+		$this->assertStringContainsString( '<span class="sp-contact__label">E-mail</span><span class="sp-contact__value">kontakt@<wbr>example.com</span>', $html );
 		$this->assertStringContainsString( '<span class="sp-contact__label">Messenger</span><span class="sp-contact__value">m.me/pwarzecha</span>', $html );
+	}
+
+	public function test_email_breaks_after_the_at_sign_and_keeps_its_href(): void {
+		$this->with_data( 'kontakt', array( 'email' => 'zapisy.na.treningi@pwarzecha-sztuki-walki.pl' ) );
+
+		$html = $this->render_block_markup( 'pw/contact' );
+
+		$this->assertHtmlHasSelector( $html, 'a.sp-contact__item[href="mailto:zapisy.na.treningi@pwarzecha-sztuki-walki.pl"] span.sp-contact__value > wbr' );
+		$this->assertStringContainsString( '<span class="sp-contact__value">zapisy.na.treningi@<wbr>pwarzecha-sztuki-walki.pl</span>', $html );
+		$this->assertSame( 1, substr_count( $html, '<wbr>' ) );
 	}
 
 	public function test_tel_link_is_normalised_from_the_displayed_number(): void {

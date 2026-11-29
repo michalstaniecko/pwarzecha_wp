@@ -173,6 +173,39 @@ test.describe( 'Menu główne on a phone (375 px)', () => {
 	} );
 } );
 
+test.describe( 'Menu główne panel height on a phone (375×800)', () => {
+	test.use( {
+		storageState: { cookies: [], origins: [] },
+		viewport: { width: 375, height: 800 },
+	} );
+
+	test( 'the open panel fits the space under the header (padding and border included)', async ( {
+		page,
+	} ) => {
+		await page.goto( pageUrl );
+		await hideCookieBanner( page );
+		await page
+			.locator( '.sp-menu > summary[aria-label="Otwórz menu"]' )
+			.click();
+		const panel = page.locator( '.sp-menu__panel' );
+		await expect( panel ).toBeVisible();
+
+		const { height, room } = await panel.evaluate( ( el ) => {
+			const header = parseFloat(
+				getComputedStyle( el ).getPropertyValue(
+					'--wp--custom--size--header'
+				)
+			);
+			return {
+				height: el.getBoundingClientRect().height,
+				room: window.innerHeight - header,
+			};
+		} );
+		expect( room ).toBe( 800 - 64 );
+		expect( height ).toBeLessThanOrEqual( room );
+	} );
+} );
+
 test.describe( 'Menu główne without JavaScript', () => {
 	test.use( {
 		storageState: { cookies: [], origins: [] },

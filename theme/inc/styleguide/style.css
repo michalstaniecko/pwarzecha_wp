@@ -144,8 +144,17 @@
 	container-type: inline-size;
 }
 
+/* The block sizes the open panel from the viewport (100dvh minus the header). In the demo it
+   gets a fixed height (the block's panel is border-box) and the frame
+   reserves the header plus the panel, so the row contains it and the screenshot does not
+   depend on the window height. */
 .sg-header--panel {
-	min-height: 100dvh;
+	--sg-panel-height: 640px;
+	min-height: calc(var(--wp--custom--size--header) + var(--sg-panel-height));
+}
+
+.sg-header--panel .sp-menu__panel {
+	height: var(--sg-panel-height);
 }
 
 /* Footer column demos (group „Kolumny stopki”, #80): the navy footer surface, columns side by side. */
