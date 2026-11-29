@@ -267,7 +267,9 @@
 				"header-large": "80px",
 				"target-large": "56px",
 				"play": "76px",
-				"contact-row": "88px"
+				"contact-row": "88px",
+				"contact-icon": "52px",
+				"contact-glyph": "26px"
 			},
 			"width": {
 				"column": "260px",

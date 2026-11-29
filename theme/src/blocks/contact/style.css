@@ -1,7 +1,8 @@
 /*
  * pw/contact (DS bundle B:399–425): one card link per channel, phone first in accent. Colours from
- * the --sp-* context (light / navy). Exceptions to the DS: icon disc 56 px (icon-box) instead of
- * 52 px, icon 28 px (icon-large) instead of 26 px, hint 16 px (meta) instead of 14 px – nearest tokens.
+ * the --sp-* context (light / navy). Icon disc 52 px and glyph 26 px as in the DS (contact-icon /
+ * contact-glyph, theme-only tokens). Exception to the DS: hint 16 px (meta) instead of 14 px – readability.
+ * The e-mail value breaks after the "@" (<wbr> in render.php); overflow-wrap is the fallback.
  */
 .sp-contact {
 	display: grid;
@@ -48,16 +49,16 @@
 	display: grid;
 	flex: none;
 	place-items: center;
-	width: var(--wp--custom--size--icon-box);
-	height: var(--wp--custom--size--icon-box);
+	width: var(--wp--custom--size--contact-icon);
+	height: var(--wp--custom--size--contact-icon);
 	border-radius: var(--wp--custom--radius--full);
 	background: var(--sp-icon-bg);
 	color: var(--sp-icon);
 }
 
 .sp-contact__icon .sp-icon {
-	width: var(--wp--custom--size--icon-large);
-	height: var(--wp--custom--size--icon-large);
+	width: var(--wp--custom--size--contact-glyph);
+	height: var(--wp--custom--size--contact-glyph);
 }
 
 .sp-contact__text {

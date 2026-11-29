@@ -13,7 +13,7 @@ add_filter(
 		$groups[] = array(
 			'slug'      => 'contact',
 			'title'     => 'Kontakt',
-			'note'      => 'pw/contact: .sp-contact, __item, __item--phone (accent), __icon, __label, __value, __hint. Tokeny: accent, accent-light, primary, radius-medium, radius-full, border-control, shadow card (na light), spacing 40/50. Dane tylko z Danych strony; pusta pozycja znika, bez danych blok nic nie renderuje. id="kontakt" ma tylko pierwszy blok na stronie. Wyjątki: kółko ikony 56 px i ikona 28 px (DS 52/26), podpowiedź 16 px (DS 14).',
+			'note'      => 'pw/contact: .sp-contact, __item, __item--phone (accent), __icon, __label, __value, __hint. Tokeny: accent, accent-light, primary, radius-medium, radius-full, border-control, shadow card (na light), spacing 40/50. Dane tylko z Danych strony; pusta pozycja znika, bez danych blok nic nie renderuje. id="kontakt" ma tylko pierwszy blok na stronie. Kółko ikony 52 px i ikona 26 px jak w DS (tokeny contact-icon / contact-glyph). E-mail łamie się po „@” (<wbr>). Wyjątek: podpowiedź 16 px (DS 14).',
 			'order'     => 100,
 			'viewports' => array( 375 ),
 			'render'    => static function (): void {
