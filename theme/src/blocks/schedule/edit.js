@@ -1,6 +1,7 @@
 /**
- * Editor of pw/schedule (#71): server preview (ServerSideRender, same render.php), or a Notice
- * when no Lokalizacja has Grafik rows. Sidebar: mode, Lokalizacja (mode `jedna` only), offer
+ * Editor of pw/schedule (#71): server preview (ServerSideRender, same render.php, for the edited
+ * page), or a Notice when it is empty: no Lokalizacja (mode `jedna`) or no Grafik rows
+ * (`emptyMessage()`). Sidebar: mode, Lokalizacja (mode `jedna` only), offer
  * link switch (mode `pelny` only) and a link to edit the Grafik in the Lokalizacja.
  */
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
@@ -16,7 +17,7 @@ import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 import { recordOptions } from '../../shared/record-options.js';
-import { grafikEditUrl } from './panel.js';
+import { emptyMessage, grafikEditUrl } from './panel.js';
 
 const LOKALIZACJE_QUERY = {
 	per_page: 100,
@@ -25,20 +26,28 @@ const LOKALIZACJE_QUERY = {
 	_fields: 'id,title',
 };
 
-function EmptyGrafik() {
-	return (
-		<Notice status="warning" isDismissible={ false }>
-			{ __(
-				'Brak wierszy Grafiku – blok nie pokaże się na stronie. Uzupełnij Grafik w „Lokalizacje”.',
-				'pw-theme'
-			) }
-		</Notice>
-	);
-}
-
-export default function Edit( { attributes, setAttributes } ) {
+/**
+ * @param {Object}                  props
+ * @param {Object}                  props.attributes    Block attributes.
+ * @param {(attrs: Object) => void} props.setAttributes Attribute setter.
+ * @param {{postId?: number}}       props.context       Block context.
+ */
+export default function Edit( { attributes, setAttributes, context } ) {
 	const { tryb, lokalizacjaId, pokazLinkOferty } = attributes;
 	const jedna = tryb === 'jedna';
+	const postId = context?.postId;
+	// Page Lokalizacje (panel „Lokalizacje i schema”), the fallback of mode `jedna`.
+	const stronaLokalizacje = useSelect(
+		( select ) =>
+			jedna && postId
+				? select( coreStore ).getEditedEntityRecord(
+						'postType',
+						'page',
+						postId
+					)?.meta?.pw_lokalizacja
+				: undefined,
+		[ jedna, postId ]
+	);
 	const lokalizacje = useSelect(
 		( select ) =>
 			jedna
@@ -129,7 +138,16 @@ export default function Edit( { attributes, setAttributes } ) {
 				block="pw/schedule"
 				attributes={ attributes }
 				skipBlockSupportAttributes
-				EmptyResponsePlaceholder={ EmptyGrafik }
+				urlQueryArgs={ postId ? { post_id: postId } : undefined }
+				EmptyResponsePlaceholder={ () => (
+					<Notice status="warning" isDismissible={ false }>
+						{ emptyMessage(
+							tryb,
+							lokalizacjaId,
+							stronaLokalizacje
+						) }
+					</Notice>
+				) }
 			/>
 		</div>
 	);
