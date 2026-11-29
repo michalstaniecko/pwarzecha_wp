@@ -1,0 +1,155 @@
+/*
+ * Lokalizacja `pw/locations` (#72): card `sp-map` and list `sp-locations`, DS bundle B:344–362.
+ * The card is always light (its own context, also inside a navy Section). The map iframe of the
+ * `pw/facade` module replaces the content of `sp-map__visual` and fills it.
+ */
+.sp-map {
+	--sp-fg: var(--wp--preset--color--contrast);
+	--sp-heading: var(--wp--preset--color--primary);
+	--sp-focus: var(--wp--preset--color--primary);
+	--sp-muted: var(--wp--preset--color--neutral-600);
+	--sp-link: var(--wp--preset--color--accent-dark);
+	--sp-link-hover: var(--wp--preset--color--primary);
+	--sp-line: var(--wp--preset--color--neutral-300);
+	display: grid;
+	grid-template-columns: 1fr;
+	margin: 0;
+	overflow: hidden;
+	border: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+}
+
+.sp-section--light .sp-map {
+	border-color: transparent;
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+@container (min-width: 760px) {
+
+	/* minmax(0, …): the preview's aspect-ratio would otherwise widen its track past the card
+	 * (row height × 4:3) and `overflow: hidden` would clip the text column. */
+	.sp-map {
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	}
+
+	/* No visual: the body takes the whole card. */
+	.sp-map:not(:has(> .sp-map__visual:not([hidden]))) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.sp-map__visual {
+	position: relative;
+	aspect-ratio: var(--wp--custom--ratio--photo);
+	background: var(--wp--preset--color--neutral-100);
+}
+
+.sp-map__visual > .sp-photo {
+	position: absolute;
+	inset: 0;
+	border-radius: 0;
+}
+
+.sp-map__visual > iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* Over the preview: solid (DS) instead of the transparent secondary button. */
+.sp-map__visual > .sp-map__show {
+	position: absolute;
+	z-index: 1;
+	left: 50%;
+	top: 50%;
+	width: max-content;
+	background: var(--wp--preset--color--base);
+	box-shadow: var(--wp--preset--shadow--raised);
+	white-space: nowrap;
+	transform: translate(-50%, -50%);
+}
+
+.sp-map__visual > .sp-map__show:is(:hover, .is-hover) {
+	background: var(--sp-heading);
+	color: var(--wp--preset--color--base);
+}
+
+/* `hidden` until the facade module runs: without JS the button (and a visual without a preview)
+ * would do nothing. */
+.sp-map__visual[hidden],
+.sp-map__show[hidden] {
+	display: none;
+}
+
+.sp-map__body {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--30);
+	padding: var(--wp--preset--spacing--50);
+}
+
+.sp-map__body > * {
+	margin: 0;
+}
+
+.sp-map__row {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--20);
+	line-height: 1.45;
+}
+
+.sp-map__row .sp-icon {
+	flex: none;
+	margin-top: var(--wp--custom--border--control);
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.sp-map__row address {
+	font-style: normal;
+}
+
+.sp-map__note {
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.45;
+	color: var(--sp-muted);
+}
+
+.sp-map__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40);
+	margin-top: var(--wp--preset--spacing--20);
+}
+
+/* Mode „wszystkie”: cards side by side, the visual above the body. */
+.sp-locations {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: var(--wp--preset--spacing--50);
+}
+
+@container (min-width: 960px) {
+
+	.sp-locations {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+.sp-locations .sp-map {
+	grid-template-columns: 1fr;
+	grid-template-rows: auto 1fr;
+}
+
+.sp-locations .sp-map__body {
+	justify-content: flex-start;
+}
+
+.sp-location__video {
+	margin-top: var(--wp--preset--spacing--60);
+}

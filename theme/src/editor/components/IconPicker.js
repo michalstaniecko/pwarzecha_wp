@@ -10,16 +10,29 @@ import { RawHTML, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import icons from '../../../build/icons.json';
 import { filterIcons } from './filter-icons.js';
+import { findIconSvg } from './icon-svg.js';
+
+/**
+ * SVG markup of a manifest icon for editor previews ('' for an unknown name).
+ *
+ * @param {string|undefined} name Manifest name.
+ * @return {string} SVG.
+ */
+export const iconSvg = ( name ) => findIconSvg( icons, name );
 
 /**
  * @param {Object}                 props
  * @param {string}                 props.value    Selected icon name ('' = none).
  * @param {(name: string) => void} props.onChange Called with the picked name.
  * @param {string}                 [props.label]  Search field label.
+ * @param {string[]}               [props.names]  Only these icons (e.g. the DS meaning map); all when omitted.
  */
-export default function IconPicker( { value, onChange, label } ) {
+export default function IconPicker( { value, onChange, label, names } ) {
 	const [ query, setQuery ] = useState( '' );
-	const matches = filterIcons( icons, query );
+	const available = names
+		? icons.filter( ( icon ) => names.includes( icon.name ) )
+		: icons;
+	const matches = filterIcons( available, query );
 
 	return (
 		<div className="pw-icon-picker">

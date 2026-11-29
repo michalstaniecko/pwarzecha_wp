@@ -3,8 +3,15 @@
  *
  * - Blocks: the default wp-scripts config, source from `--webpack-src-dir=theme/src/blocks`
  *   (`npm run build`), output `theme/build/blocks/`, manifest `theme/build/blocks-manifest.php`.
- * - Extra entries: `theme/src/<name>/index.js` → `theme/build/<name>/`. An entry is built only
+ * - Block `viewScriptModule` files: `--experimental-modules` (in `build`/`start`) adds wp-scripts'
+ *   ES-module compiler; its output also goes to `theme/build/blocks/`. With the flag wp-scripts
+ *   turns off `output.clean`, so a removed block's build dir survives until `theme/build/` is wiped.
+ * - Extra entries: `theme/src/<name>/index.js` → `theme/build/<name>/`; `styles` also builds every
+ *   `theme/src/styles/blocks/<name>.css` on its own (loaded only with its block). An entry is built only
  *   once its `index.js` exists, so empty directories don't produce empty bundles.
+ *   `MODULE_ENTRIES` (`facade`, #64) are built as ES modules (wp-scripts' module config) and
+ *   registered in PHP as script modules (`pw/facade`, theme/inc/blocks.php); the rest are classic.
+ *   A module entry without `--experimental-modules` fails the build instead of coming out classic.
  *
  * Output paths live here, not in CLI flags: webpack-cli applies `--output-path` to every
  * compiler, which would put all extra entries into `theme/build/blocks/`.
@@ -21,6 +28,7 @@ const root = fileURLToPath( new URL( '.', import.meta.url ) );
 const BLOCKS_OUTPUT = join( root, 'theme/build/blocks' );
 const BLOCKS_MANIFEST = join( root, 'theme/build/blocks-manifest.php' );
 const EXTRA_ENTRIES = [ 'facade', 'editor', 'styles', 'admin' ];
+const MODULE_ENTRIES = [ 'facade' ];
 
 // Plugins that only make sense for the block build (block.json/render.php copy, manifest).
 const BLOCK_ONLY_PLUGINS = [
@@ -83,17 +91,57 @@ const themeModuleConfigs = moduleConfigs.map( ( config ) => ( {
 	output: { ...config.output, path: BLOCKS_OUTPUT },
 } ) );
 
-const extraConfigs = EXTRA_ENTRIES.filter( ( name ) =>
+/**
+ * Per-block stylesheets `theme/src/styles/blocks/<name>.css` → `theme/build/styles/blocks/<name>.css`,
+ * enqueued only with their block (`wp_enqueue_block_style()`, e.g. core/gallery in
+ * theme/inc/helpers/gallery.php), not part of the shared `styles/index.css`.
+ *
+ * @return {Object<string, string>} Webpack entries.
+ */
+const blockStyleEntries = () =>
+	Object.fromEntries(
+		globSync( 'blocks/*.css', {
+			cwd: join( root, 'theme/src/styles' ),
+		} ).map( ( file ) => [
+			file.replace( /\.css$/, '' ),
+			join( root, 'theme/src/styles', file ),
+		] )
+	);
+
+const presentEntries = EXTRA_ENTRIES.filter( ( name ) =>
 	existsSync( join( root, 'theme/src', name, 'index.js' ) )
-).map( ( name ) => ( {
-	...blocksConfig,
-	name,
-	entry: { index: join( root, 'theme/src', name, 'index.js' ) },
-	output: {
-		...blocksConfig.output,
-		path: join( root, 'theme/build', name ),
-	},
-	plugins: withoutBlockPlugins( blocksConfig.plugins ),
-} ) );
+);
+
+// Without the flag wp-scripts has no module compiler and a module entry would silently come
+// out as a classic script, which `wp_register_script_module()` then serves broken.
+const missingModules = presentEntries.filter( ( name ) =>
+	MODULE_ENTRIES.includes( name )
+);
+if ( missingModules.length && ! moduleConfigs.length ) {
+	throw new Error(
+		`webpack.config.js: ${ missingModules.join(
+			', '
+		) } must be built as ES modules – run wp-scripts with --experimental-modules (npm run build / start).`
+	);
+}
+
+const extraConfigs = presentEntries.map( ( name ) => {
+	const base = MODULE_ENTRIES.includes( name )
+		? moduleConfigs[ 0 ]
+		: blocksConfig;
+	return {
+		...base,
+		name,
+		entry: {
+			index: join( root, 'theme/src', name, 'index.js' ),
+			...( 'styles' === name ? blockStyleEntries() : {} ),
+		},
+		output: {
+			...base.output,
+			path: join( root, 'theme/build', name ),
+		},
+		plugins: withoutBlockPlugins( base.plugins ),
+	};
+} );
 
 export default [ themeBlocksConfig, ...themeModuleConfigs, ...extraConfigs ];

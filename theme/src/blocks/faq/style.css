@@ -1,0 +1,96 @@
+/*
+ * pw/faq + pw/faq-item (DS bundle B:284–299, #67): native <details>/<summary>, no JS. Colours
+ * from the --sp-* context (light / navy); focus ring from utilities.css (:focus-visible).
+ * The closed chevron circle uses --sp-icon-bg, on a light section and navy the card colour
+ * (like pw/social, DS bundle B:797–799) – --sp-icon-bg equals those backgrounds there.
+ * `.sp-faq__summary` / `.is-open` are the editor's always-expanded stand-ins.
+ */
+.sp-faq {
+	max-width: var(--wp--style--global--content-size);
+	border-top: var(--wp--custom--border--hairline) solid var(--sp-line);
+}
+
+.sp-faq__item {
+	border-bottom: var(--wp--custom--border--hairline) solid var(--sp-line);
+}
+
+.sp-faq__item > summary,
+.sp-faq__summary {
+	display: flex;
+	gap: var(--wp--preset--spacing--40);
+	align-items: center;
+	justify-content: space-between;
+	min-height: var(--wp--custom--size--target);
+	padding-block: var(--wp--preset--spacing--40);
+	list-style: none;
+	cursor: pointer;
+}
+
+.sp-faq__item > summary::-webkit-details-marker {
+	display: none;
+}
+
+.sp-faq__q {
+	margin: 0;
+	font-family: var(--wp--custom--typography--h-4--font-family);
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: var(--wp--custom--typography--h-4--font-weight);
+	line-height: var(--wp--custom--typography--h-4--line-height);
+	color: var(--sp-heading);
+}
+
+.sp-faq__item > summary:hover .sp-faq__q {
+	color: var(--sp-link);
+}
+
+.sp-faq__chev {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--wp--custom--size--icon-chip);
+	height: var(--wp--custom--size--icon-chip);
+	border-radius: var(--wp--custom--radius--full);
+	background: var(--sp-faq-chev-bg, var(--sp-icon-bg));
+	color: var(--sp-icon);
+	transition: transform 0.2s ease;
+}
+
+/* Light section (neutral-100) and navy: the card colour (base / primary-light). */
+.sp-section--light .sp-faq,
+.sp-section--navy .sp-faq,
+.sp-on-navy .sp-faq {
+	--sp-faq-chev-bg: var(--sp-card);
+}
+
+.sp-faq__chev .sp-icon {
+	width: var(--wp--custom--size--icon);
+	height: var(--wp--custom--size--icon);
+}
+
+.sp-faq__item[open] .sp-faq__chev,
+.sp-faq__item.is-open .sp-faq__chev {
+	transform: rotate(180deg);
+	background: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.sp-faq__chev {
+		transition: none;
+	}
+}
+
+.sp-faq__answer {
+	max-width: 64ch;
+	padding-block-end: var(--wp--preset--spacing--50);
+	color: var(--sp-fg);
+}
+
+.sp-faq__answer > * {
+	margin: 0;
+}
+
+.sp-faq__answer > * + * {
+	margin-top: var(--wp--preset--spacing--30);
+}

@@ -1,0 +1,72 @@
+/*
+ * pw/icon-tile (DS bundle B:200–216): card with an icon box, H3, text and 0–2 actions stacked
+ * at the bottom. Colours from the --sp-* context (light / navy). Grid: theme/src/styles/layout.css.
+ */
+.sp-icon-tile {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	padding: var(--wp--preset--spacing--50);
+	border: var(--wp--custom--border--hairline) solid var(--sp-line);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--sp-card);
+}
+
+.sp-section--light .sp-icon-tile {
+	border-color: transparent;
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+:is(.sp-section--navy, .sp-on-navy) .sp-icon-tile {
+	border-color: transparent;
+}
+
+.sp-icon-tile__icon {
+	display: grid;
+	place-items: center;
+	width: var(--wp--custom--size--icon-box);
+	height: var(--wp--custom--size--icon-box);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--sp-icon-bg);
+	color: var(--sp-icon);
+}
+
+.sp-icon-tile__icon .sp-icon {
+	width: var(--wp--custom--size--icon-large);
+	height: var(--wp--custom--size--icon-large);
+}
+
+.sp-icon-tile__title {
+	margin: 0;
+	font-family: var(--wp--custom--typography--h-4--font-family);
+	font-size: var(--wp--custom--typography--h-4--font-size);
+	font-weight: var(--wp--custom--typography--h-4--font-weight);
+	line-height: var(--wp--custom--typography--h-4--line-height);
+	color: var(--sp-heading);
+}
+
+.sp-icon-tile :where(p) {
+	margin: 0;
+	color: var(--sp-fg);
+}
+
+/* Actions one under the other, pushed to the bottom of the tile. */
+.sp-icon-tile__action {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--30);
+	margin-top: auto;
+	padding-top: var(--wp--preset--spacing--20);
+}
+
+/* Small text: an e-mail of about 30 characters fits on one line from 360 px, longer ones wrap. */
+.sp-icon-tile__action .sp-link {
+	max-width: 100%;
+	font-size: var(--wp--preset--font-size--small);
+	overflow-wrap: anywhere;
+}
+
+.sp-icon-tile__action .sp-link > span {
+	min-width: 0;
+}

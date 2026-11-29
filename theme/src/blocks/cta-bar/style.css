@@ -1,0 +1,87 @@
+/*
+ * pw/cta-bar (#63), DS bundle B:388–397, B:643–645. Navy context (--sp-*) from
+ * styles/context.css, text classes from styles/typography.css, width from .sp-container.
+ */
+.sp-cta-band {
+	padding: var(--wp--preset--spacing--70) var(--wp--preset--spacing--40);
+	border-block: var(--wp--custom--border--accent) solid var(--wp--preset--color--accent);
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--wp--preset--color--base);
+}
+
+.sp-cta-band__inner {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--40);
+}
+
+.sp-cta-band__text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	max-width: var(--wp--custom--width--cta-copy);
+}
+
+.sp-cta-band__text p {
+	margin: 0;
+	color: var(--wp--preset--color--neutral-300);
+}
+
+.sp-cta-band__actions {
+	flex: 0 1 auto;
+	max-width: 100%;
+}
+
+.sp-cta-band__actions .sp-btn {
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* Phone and e-mail are equal: both filled light on the band (DS B:643). */
+.sp-cta-band .sp-btn--email {
+	border-color: transparent;
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--primary);
+}
+
+.sp-cta-band .sp-btn--email:is(:hover, .is-hover) {
+	border-color: transparent;
+	background: var(--wp--preset--color--neutral-300);
+	color: var(--wp--preset--color--primary);
+}
+
+/* Phone: buttons one under another, full width; a long e-mail wraps inside its button. */
+@container (max-width: 599px) {
+
+	.sp-cta-band__inner {
+		align-items: stretch;
+	}
+
+	/* Two classes: beats the shared `.sp-btn-row` (styles/layout.css, loaded after block CSS). */
+	.sp-cta-band .sp-cta-band__actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+/* From 1100 px: text and buttons side by side; buttons that do not fit go under the text. */
+@container (min-width: 1100px) {
+
+	.sp-cta-band__inner {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--wp--preset--spacing--40) var(--wp--preset--spacing--60);
+	}
+
+	.sp-cta-band__text {
+		flex: 1 1 calc(var(--wp--style--global--content-size) / 2);
+		min-width: 0;
+	}
+
+	.sp-cta-band .sp-cta-band__actions {
+		justify-content: flex-end;
+	}
+}

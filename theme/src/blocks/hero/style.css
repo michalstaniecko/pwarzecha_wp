@@ -1,0 +1,153 @@
+/*
+ * pw/hero (DS bundle B:437–439, B:576–587, B:653–673): photo background with the overlay (navy
+ * context from context.css) or the light `--plain` variant, `--large` on the home page.
+ * The rule between a light Hero and a following light Sekcja (B:674–675) belongs to pw/section.
+ */
+.sp-hero {
+	position: relative;
+	overflow: hidden;
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--wp--preset--color--base);
+}
+
+/* pw_photo() frame stretched behind the content (no ratio, no radius). */
+.sp-hero > .sp-hero__media {
+	position: absolute;
+	inset: 0;
+	aspect-ratio: auto;
+}
+
+.sp-hero > .sp-hero__media > img {
+	object-position: 60% 30%;
+}
+
+.sp-hero__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--wp--preset--color--overlay);
+}
+
+@container (min-width: 900px) {
+
+	.sp-hero__media::after {
+		background:
+			linear-gradient(
+				90deg,
+				var(--wp--preset--color--overlay) 0%,
+				var(--wp--preset--color--overlay) 45%,
+				var(--wp--preset--color--overlay-soft) 100%
+			);
+	}
+}
+
+.sp-hero__inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--40);
+	padding-top: var(--wp--preset--spacing--50);
+	padding-bottom: var(--wp--preset--spacing--80);
+}
+
+.sp-hero__content {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--40);
+	max-width: var(--wp--custom--width--hero-copy);
+	padding-top: var(--wp--preset--spacing--60);
+}
+
+.sp-hero__content > h1 {
+	margin: 0;
+	color: var(--sp-heading);
+}
+
+.sp-hero .sp-lead {
+	color: var(--wp--preset--color--base);
+}
+
+.sp-hero__free {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0;
+	color: var(--wp--preset--color--base);
+	font-weight: var(--wp--custom--typography--body-strong--font-weight);
+}
+
+.sp-hero__free .sp-icon {
+	flex: none;
+	color: var(--wp--preset--color--accent);
+}
+
+.sp-hero__meta {
+	margin: 0;
+	color: var(--sp-muted);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+}
+
+/* ---------- Large (home page) ---------- */
+@container (min-width: 900px) {
+
+	.sp-hero--large .sp-hero__inner {
+		justify-content: center;
+		min-height: var(--wp--custom--hero-min-height-large);
+		padding-block: var(--wp--preset--spacing--60);
+	}
+
+	.sp-hero--large .sp-hero__content {
+		padding-top: 0;
+	}
+}
+
+/* ---------- Light, without a photo (two classes: beats the navy `.sp-hero` of context.css) ---------- */
+.sp-hero.sp-hero--plain {
+	--sp-fg: var(--wp--preset--color--contrast);
+	--sp-heading: var(--wp--preset--color--primary);
+	--sp-muted: var(--wp--preset--color--neutral-600);
+	--sp-link: var(--wp--preset--color--accent-dark);
+	--sp-link-hover: var(--wp--preset--color--primary);
+	--sp-eyebrow: var(--wp--preset--color--accent-dark);
+	--sp-focus: var(--wp--preset--color--primary);
+	--sp-line: var(--wp--preset--color--neutral-300);
+	--sp-card: var(--wp--preset--color--base);
+	--sp-icon-bg: var(--wp--preset--color--base);
+	--sp-icon: var(--wp--preset--color--accent-dark);
+	background: var(--wp--preset--color--neutral-100);
+	color: var(--wp--preset--color--contrast);
+}
+
+.sp-hero.sp-hero--plain .sp-hero__inner {
+	padding-block: var(--wp--preset--spacing--70);
+}
+
+.sp-hero.sp-hero--plain .sp-hero__content {
+	max-width: var(--wp--style--global--content-size);
+	padding-top: 0;
+}
+
+.sp-hero.sp-hero--plain .sp-lead,
+.sp-hero.sp-hero--plain .sp-hero__free {
+	color: var(--sp-fg);
+}
+
+.sp-hero.sp-hero--plain .sp-hero__free .sp-icon {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.sp-hero.sp-hero--plain .sp-btn--phone,
+.sp-hero.sp-hero--plain .sp-btn--email {
+	background: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--base);
+}
+
+.sp-hero.sp-hero--plain .sp-btn--phone:hover,
+.sp-hero.sp-hero--plain .sp-btn--email:hover {
+	background: var(--wp--preset--color--primary-light);
+}
+
+.sp-hero.sp-hero--plain .sp-btn--secondary:hover {
+	color: var(--wp--preset--color--base);
+}

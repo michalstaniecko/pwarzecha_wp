@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pw/offer-cards",
+	"title": "Karty ofert",
+	"category": "pw",
+	"icon": "screenoptions",
+	"description": "Siatka Kart ofert (3 kolumny) prowadzących do Stron oferty.",
+	"textdomain": "pw-theme",
+	"allowedBlocks": [ "pw/offer-card" ],
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

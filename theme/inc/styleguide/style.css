@@ -127,3 +127,46 @@
 .sg-demo > * > :first-child {
 	margin-top: 0;
 }
+
+/* Header bar demos (group „Menu główne”, #78): not sticky inside a row, room for the open
+   dropdown and panel; mobile rows get their own 375 px container. */
+.sg-header .sp-header {
+	position: relative;
+	z-index: auto;
+}
+
+.sg-header--dropdown {
+	min-height: 280px;
+}
+
+.sg-header--narrow {
+	max-width: 375px;
+	container-type: inline-size;
+}
+
+/* The block sizes the open panel from the viewport (100dvh minus the header). In the demo it
+   gets a fixed height (the block's panel is border-box) and the frame
+   reserves the header plus the panel, so the row contains it and the screenshot does not
+   depend on the window height. */
+.sg-header--panel {
+	--sg-panel-height: 640px;
+	min-height: calc(var(--wp--custom--size--header) + var(--sg-panel-height));
+}
+
+.sg-header--panel .sp-menu__panel {
+	height: var(--sg-panel-height);
+}
+
+/* Footer column demos (group „Kolumny stopki”, #80): the navy footer surface, columns side by side. */
+.sg-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
+	min-height: var(--wp--custom--size--target);
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+}
+
+.sg-footer > * {
+	flex: 1 1 calc(var(--wp--custom--size--icon-box) * 3);
+	min-width: 0;
+}

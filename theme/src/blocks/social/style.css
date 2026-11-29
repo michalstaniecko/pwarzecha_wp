@@ -1,0 +1,76 @@
+/*
+ * pw/social (#74, DS bundle B:622–625, B:795–800): round 44 px icon links. Colours from the
+ * colour context (context.css): on light the icon background, on navy (pw/section navy, the
+ * footer, `sp-on-navy`, kontekst „stopka”) the card colour. Focus ring: utilities.css.
+ * Gap spacing 20 in every context, as in the DS (B:622).
+ */
+.sp-social {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* In running text (pw/text-media on Kontakt): no list indent or item spacing of sp-prose. */
+.sp-prose .sp-social {
+	padding-inline-start: 0;
+}
+
+.sp-prose .sp-social > li + li {
+	margin-block-start: 0;
+}
+
+/* Light section (neutral-100) and navy: the card colour (base / primary-light). */
+.sp-section--light .sp-social,
+.sp-section--navy .sp-social,
+.sp-on-navy .sp-social,
+.sp-footer .sp-social {
+	--sp-social-bg: var(--sp-card);
+}
+
+/* „stopka” (after the contexts, so it wins): always the navy colours of the footer. */
+.sp-social--stopka {
+	--sp-social-bg: var(--wp--preset--color--primary-light);
+	--sp-heading: var(--wp--preset--color--base);
+}
+
+.sp-social a,
+.sp-prose .sp-social a {
+	display: grid;
+	place-items: center;
+	width: var(--wp--custom--size--target-compact);
+	height: var(--wp--custom--size--target-compact);
+	border-radius: var(--wp--custom--radius--full);
+	background: var(--sp-social-bg, var(--sp-icon-bg));
+	color: var(--sp-heading);
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sp-social a:hover,
+.sp-prose .sp-social a:hover {
+	background: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--primary);
+}
+
+.sp-social .sp-icon {
+	width: var(--wp--custom--size--icon);
+	height: var(--wp--custom--size--icon);
+}
+
+.sp-social-empty {
+	margin: 0;
+	padding: var(--wp--preset--spacing--40);
+	border: var(--wp--custom--border--control) dashed var(--sp-line);
+	border-radius: var(--wp--custom--radius--medium);
+	color: var(--sp-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.sp-social a {
+		transition: none;
+	}
+}

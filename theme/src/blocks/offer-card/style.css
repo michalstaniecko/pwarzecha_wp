@@ -1,0 +1,82 @@
+/*
+ * pw/offer-card (DS bundle B:218–233): white card (always light colours, also on navy) with a
+ * 4:3 photo without its own radius, the plakietka over the photo's top-left corner and the body
+ * with the button pushed to the bottom. Grid: `.sp-grid--3` in theme/src/styles/layout.css.
+ */
+.sp-offer {
+	--sp-fg: var(--wp--preset--color--contrast);
+	--sp-heading: var(--wp--preset--color--primary);
+	--sp-muted: var(--wp--preset--color--neutral-600);
+	--sp-focus: var(--wp--preset--color--primary);
+	--sp-eyebrow: var(--wp--preset--color--accent-dark);
+	--sp-link: var(--wp--preset--color--accent-dark);
+	--sp-link-hover: var(--wp--preset--color--primary);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--wp--preset--color--base);
+	color: var(--sp-fg);
+}
+
+.sp-section--light .sp-offer {
+	border-color: transparent;
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+.sp-offer .sp-photo {
+	border-radius: 0;
+}
+
+.sp-offer__tag {
+	position: absolute;
+	top: var(--wp--preset--spacing--30);
+	left: var(--wp--preset--spacing--30);
+}
+
+.sp-offer__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	padding: var(--wp--preset--spacing--50);
+}
+
+.sp-offer__body > .sp-badge {
+	align-self: flex-start;
+}
+
+.sp-offer__title {
+	margin: 0;
+	font-family: var(--wp--custom--typography--h-4--font-family);
+	font-size: var(--wp--custom--typography--h-4--font-size);
+	font-weight: var(--wp--custom--typography--h-4--font-weight);
+	line-height: var(--wp--custom--typography--h-4--line-height);
+	color: var(--sp-heading);
+}
+
+.sp-offer :where(p) {
+	margin: 0;
+}
+
+.sp-offer__place {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.45;
+	color: var(--sp-muted);
+}
+
+.sp-offer__place .sp-icon {
+	flex: none;
+	margin-top: var(--wp--custom--border--hairline);
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.sp-offer .sp-btn-row {
+	margin-top: auto;
+	padding-top: var(--wp--preset--spacing--20);
+}

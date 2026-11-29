@@ -1,0 +1,168 @@
+/*
+ * pw/schedule (#71), DS bundle B:301–328. The block is its own container: below 600 px every row
+ * becomes a card „dzień · godzina” + Grupa, without horizontal scroll (the table stays a table
+ * for screen readers). The day is `<th scope="row">` (DS: first `<td>`).
+ */
+.sp-schedule {
+	container-type: inline-size;
+	box-sizing: border-box;
+	width: 100%; /* A size container does not grow from its content (flex/grid parents). */
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--60);
+}
+
+.sp-schedule__place {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	scroll-margin-top: calc(var(--wp--preset--spacing--80) + var(--wp--preset--spacing--30));
+}
+
+.sp-schedule__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40);
+	align-items: baseline;
+	justify-content: space-between;
+}
+
+.sp-schedule__head h3,
+.sp-schedule__addr,
+.sp-schedule__more {
+	margin: 0;
+}
+
+.sp-schedule__head h3 {
+	color: var(--sp-heading);
+}
+
+.sp-schedule__addr {
+	display: inline-flex;
+	gap: var(--wp--preset--spacing--20);
+	align-items: center;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--sp-muted);
+}
+
+.sp-schedule__addr .sp-icon {
+	color: var(--sp-icon);
+}
+
+.sp-schedule .sp-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+	border: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	border-radius: var(--wp--custom--radius--medium);
+	overflow: hidden;
+	font-variant-numeric: tabular-nums;
+}
+
+.sp-schedule .sp-table :is(th, td) {
+	text-align: left;
+	padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	border-bottom: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	vertical-align: top;
+}
+
+.sp-schedule .sp-table thead th {
+	background: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--base);
+	font-family: var(--wp--custom--typography--badge--font-family);
+	font-size: var(--wp--custom--typography--badge--font-size);
+	font-weight: var(--wp--custom--typography--badge--font-weight);
+	font-variation-settings: "wdth" 112;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	border-bottom: var(--wp--custom--border--accent) solid var(--wp--preset--color--accent);
+}
+
+.sp-schedule .sp-table tbody tr:last-child > * {
+	border-bottom: 0;
+}
+
+.sp-schedule .sp-table tbody tr:nth-child(even) > * {
+	background: var(--wp--preset--color--neutral-100);
+}
+
+.sp-schedule .sp-table tbody th {
+	font-weight: 600;
+	color: var(--wp--preset--color--primary);
+	width: 22%;
+}
+
+.sp-schedule .sp-table td:nth-child(2) {
+	white-space: nowrap;
+	width: 22%;
+}
+
+.sp-table__group {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+}
+
+.sp-table__dot {
+	flex: none;
+	width: var(--wp--custom--size--dot);
+	height: var(--wp--custom--size--dot);
+	border-radius: var(--wp--custom--radius--full);
+	background: var(--wp--preset--color--accent);
+}
+
+@container (max-width: 599px) {
+
+	.sp-schedule .sp-table,
+	.sp-schedule .sp-table tbody,
+	.sp-schedule .sp-table tr,
+	.sp-schedule .sp-table tbody > tr > * {
+		display: block;
+		width: 100%;
+	}
+
+	.sp-schedule .sp-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.sp-schedule .sp-table tbody tr {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: var(--wp--preset--spacing--30);
+		padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+		border-bottom: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	}
+
+	.sp-schedule .sp-table tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.sp-schedule .sp-table tbody tr:nth-child(even) {
+		background: var(--wp--preset--color--neutral-100);
+	}
+
+	.sp-schedule .sp-table tbody > tr > *,
+	.sp-schedule .sp-table tbody tr:nth-child(even) > * {
+		width: auto;
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	.sp-schedule .sp-table tbody td:nth-child(3) {
+		grid-column: 1 / -1;
+		margin-top: var(--wp--preset--spacing--20);
+	}
+
+	.sp-schedule .sp-table tbody th::after {
+		content: " ·";
+		color: var(--wp--preset--color--neutral-600);
+		font-weight: 400;
+	}
+}

@@ -14,3 +14,9 @@ parameters:
 		- .wp/plugins/wordpress-seo/src/context/meta-tags-context.php
 		- .wp/plugins/wordpress-seo/lib/model.php
 		- .wp/plugins/wordpress-seo/src/models/indexable.php
+		# Breadcrumb links of the current page (#79): YoastSEO()->meta->for_current_page()->breadcrumbs.
+		- .wp/plugins/wordpress-seo/src/functions.php
+		- .wp/plugins/wordpress-seo/lib/abstract-main.php
+		- .wp/plugins/wordpress-seo/src/main.php
+		- .wp/plugins/wordpress-seo/src/surfaces/meta-surface.php
+		- .wp/plugins/wordpress-seo/src/surfaces/values/meta.php

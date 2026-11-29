@@ -227,7 +227,7 @@ final class Seed_Command {
 	/**
 	 * Yoast SEO settings: no author, date, category and tag archives (Yoast cannot remove the
 	 * last two, so they are noindex), separator „|” (titles in #31), breadcrumbs with the posts
-	 * page in the trail (#79). No-op (0) when Yoast is inactive.
+	 * page in the trail and Polish home / 404 crumbs (#79). No-op (0) when Yoast is inactive.
 	 */
 	private function seed_yoast(): int {
 		if ( ! class_exists( \WPSEO_Options::class ) ) {
@@ -241,6 +241,8 @@ final class Seed_Command {
 			'separator'                     => 'sc-pipe',
 			'breadcrumbs-enable'            => true,
 			'breadcrumbs-display-blog-page' => true,
+			'breadcrumbs-home'              => 'Strona główna',
+			'breadcrumbs-404crumb'          => 'Nie znaleziono strony',
 		);
 		foreach ( $settings as $key => $value ) {
 			\WPSEO_Options::set( $key, $value );

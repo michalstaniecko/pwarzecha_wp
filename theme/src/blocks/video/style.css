@@ -1,0 +1,162 @@
+/*
+ * Film `pw/video` (#64): YouTube facade, DS bundle B:330–342. The whole thumbnail is the
+ * `<button class="sp-video__play">` (DS: the play circle), the circle is `sp-video__icon`. The
+ * button's focus ring is drawn on the figure (`border-focus`, like DS `.sp-video:focus-visible`):
+ * the positioned thumbnail would paint over the button's own outline. Width comes from the context: `wide` in a
+ * Section, content width in `sp-prose`. `.is-focus` forces the focus state for the styleguide
+ * only (DS convention).
+ */
+.sp-video {
+	position: relative;
+	display: block;
+	margin: 0;
+	aspect-ratio: var(--wp--custom--ratio--wide);
+	border-radius: var(--wp--custom--radius--medium);
+	overflow: hidden;
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--wp--preset--color--base);
+}
+
+.sp-video__play {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.sp-video__play > .sp-photo {
+	position: absolute;
+	inset: 0;
+	border-radius: 0;
+}
+
+.sp-video__play::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--wp--preset--color--overlay-soft);
+	transition: background-color 0.2s ease;
+}
+
+.sp-video__play:hover::after {
+	background: transparent;
+}
+
+.sp-video:has(> .sp-video__play:focus-visible),
+.wp-block-pw-video.is-focus .sp-video {
+	outline: var(--wp--custom--border--focus) solid var(--sp-focus);
+	outline-offset: var(--wp--custom--offset--focus);
+}
+
+.sp-video__play:focus-visible {
+	outline: none;
+}
+
+.sp-video__icon {
+	position: absolute;
+	z-index: 1;
+	left: 50%;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	width: var(--wp--custom--size--play);
+	height: var(--wp--custom--size--play);
+	border-radius: var(--wp--custom--radius--full);
+	background: var(--wp--preset--color--accent);
+	color: var(--wp--preset--color--primary);
+	box-shadow: var(--wp--preset--shadow--raised);
+	transform: translate(-50%, -50%);
+	transition:
+		transform 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.sp-video__icon .sp-icon,
+.sp-video__icon .dashicon {
+	width: var(--wp--custom--size--icon-play);
+	height: var(--wp--custom--size--icon-play);
+	margin-left: var(--wp--custom--spacing--10);
+	font-size: var(--wp--preset--font-size--xx-large);
+	fill: currentcolor;
+}
+
+.sp-video__play:hover .sp-video__icon {
+	background: var(--wp--preset--color--accent-light);
+	transform: translate(-50%, -50%) scale(1.06);
+}
+
+.sp-video__play:focus-visible .sp-video__icon,
+.wp-block-pw-video.is-focus .sp-video__icon {
+	outline: var(--wp--custom--border--focus) solid var(--wp--preset--color--base);
+}
+
+.sp-video__caption {
+	position: absolute;
+	z-index: 1;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: var(--wp--preset--spacing--30);
+	padding: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+	background: linear-gradient(to top, var(--wp--preset--color--overlay), transparent);
+	pointer-events: none;
+}
+
+.sp-video__title {
+	font-family: var(--wp--preset--font-family--archivo);
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 700;
+	font-variation-settings: "wdth" 112;
+	line-height: 1.25;
+}
+
+.sp-video__meta {
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--neutral-300);
+	white-space: nowrap;
+}
+
+.sp-video > iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.sp-video-note {
+	margin-top: var(--wp--preset--spacing--20);
+	margin-bottom: 0;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--sp-muted);
+}
+
+/* Phones: smaller play circle and title, at most two title lines, so the caption clears the circle. */
+@container (max-width: 479px) {
+
+	.sp-video__icon {
+		width: var(--wp--custom--size--icon-box);
+		height: var(--wp--custom--size--icon-box);
+	}
+
+	.sp-video__title {
+		display: -webkit-box;
+		overflow: hidden;
+		font-size: var(--wp--preset--font-size--medium);
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+	}
+
+	.sp-video__caption {
+		padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	}
+}

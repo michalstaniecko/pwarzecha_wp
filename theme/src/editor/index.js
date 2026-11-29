@@ -7,6 +7,7 @@
 import { addFilter } from '@wordpress/hooks';
 import { registerFormatType } from '@wordpress/rich-text';
 import { restrictBlockSettings } from './block-settings.js';
+import { withImageAltWarning } from './image-alt-warning.js';
 import { urlPasteFormat } from './url-paste.js';
 import './page-panel/index.js';
 
@@ -17,6 +18,12 @@ addFilter(
 	'blocks.registerBlockType',
 	'pw/editor/restrict-block-settings',
 	( settings, name ) => restrictBlockSettings( settings, name, postType )
+);
+
+addFilter(
+	'editor.BlockEdit',
+	'pw/editor/image-alt-warning',
+	withImageAltWarning
 );
 
 registerFormatType( 'pw/url-paste', urlPasteFormat );

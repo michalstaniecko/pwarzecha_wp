@@ -98,3 +98,71 @@ function pw_sg_fixture_image( string $ratio ): int {
 	update_post_meta( $id, '_wp_attachment_image_alt', 'Zdjęcie testowe styleguide (' . $ratio . ')' );
 	return (int) $id;
 }
+
+/**
+ * Private fixture post rendered by a styleguide row (e.g. a `wp_navigation` menu for
+ * pw/site-nav), created on first use and found again by the `_pw_sg_fixture` meta
+ * (`<post type>:<key>`); its content is updated when the partial changes it. Not public (no
+ * archive, sitemap or search); blocks still resolve it through pw_sg_fixture_is_public().
+ *
+ * @param string $post_type Post type, e.g. `wp_navigation`, `page`.
+ * @param string $key       Fixture key, unique per post type.
+ * @param string $title     Post title.
+ * @param string $content   Post content (block markup).
+ * @return int Post ID, 0 when the styleguide is disabled or the insert failed.
+ */
+function pw_sg_fixture_post( string $post_type, string $key, string $title, string $content ): int {
+	if ( ! pw_styleguide_enabled() ) {
+		return 0;
+	}
+	$marker = $post_type . ':' . $key;
+	$found  = get_posts(
+		array(
+			'post_type'      => $post_type,
+			'post_status'    => array( 'private', 'publish' ),
+			'posts_per_page' => 1,
+			'meta_key'       => '_pw_sg_fixture', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- dev page, a handful of posts.
+			'meta_value'     => $marker, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+		)
+	);
+	if ( $found ) {
+		if ( $found[0]->post_content !== $content || 'private' !== $found[0]->post_status ) {
+			wp_update_post(
+				array(
+					'ID'           => $found[0]->ID,
+					'post_status'  => 'private',
+					'post_content' => wp_slash( $content ),
+				)
+			);
+		}
+		return (int) $found[0]->ID;
+	}
+	$id = wp_insert_post(
+		wp_slash(
+			array(
+				'post_type'    => $post_type,
+				'post_status'  => 'private',
+				'post_title'   => $title,
+				'post_content' => $content,
+			)
+		)
+	);
+	if ( 0 === $id ) {
+		return 0;
+	}
+	update_post_meta( $id, '_pw_sg_fixture', $marker );
+	return $id;
+}
+
+/**
+ * `pw/post_is_public`: styleguide fixture posts (private, `_pw_sg_fixture` meta) resolve in
+ * blocks like published ones while the styleguide is enabled.
+ *
+ * @param bool    $is_public Whether the post is public.
+ * @param WP_Post $post      Post.
+ */
+function pw_sg_fixture_is_public( bool $is_public, WP_Post $post ): bool {
+	return $is_public || ( 'private' === $post->post_status && pw_styleguide_enabled()
+		&& '' !== (string) get_post_meta( $post->ID, '_pw_sg_fixture', true ) );
+}
+add_filter( 'pw/post_is_public', 'pw_sg_fixture_is_public', 10, 2 );

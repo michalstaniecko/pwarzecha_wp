@@ -5,17 +5,19 @@
  *
  * - axe (WCAG 2.2 AA) per section, no console errors, no requests to Google/YouTube: `npm run test:e2e`.
  * - `@visual` screenshot per section (`<group>.png` in tests/e2e/__screenshots__/): only in the
- *   Playwright container, `npm run test:visual` / `npm run test:visual:update`.
+ *   Playwright container, `npm run test:visual` / `npm run test:visual:update`. Each group is shot
+ *   alone on `/?pw_styleguide=1&group=<group>`, so its baseline depends only on its own content
+ *   (adding or changing another group never touches it). A group with `'viewports' => [ 375 ]`
+ *   (section `data-sg-viewports="375"`) also gets `<group>-375.png` at that viewport width.
  */
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 
+import { watchThirdParty } from './utils/third-party';
+
 const STYLEGUIDE = '/?pw_styleguide=1';
 const WCAG_TAGS = [ 'wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa' ];
-// ADR 0008: third-party content only behind facades – the styleguide must not load any.
-const THIRD_PARTY =
-	/(^|\.)(google|googleapis|gstatic|googletagmanager|doubleclick|youtube|youtube-nocookie|ytimg)\.[a-z.]+$/;
 
 /**
  * Opens the styleguide and records console errors and third-party requests.
@@ -24,19 +26,14 @@ const THIRD_PARTY =
  */
 async function openStyleguide( page: Page ) {
 	const errors: string[] = [];
-	const thirdParty: string[] = [];
+	// ADR 0008: third-party content only behind facades – the styleguide must not load any.
+	const thirdParty = await watchThirdParty( page );
 	page.on( 'console', ( message ) => {
 		if ( message.type() === 'error' ) {
 			errors.push( message.text() );
 		}
 	} );
 	page.on( 'pageerror', ( error ) => errors.push( error.message ) );
-	page.on( 'request', ( request ) => {
-		const { hostname } = new URL( request.url() );
-		if ( THIRD_PARTY.test( hostname ) ) {
-			thirdParty.push( request.url() );
-		}
-	} );
 
 	const response = await page.goto( STYLEGUIDE, { waitUntil: 'load' } );
 	const sections = await page
@@ -151,17 +148,53 @@ test.describe( 'Styleguide', () => {
 		page,
 	} ) => {
 		const { sections } = await openStyleguide( page );
-		await settle( page );
+		const groups = await page
+			.locator( '[data-sg-section]' )
+			.evaluateAll( ( nodes ) =>
+				nodes.map( ( node ) => ( {
+					section: node.getAttribute( 'data-sg-section' ) ?? '',
+					widths: ( node.getAttribute( 'data-sg-viewports' ) ?? '' )
+						.split( ' ' )
+						.map( Number )
+						.filter( ( width ) => width > 0 ),
+				} ) )
+			);
+		expect( groups.map( ( { section } ) => section ) ).toEqual( sections );
+		const desktop = page.viewportSize() ?? { width: 1280, height: 720 };
+		// A page load and a screenshot per shot: the budget grows with the groups.
+		test.setTimeout(
+			60_000 +
+				15_000 *
+					groups.reduce(
+						( n, { widths } ) => n + 1 + widths.length,
+						0
+					)
+		);
 
-		for ( const section of sections ) {
-			await test.step( section, async () => {
-				await expect
-					.soft( page.locator( `[data-sg-section="${ section }"]` ) )
-					.toHaveScreenshot( `${ section }.png`, {
-						animations: 'disabled',
-						maxDiffPixelRatio: 0.001,
-					} );
-			} );
+		// One group per page (`&group=<slug>`): on the full page a section starts at the fractional
+		// sum of every group above it, so a new group would shift (and re-rasterise) the others.
+		for ( const { section, widths } of groups ) {
+			for ( const width of [ 0, ...widths ] ) {
+				const name = width ? `${ section }-${ width }` : section;
+				await test.step( name, async () => {
+					await page.setViewportSize(
+						width ? { width, height: desktop.height } : desktop
+					);
+					await page.goto(
+						`${ STYLEGUIDE }&group=${ encodeURIComponent( section ) }`,
+						{ waitUntil: 'load' }
+					);
+					await settle( page );
+					const locator = page.locator( '[data-sg-section]' );
+					await expect( locator ).toHaveCount( 1 );
+					await expect
+						.soft( locator )
+						.toHaveScreenshot( `${ name }.png`, {
+							animations: 'disabled',
+							maxDiffPixelRatio: 0.001,
+						} );
+				} );
+			}
 		}
 	} );
 } );

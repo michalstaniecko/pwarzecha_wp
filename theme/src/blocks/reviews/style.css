@@ -1,0 +1,60 @@
+/*
+ * Opinie `pw/reviews` (#66): DS bundle B:364–373. Screenshots in their own proportions in CSS
+ * columns (masonry); the overflow sits in a native `<details>` whose `<summary>` is a secondary
+ * button and disappears once open. The card stays white on navy (a screenshot is a white image).
+ */
+.sp-reviews {
+	columns: 3 var(--wp--custom--width--column);
+	column-gap: var(--wp--preset--spacing--50);
+}
+
+.sp-review {
+	break-inside: avoid;
+	margin: 0 0 var(--wp--preset--spacing--50);
+	padding: var(--wp--preset--spacing--30);
+	background: var(--wp--preset--color--base);
+	border: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	border-radius: var(--wp--custom--radius--medium);
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+.sp-review img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--wp--custom--radius--small);
+}
+
+.sp-review figcaption {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	margin-top: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--neutral-600);
+}
+
+.sp-review figcaption .sp-icon {
+	flex: none;
+	width: var(--wp--custom--size--icon-small);
+	height: var(--wp--custom--size--icon-small);
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.sp-reviews-more {
+	margin-top: var(--wp--preset--spacing--20);
+}
+
+.sp-reviews-more > summary {
+	display: inline-flex;
+	list-style: none;
+	cursor: pointer;
+}
+
+.sp-reviews-more > summary::-webkit-details-marker {
+	display: none;
+}
+
+.sp-reviews-more[open] > summary {
+	display: none;
+}

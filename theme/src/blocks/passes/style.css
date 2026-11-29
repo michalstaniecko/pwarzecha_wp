@@ -1,0 +1,143 @@
+/*
+ * pw/passes (#69), DS bundle B:235–266. Amount style `.sp-price` in styles/typography.css,
+ * badge `.sp-badge` in styles/components.css. The card is always white (local --sp-heading),
+ * also inside a navy Sekcja.
+ */
+.sp-pass {
+	--sp-heading: var(--wp--preset--color--primary);
+	--sp-focus: var(--wp--preset--color--primary);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--40);
+	padding: var(--wp--preset--spacing--60) var(--wp--preset--spacing--50) var(--wp--preset--spacing--50);
+	border: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	border-radius: var(--wp--custom--radius--medium);
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+	box-shadow: var(--wp--preset--shadow--card);
+}
+
+.sp-pass--featured {
+	border: var(--wp--custom--border--accent) solid var(--wp--preset--color--accent);
+	box-shadow: var(--wp--preset--shadow--raised);
+}
+
+.sp-pass__badge {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	margin: 0;
+	transform: translate(-50%, -50%);
+	white-space: nowrap;
+}
+
+.sp-pass__name {
+	margin: 0;
+	color: var(--wp--preset--color--accent-dark);
+	font-family: var(--wp--custom--typography--h-3--font-family);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: var(--wp--custom--typography--h-3--font-weight);
+	line-height: var(--wp--custom--typography--h-3--line-height);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.sp-pass__price {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--wp--custom--spacing--10) var(--wp--preset--spacing--20);
+	margin: 0;
+	color: var(--wp--preset--color--primary);
+}
+
+.sp-pass__unit {
+	color: var(--wp--preset--color--neutral-600);
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: var(--wp--custom--typography--body-strong--font-weight);
+}
+
+.sp-pass__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0;
+	padding: var(--wp--preset--spacing--40) 0 0;
+	border-top: var(--wp--custom--border--hairline) solid var(--wp--preset--color--neutral-300);
+	list-style: none;
+}
+
+.sp-pass__list li {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	align-items: flex-start;
+	line-height: 1.45;
+}
+
+.sp-pass__list .sp-icon {
+	flex: none;
+	color: var(--wp--preset--color--success);
+}
+
+.sp-pass .sp-btn {
+	margin-top: auto;
+}
+
+/*
+ * Grid. Room above the first card for the half-overlapping badge. One column on phones;
+ * from 900 px three columns, two Karnety in two narrower columns, a single one in the middle
+ * column, four always in two rows of two (in one row of four the names and the CTA wrapped).
+ */
+.sp-pass-grid {
+	display: grid;
+	width: 100%;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--60) var(--wp--preset--spacing--50);
+	align-items: stretch;
+	padding-top: var(--wp--preset--spacing--30);
+}
+
+/* Order without JS. The polecany card is FIRST in the HTML (screen reader, mobile). On one
+   column it always goes on top; from 900 px, when first in the HTML, it moves to the middle
+   (next card on the left, the rest on the right). */
+.sp-pass-grid > .sp-pass--featured {
+	order: -1;
+}
+
+@container (min-width: 900px) {
+
+	.sp-pass-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.sp-pass-grid > .sp-pass:only-child {
+		grid-column: 2;
+	}
+
+	.sp-pass-grid:has(> .sp-pass:nth-child(2):last-child) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: 66.667%;
+		margin-inline: auto;
+	}
+
+	.sp-pass-grid:has(> .sp-pass:nth-child(4):last-child) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.sp-pass-grid > .sp-pass--featured {
+		order: 0;
+	}
+
+	.sp-pass-grid > .sp-pass--featured:first-child {
+		order: 2;
+	}
+
+	.sp-pass-grid > .sp-pass--featured:first-child ~ .sp-pass {
+		order: 3;
+	}
+
+	.sp-pass-grid > .sp-pass--featured:first-child + .sp-pass {
+		order: 1;
+	}
+}
