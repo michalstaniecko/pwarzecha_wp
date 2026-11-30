@@ -9,14 +9,6 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * City names in the locative case (Polish „w Chorzowie”), for the link under the table.
- */
-const PW_SCHEDULE_MIEJSCOWNIK = array(
-	'Chorzów'  => 'Chorzowie',
-	'Katowice' => 'Katowicach',
-);
-
-/**
  * Lokalizacje of the block. `pelny`: every published one (`pw_lokalizacje()`, `menu_order`);
  * `jedna`: the one from `lokalizacjaId`, otherwise (no attribute, or a deleted / unpublished
  * Lokalizacja) the first Lokalizacja of the page (`pw_strona_lokalizacje()`), `[]` when neither exists.
@@ -39,20 +31,14 @@ function pw_schedule_lokalizacje( array $attributes, int $post_id ): array {
 }
 
 /**
- * Text of the link to the Strona oferty: „Więcej o zajęciach w Chorzowie”. Cities without a known
- * locative (`PW_SCHEDULE_MIEJSCOWNIK`, filter `pw/schedule/miejscownik`) get
- * „Więcej o zajęciach: Gliwice”.
+ * Text of the link to the Strona oferty: „Więcej o zajęciach w Chorzowie” from the Lokalizacja's
+ * `miastoMiejscownik`; without it „Więcej o zajęciach: Gliwice”.
  *
- * @param string $miasto City.
+ * @param array<string, mixed> $lokalizacja Normalised Lokalizacja (`pw_lokalizacje()`).
  */
-function pw_schedule_link_tekst( string $miasto ): string {
-	/**
-	 * Locative of a city („Chorzowie”), '' when unknown.
-	 *
-	 * @param string $miejscownik Locative from `PW_SCHEDULE_MIEJSCOWNIK`, '' when not there.
-	 * @param string $miasto      City.
-	 */
-	$miejscownik = trim( (string) apply_filters( 'pw/schedule/miejscownik', PW_SCHEDULE_MIEJSCOWNIK[ $miasto ] ?? '', $miasto ) );
+function pw_schedule_link_tekst( array $lokalizacja ): string {
+	$miasto      = (string) ( $lokalizacja['miasto'] ?? '' );
+	$miejscownik = trim( (string) ( $lokalizacja['miastoMiejscownik'] ?? '' ) );
 	return '' !== $miejscownik
 		/* translators: %s: city in the locative case („Chorzowie”). */
 		? sprintf( __( 'Więcej o zajęciach w %s', 'pw-theme' ), $miejscownik )
