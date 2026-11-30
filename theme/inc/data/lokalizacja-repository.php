@@ -4,8 +4,9 @@
  * schema read them. Result through the filter `pw/data/lokalizacje`.
  *
  * Shape of a Lokalizacja (values raw – escape when rendering):
- * - `id` int, `nazwa` string (post title), `ulica`, `kod`, `miasto`, `kotwica` string
- *   (`kotwica` falls back to the city slug);
+ * - `id` int, `nazwa` string (post title), `ulica`, `kod`, `miasto`, `miastoMiejscownik`, `kotwica`
+ *   string (`miastoMiejscownik` = city in the locative without „w”, '' when unset – texts „w …”
+ *   use it, never a list of cities in code; `kotwica` falls back to the city slug);
  * - `geo` `array{lat: float, lng: float}` or null when either coordinate is missing (0,0 counts as missing);
  * - `mapaUrl`, `mapaEmbed`, `dojazd` string ('' when empty);
  * - `podgladId` int (0 = none);

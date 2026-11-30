@@ -178,8 +178,24 @@ class ScheduleTest extends BlockTestCase {
 				'post_name'   => 'treningi-chorzow',
 			)
 		);
-		$this->lokalizacja( 'Chorzów', array( array( 1, '17:00', '18:00', $grupa ) ), 1, array( 'pw_strona_oferty' => $oferta ) );
-		$this->lokalizacja( 'Katowice', array( array( 2, '17:00', '18:00', $grupa ) ), 2, array( 'pw_strona_oferty' => $oferta ) );
+		$this->lokalizacja(
+			'Chorzów',
+			array( array( 1, '17:00', '18:00', $grupa ) ),
+			1,
+			array(
+				'pw_strona_oferty'      => $oferta,
+				'pw_miasto_miejscownik' => 'Chorzowie',
+			)
+		);
+		$this->lokalizacja(
+			'Katowice',
+			array( array( 2, '17:00', '18:00', $grupa ) ),
+			2,
+			array(
+				'pw_strona_oferty'      => $oferta,
+				'pw_miasto_miejscownik' => 'Katowicach',
+			)
+		);
 		$this->lokalizacja( 'Gliwice', array( array( 3, '17:00', '18:00', $grupa ) ), 3, array( 'pw_strona_oferty' => $oferta ) );
 		$this->lokalizacja( 'Bytom', array( array( 4, '17:00', '18:00', $grupa ) ), 4 );
 
@@ -191,6 +207,27 @@ class ScheduleTest extends BlockTestCase {
 		);
 		$this->assertSame( array_fill( 0, 3, get_permalink( $oferta ) ), self::attrs( $html, '.sp-schedule__more a', 'href' ) );
 		$this->assertHtmlHasSelector( $html, '.sp-schedule__more a > svg.sp-icon' );
+	}
+
+	public function test_link_text_comes_from_the_locative_field_only(): void {
+		$oferta = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$this->lokalizacja( 'Chorzów', array( array( 1, '17:00', '18:00', $this->grupa( 'A' ) ) ), 1, array( 'pw_strona_oferty' => $oferta ) );
+		$this->lokalizacja(
+			'Bytom',
+			array( array( 2, '17:00', '18:00', $this->grupa( 'B' ) ) ),
+			2,
+			array(
+				'pw_strona_oferty'      => $oferta,
+				'pw_miasto_miejscownik' => 'Bytomiu',
+			)
+		);
+
+		$html = $this->render_block_markup( 'pw/schedule' );
+
+		$this->assertSame(
+			array( 'Więcej o zajęciach: Chorzów', 'Więcej o zajęciach w Bytomiu' ),
+			self::texts( $html, 'p.sp-schedule__more > a.sp-link' )
+		);
 	}
 
 	public function test_link_to_the_strona_oferty_can_be_switched_off(): void {
