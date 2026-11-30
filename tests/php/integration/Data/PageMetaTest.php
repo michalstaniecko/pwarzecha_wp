@@ -144,6 +144,40 @@ class PageMetaTest extends WP_UnitTestCase {
 		$this->assertSame( 'Lead listy Aktualności.', rest_do_request( $request )->get_data()['excerpt']['raw'] );
 	}
 
+	public function test_editor_turns_off_layout_rhythm_rules_through_rest(): void {
+		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$request = new WP_REST_Request( 'GET', '/wp/v2/pages/' . $page );
+		$this->assertSame( '', rest_do_request( $request )->get_data()['meta']['pw_reguly_uklad'], 'rules on by default' );
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/pages/' . $page );
+		$request->set_body_params( array( 'meta' => array( 'pw_reguly_uklad' => 'wylaczone' ) ) );
+		$response = rest_do_request( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'wylaczone', get_post_meta( $page, 'pw_reguly_uklad', true ) );
+	}
+
+	public function test_layout_rules_meta_keeps_only_known_values(): void {
+		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+
+		update_post_meta( $page, 'pw_reguly_uklad', '<b>cokolwiek</b>' );
+
+		$this->assertSame( '', get_post_meta( $page, 'pw_reguly_uklad', true ) );
+	}
+
+	public function test_subscriber_cannot_turn_off_layout_rules(): void {
+		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/pages/' . $page );
+		$request->set_body_params( array( 'meta' => array( 'pw_reguly_uklad' => 'wylaczone' ) ) );
+
+		$this->assertGreaterThanOrEqual( 400, rest_do_request( $request )->get_status() );
+		$this->assertSame( '', get_post_meta( $page, 'pw_reguly_uklad', true ) );
+	}
+
 	/**
 	 * Updates the page meta like the editor does (POST /wp/v2/pages/<id>).
 	 *
