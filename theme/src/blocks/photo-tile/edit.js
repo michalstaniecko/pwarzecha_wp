@@ -10,9 +10,9 @@ import {
 	useBlockProps,
 } from '@wordpress/block-editor';
 import { ToolbarButton } from '@wordpress/components';
-import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
+import { mediaRecord } from '../../shared/media-record.js';
 import { tekstCounter } from './counter.js';
 
 const ALLOWED_MEDIA = [ 'image' ];
@@ -20,8 +20,7 @@ const ALLOWED_MEDIA = [ 'image' ];
 export default function Edit( { attributes, setAttributes } ) {
 	const { zdjecieId, tytul, tekst } = attributes;
 	const media = useSelect(
-		( select ) =>
-			zdjecieId ? select( coreStore ).getMedia( zdjecieId ) : null,
+		( select ) => mediaRecord( select, zdjecieId ),
 		[ zdjecieId ]
 	);
 	const counter = tekstCounter( tekst );

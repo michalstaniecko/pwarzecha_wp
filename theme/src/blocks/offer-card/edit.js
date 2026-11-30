@@ -23,6 +23,7 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { mediaRecord } from '../../shared/media-record.js';
 import { recordOptions } from '../../shared/record-options.js';
 import { lokalizacjaAdres, placeFields, placeMode } from './fields.js';
 
@@ -71,7 +72,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		( select ) => {
 			const core = select( coreStore );
 			return {
-				media: zdjecieId ? core.getMedia( zdjecieId ) : null,
+				media: mediaRecord( select, zdjecieId ),
 				pages: core.getEntityRecords( 'postType', 'page', {
 					...RECORDS_QUERY,
 					_fields: 'id,title',
