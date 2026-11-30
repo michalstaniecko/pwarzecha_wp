@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Local smoke test of the stage image (#81): npm run stage:smoke. Needs Docker; not in CI (ADR 0010).
 #
-#   1. build + first start on an empty database → home 200, pw-theme active, shipped plugins active,
+#   1. build + first start on an empty database → preview gate (#82): 403 + noindex without the
+#      token, wp-login.php open, ?preview_mode=<token> → 302 + cookie → home 200 (all front-end requests
+#      below go through that cookie jar), pw-theme active, shipped plugins active,
 #      seed ran (Lokalizacje exist), staging environment, file edits disabled;
 #   2. add a page and an upload, change a theme file, rebuild and recreate (= redeploy) → the new
 #      theme file is served, page and upload survive, second start runs migrations only;
@@ -15,6 +17,7 @@ PROJECT=pw-test-stage
 export PW_STAGE_PORT="${PW_STAGE_PORT:-8080}"
 URL="http://localhost:$PW_STAGE_PORT"
 MARKER=theme/assets/pw-smoke.txt
+JAR="$(mktemp -t pw-stage-smoke.XXXXXX)"
 TOKEN="smoke-$(date +%s)-$RANDOM"
 
 secret() {
@@ -46,7 +49,7 @@ cleanup() {
 		echo "--- wordpress logs ---" >&2
 		compose logs --no-color --tail=80 wordpress >&2 || true
 	fi
-	rm -f "$MARKER"
+	rm -f "$MARKER" "$JAR"
 	echo "# cleanup: $PROJECT" >&2
 	compose down --volumes --remove-orphans --rmi local >/dev/null 2>&1 || true
 	docker image prune -f --filter label=pw.image=stage >/dev/null 2>&1 || true
@@ -64,8 +67,15 @@ ok() {
 	echo "ok - $*"
 }
 
+# HTTP status with the preview cookie jar (empty until check_preview_gate).
 status() {
-	curl -s -o /dev/null -w '%{http_code}' "$1"
+	curl -s -b "$JAR" -o /dev/null -w '%{http_code}' "$1"
+}
+
+# Value of a response header (case-insensitive name), without the jar unless given as $3.
+header() {
+	curl -s -o /dev/null -D - ${3:+-b "$3"} "$1" | tr -d '\r' \
+		| sed -n "s/^$2: //Ip" | tail -n 1
 }
 
 expect_equal() {
@@ -82,13 +92,30 @@ check_noindex() {
 	:
 }
 
-# TODO(#82): preview gate – expect the gate without the token and the page with PW_PREVIEW_TOKEN.
+# Preview gate (#82, ADR 0006): no token → 403 + noindex, token → 302 + cookie → 200.
 check_preview_gate() {
-	:
+	expect_equal 'gate: no token' "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" 403
+	expect_equal 'gate: 403 noindex' "$(header "$URL/" X-Robots-Tag)" 'noindex, nofollow'
+	expect_equal 'gate: 403 no-store' "$(header "$URL/" Cache-Control)" no-store
+	curl -s "$URL/" | grep -q 'Strona w przygotowaniu' || fail 'gate: 403 page body'
+	ok 'gate: 403 page body'
+	expect_equal 'gate: wrong token' \
+		"$(curl -s -o /dev/null -w '%{http_code}' "$URL/?preview_mode=wrong")" 403
+	expect_equal 'gate: wp-login.php open' "$(curl -s -o /dev/null -w '%{http_code}' "$URL/wp-login.php")" 200
+
+	local redirect
+	redirect="$(curl -s -c "$JAR" -o /dev/null -w '%{http_code} %{redirect_url}' \
+		"$URL/?preview_mode=$PW_PREVIEW_TOKEN")"
+	expect_equal 'gate: token redirects without the parameter' "$redirect" "302 $URL/"
+	grep -q 'pw_preview' "$JAR" || fail 'gate: no pw_preview cookie'
+	ok 'gate: pw_preview cookie set'
+	expect_equal 'gate: cookie lets through' "$(status "$URL/")" 200
+	expect_equal 'gate: 200 noindex' "$(header "$URL/" X-Robots-Tag "$JAR")" 'noindex, nofollow'
 }
 
 if curl -s -o /dev/null --max-time 2 "$URL/"; then
 	trap - EXIT
+	rm -f "$JAR"
 	echo "Port $PW_STAGE_PORT is in use: PW_STAGE_PORT=<port> npm run stage:smoke" >&2
 	exit 1
 fi
@@ -96,6 +123,7 @@ rm -f "$MARKER"
 
 echo "# first start (empty database)"
 up
+check_preview_gate
 expect_equal 'home page' "$(status "$URL/")" 200
 expect_equal 'active theme' "$(wp_cli theme list --status=active --field=name)" pw-theme
 shipped="$(compose exec -T wordpress ls /opt/pw/plugins | sort | tr '\n' ' ')"
@@ -108,7 +136,6 @@ expect_equal 'environment type' "$(wp_cli eval 'echo wp_get_environment_type();'
 expect_equal 'file edits disabled' \
 	"$(wp_cli eval 'echo DISALLOW_FILE_EDIT && DISALLOW_FILE_MODS ? "yes" : "no";')" yes
 check_noindex
-check_preview_gate
 
 echo "# content added on stage"
 page_id="$(wp_cli post create --post_type=page --post_status=publish --post_title='Smoke page' --porcelain)"
