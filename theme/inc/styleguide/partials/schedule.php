@@ -18,14 +18,15 @@ add_filter(
 			'order'     => 100,
 			'viewports' => array( 375 ),
 			'render'    => static function (): void {
-				$lokalizacja = static fn( int $id, string $miasto, string $kotwica, string $oferta ): array => array(
-					'id'              => $id,
-					'nazwa'           => $miasto,
-					'ulica'           => 'ul. Przykładowa 12',
-					'kod'             => '41-500',
-					'miasto'          => $miasto,
-					'kotwica'         => $kotwica,
-					'stronaOfertyUrl' => $oferta,
+				$lokalizacja = static fn( int $id, string $miasto, string $miejscownik, string $kotwica, string $oferta ): array => array(
+					'id'                => $id,
+					'nazwa'             => $miasto,
+					'ulica'             => 'ul. Przykładowa 12',
+					'kod'               => '41-500',
+					'miasto'            => $miasto,
+					'miastoMiejscownik' => $miejscownik,
+					'kotwica'           => $kotwica,
+					'stronaOfertyUrl'   => $oferta,
 				);
 				$wiersz      = static fn( int $dzien, string $od, string $koniec, string $grupa ): array => array(
 					'dzien'      => $dzien,
@@ -46,9 +47,9 @@ add_filter(
 						$wiersz( 4, '18:00', '19:30', 'Młodzież 14+' ),
 					),
 				);
-				$chorzow     = $lokalizacja( 9101, 'Chorzów', 'chorzow', home_url( '/treningi-chorzow/' ) );
-				$katowice    = $lokalizacja( 9102, 'Katowice', 'katowice', home_url( '/treningi-katowice/' ) );
-				$bez_wierszy = $lokalizacja( 9103, 'Gliwice', 'gliwice', home_url( '/treningi-gliwice/' ) );
+				$chorzow     = $lokalizacja( 9101, 'Chorzów', 'Chorzowie', 'chorzow', home_url( '/treningi-chorzow/' ) );
+				$katowice    = $lokalizacja( 9102, 'Katowice', 'Katowicach', 'katowice', home_url( '/treningi-katowice/' ) );
+				$bez_wierszy = $lokalizacja( 9103, 'Gliwice', '', 'gliwice', home_url( '/treningi-gliwice/' ) );
 				$bez_oferty  = array( 'stronaOfertyUrl' => '' ) + $katowice;
 
 				$rows = array(

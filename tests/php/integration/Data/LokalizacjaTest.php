@@ -20,19 +20,20 @@ class LokalizacjaTest extends WP_UnitTestCase {
 	 * Complete, valid metabox form.
 	 */
 	private const FORM = array(
-		'pw_ulica'             => ' ul. Wolności 1 ',
-		'pw_kod'               => '41-500',
-		'pw_miasto'            => 'Chorzów',
-		'pw_kotwica'           => '',
-		'pw_geo_lat'           => '50,2975',
-		'pw_geo_lng'           => '18.9546',
-		'pw_mapa_url'          => 'https://maps.app.goo.gl/abc',
-		'pw_mapa_embed'        => 'https://www.google.com/maps/embed?pb=!1m18',
-		'pw_dojazd'            => "Tramwaj 6.\nParking przy wejściu.",
-		'pw_podglad_id'        => '12',
-		'pw_film_youtube_id'   => 'dQw4w9WgXcQ',
-		'pw_film_miniatura_id' => '13',
-		'pw_strona_oferty'     => '',
+		'pw_ulica'              => ' ul. Wolności 1 ',
+		'pw_kod'                => '41-500',
+		'pw_miasto'             => 'Chorzów',
+		'pw_miasto_miejscownik' => ' Chorzowie ',
+		'pw_kotwica'            => '',
+		'pw_geo_lat'            => '50,2975',
+		'pw_geo_lng'            => '18.9546',
+		'pw_mapa_url'           => 'https://maps.app.goo.gl/abc',
+		'pw_mapa_embed'         => 'https://www.google.com/maps/embed?pb=!1m18',
+		'pw_dojazd'             => "Tramwaj 6.\nParking przy wejściu.",
+		'pw_podglad_id'         => '12',
+		'pw_film_youtube_id'    => 'dQw4w9WgXcQ',
+		'pw_film_miniatura_id'  => '13',
+		'pw_strona_oferty'      => '',
 	);
 
 	public function set_up(): void {
@@ -113,6 +114,51 @@ class LokalizacjaTest extends WP_UnitTestCase {
 		}
 		$this->assertStringContainsString( 'value="Chorzów"', $html );
 		$this->assertMatchesRegularExpression( '/zrzut[^<]*Google Maps/u', $html, 'Podgląd warns against Google Maps screenshots' );
+		$this->assertMatchesRegularExpression( '/id="pw_miasto".*id="pw_miasto_miejscownik"/su', $html, 'locative right under „Miasto”' );
+		$this->assertStringContainsString( 'np. Chorzowie – do tekstów „w …”', $html );
+	}
+
+	public function test_locative_is_stored_without_the_preposition_and_markup(): void {
+		$id = $this->lokalizacja();
+
+		$this->save_metabox( $id, array( 'pw_miasto_miejscownik' => ' w <b>Katowicach</b> ' ) );
+		$this->assertSame( 'Katowicach', get_post_meta( $id, 'pw_miasto_miejscownik', true ) );
+
+		$this->save_metabox( $id, array( 'pw_miasto_miejscownik' => '' ) );
+		$this->assertFalse( metadata_exists( 'post', $id, 'pw_miasto_miejscownik' ), 'empty field deletes the meta' );
+	}
+
+	public function test_locative_is_read_and_written_through_rest(): void {
+		$id = $this->lokalizacja( array(), array( 'pw_miasto' => 'Gliwice' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$request = new \WP_REST_Request( 'POST', '/wp/v2/lokalizacja/' . $id );
+		$request->set_body_params( array( 'meta' => array( 'pw_miasto_miejscownik' => 'W Gliwicach ' ) ) );
+		$response = rest_do_request( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'Gliwicach', $response->get_data()['meta']['pw_miasto_miejscownik'] );
+		$this->assertSame( 'Gliwicach', pw_lokalizacja( $id )['miastoMiejscownik'] );
+	}
+
+	public function test_seed_sets_the_locative_of_both_cities(): void {
+		require_once get_theme_file_path( 'inc/cli/class-seed-command.php' );
+
+		( new \PW\Cli\Seed_Command() )->run(
+			array(),
+			array(
+				'force' => true,
+				'only'  => 'lokalizacje',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'Chorzów'  => 'Chorzowie',
+				'Katowice' => 'Katowicach',
+			),
+			array_column( pw_lokalizacje(), 'miastoMiejscownik', 'miasto' )
+		);
 	}
 
 	public function test_metabox_of_a_new_lokalizacja_shows_empty_coordinates(): void {
@@ -143,6 +189,7 @@ class LokalizacjaTest extends WP_UnitTestCase {
 		$this->assertSame( 'ul. Wolności 1', get_post_meta( $id, 'pw_ulica', true ) );
 		$this->assertSame( '41-500', get_post_meta( $id, 'pw_kod', true ) );
 		$this->assertSame( 'Chorzów', get_post_meta( $id, 'pw_miasto', true ) );
+		$this->assertSame( 'Chorzowie', get_post_meta( $id, 'pw_miasto_miejscownik', true ) );
 		$this->assertSame( 'chorzow', get_post_meta( $id, 'pw_kotwica', true ), 'defaults to the city' );
 		$this->assertEquals( 50.2975, get_post_meta( $id, 'pw_geo_lat', true ) );
 		$this->assertEquals( 18.9546, get_post_meta( $id, 'pw_geo_lng', true ) );
@@ -253,43 +300,45 @@ class LokalizacjaTest extends WP_UnitTestCase {
 				'post_title' => 'Sala przy Wieży',
 			),
 			array(
-				'pw_ulica'             => 'ul. Wolności 1',
-				'pw_kod'               => '41-500',
-				'pw_miasto'            => 'Chorzów',
-				'pw_kotwica'           => 'chorzow-centrum',
-				'pw_geo_lat'           => '50.2975',
-				'pw_geo_lng'           => '18.9546',
-				'pw_mapa_url'          => 'https://maps.app.goo.gl/abc',
-				'pw_mapa_embed'        => $embed,
-				'pw_dojazd'            => "Tramwaj 6.\nParking przy wejściu.",
-				'pw_podglad_id'        => '12',
-				'pw_film_youtube_id'   => 'dQw4w9WgXcQ',
-				'pw_film_miniatura_id' => '13',
-				'pw_strona_oferty'     => (string) $strona,
+				'pw_ulica'              => 'ul. Wolności 1',
+				'pw_kod'                => '41-500',
+				'pw_miasto'             => 'Chorzów',
+				'pw_miasto_miejscownik' => 'Chorzowie',
+				'pw_kotwica'            => 'chorzow-centrum',
+				'pw_geo_lat'            => '50.2975',
+				'pw_geo_lng'            => '18.9546',
+				'pw_mapa_url'           => 'https://maps.app.goo.gl/abc',
+				'pw_mapa_embed'         => $embed,
+				'pw_dojazd'             => "Tramwaj 6.\nParking przy wejściu.",
+				'pw_podglad_id'         => '12',
+				'pw_film_youtube_id'    => 'dQw4w9WgXcQ',
+				'pw_film_miniatura_id'  => '13',
+				'pw_strona_oferty'      => (string) $strona,
 			)
 		);
 
 		$this->assertSame(
 			array(
-				'id'              => $id,
-				'nazwa'           => 'Sala przy Wieży',
-				'ulica'           => 'ul. Wolności 1',
-				'kod'             => '41-500',
-				'miasto'          => 'Chorzów',
-				'kotwica'         => 'chorzow-centrum',
-				'geo'             => array(
+				'id'                => $id,
+				'nazwa'             => 'Sala przy Wieży',
+				'ulica'             => 'ul. Wolności 1',
+				'kod'               => '41-500',
+				'miasto'            => 'Chorzów',
+				'miastoMiejscownik' => 'Chorzowie',
+				'kotwica'           => 'chorzow-centrum',
+				'geo'               => array(
 					'lat' => 50.2975,
 					'lng' => 18.9546,
 				),
-				'mapaUrl'         => 'https://maps.app.goo.gl/abc',
-				'mapaEmbed'       => $embed,
-				'dojazd'          => "Tramwaj 6.\nParking przy wejściu.",
-				'podgladId'       => 12,
-				'film'            => array(
+				'mapaUrl'           => 'https://maps.app.goo.gl/abc',
+				'mapaEmbed'         => $embed,
+				'dojazd'            => "Tramwaj 6.\nParking przy wejściu.",
+				'podgladId'         => 12,
+				'film'              => array(
 					'youtubeId'   => 'dQw4w9WgXcQ',
 					'miniaturaId' => 13,
 				),
-				'stronaOfertyUrl' => home_url( '/zajecia-chorzow/' ),
+				'stronaOfertyUrl'   => home_url( '/zajecia-chorzow/' ),
 			),
 			pw_lokalizacja( $id )
 		);
@@ -306,6 +355,7 @@ class LokalizacjaTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $l['podgladId'] );
 		$this->assertSame( '', $l['stronaOfertyUrl'] );
 		$this->assertSame( '', $l['ulica'] );
+		$this->assertSame( '', $l['miastoMiejscownik'] );
 	}
 
 	public function test_stored_point_0_0_is_no_geo(): void {
