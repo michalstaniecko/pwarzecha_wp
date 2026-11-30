@@ -14,8 +14,18 @@ const PATTERN =
 	'<!-- /wp:pw/section -->';
 
 test.describe( 'Sekcja (pw/section) in the editor', () => {
+	/** Page this test created; other pages (seed) stay. */
+	let created: number | undefined;
+
 	test.afterEach( async ( { requestUtils } ) => {
-		await requestUtils.deleteAllPages();
+		if ( created ) {
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/wp/v2/pages/${ created }`,
+				params: { force: true },
+			} );
+			created = undefined;
+		}
 	} );
 
 	test( 'insert, duplicate and move keep the order on the front end', async ( {
@@ -65,7 +75,7 @@ test.describe( 'Sekcja (pw/section) in the editor', () => {
 			'Pierwsza',
 		] );
 
-		await editor.publishPost();
+		created = ( await editor.publishPost() ) ?? undefined;
 		const url = await page.evaluate( () =>
 			window.wp.data.select( 'core/editor' ).getPermalink()
 		);

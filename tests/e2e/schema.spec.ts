@@ -20,9 +20,19 @@ async function graphNodes(
 }
 
 test.describe( 'Schema', () => {
+	/** Pages this test created; other pages (seed) stay. */
+	let created: number[] = [];
+
 	test.afterEach( async ( { requestUtils } ) => {
 		await requestUtils.activatePlugin( 'yoast-seo' );
-		await requestUtils.deleteAllPages();
+		for ( const id of created ) {
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/wp/v2/pages/${ id }`,
+				params: { force: true },
+			} );
+		}
+		created = [];
 	} );
 
 	test( 'Service page set in the document panel gets a Service node', async ( {
@@ -51,6 +61,9 @@ test.describe( 'Schema', () => {
 		await cities.fill( 'Bytom' );
 		await cities.press( 'Enter' );
 		const id = await editor.publishPost();
+		if ( id ) {
+			created.push( id );
+		}
 
 		await page.goto( `/?page_id=${ id }` );
 		const services = ( await graphNodes( page ) ).filter(
@@ -71,6 +84,7 @@ test.describe( 'Schema', () => {
 			title: 'Treningi 1:1',
 			status: 'publish',
 		} );
+		created.push( service.id );
 		await requestUtils.rest( {
 			method: 'POST',
 			path: `/wp/v2/pages/${ service.id }`,
