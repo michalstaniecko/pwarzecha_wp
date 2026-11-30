@@ -28,3 +28,4 @@ addFilter(
 
 registerFormatType( 'pw/url-paste', urlPasteFormat );
 import './layout-rules/index.js';
+import './news-thumbnail-warning/index.js';
