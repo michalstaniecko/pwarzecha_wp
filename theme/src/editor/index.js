@@ -27,3 +27,4 @@ addFilter(
 );
 
 registerFormatType( 'pw/url-paste', urlPasteFormat );
+import './layout-rules/index.js';
