@@ -22,6 +22,7 @@ import {
 import { useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { mediaRecord } from '../../shared/media-record.js';
 import { parseYoutubeId } from './youtube-id.js';
 
 // Same text as PW_VIDEO_NOTE (theme/inc/helpers/video.php).
@@ -86,8 +87,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
 	const status = useThumbnail( youtubeId, miniaturaId, tytul, setAttributes );
 	const image = useSelect(
-		( select ) =>
-			miniaturaId ? select( 'core' ).getMedia( miniaturaId ) : null,
+		( select ) => mediaRecord( select, miniaturaId ),
 		[ miniaturaId ]
 	);
 

@@ -15,7 +15,7 @@ add_filter(
 		$groups[] = array(
 			'slug'      => 'news',
 			'title'     => 'Aktualności (pw/news-grid, pw/news-card)',
-			'note'      => 'Jedna karta (pw_news_card()) w siatce, w core/post-template i pod wpisem. Zdjęcie 16:9 z wyróżniającego (lazy, srcset), bez niego zdjęcie domyślne (do #87 brak). Lead z zajawki albo pierwszych słów treści, CSS obcina do 3 linii. „Czytaj dalej” z ukrytym tytułem. Za mało wpisów niż minimum → nic. Tokeny: ratio-wide, meta, h-4 (wygląd DS sp-h4 na H3), spacing 20/30/50/60, sp-muted, sp-icon. Wyjątki: ikona daty 16 px jak w DS.',
+			'note'      => 'Jedna karta (pw_news_card()) w siatce, w core/post-template i pod wpisem. Zdjęcie 16:9 z wyróżniającego (lazy, srcset), bez niego zdjęcie domyślne z motywu (#87, alt="", tymczasowe [ZL]). Lead z zajawki albo pierwszych słów treści, CSS obcina do 3 linii. „Czytaj dalej” z ukrytym tytułem. Za mało wpisów niż minimum → nic. Tokeny: ratio-wide, meta, h-4 (wygląd DS sp-h4 na H3), spacing 20/30/50/60, sp-muted, sp-icon. Wyjątki: ikona daty 16 px jak w DS.',
 			'order'     => 100,
 			'viewports' => array( 375 ),
 			'render'    => static function (): void {
@@ -76,7 +76,7 @@ add_filter(
 				$card( $posts['nowa'] );
 				pw_sg_row_end();
 
-				pw_sg_row( 'Karta bez zdjęcia', 'bez-zdjecia' );
+				pw_sg_row( 'Karta bez zdjęcia wyróżniającego – zdjęcie domyślne', 'bez-zdjecia' );
 				$card( $posts['bez'] );
 				pw_sg_row_end();
 

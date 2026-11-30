@@ -357,7 +357,11 @@ final class Seed_Command {
 	 * Lokalizacje Chorzów and Katowice with placeholder addresses.
 	 */
 	private function seed_lokalizacje(): int {
-		$order = 0;
+		$miejscownik = array(
+			'chorzow'  => 'Chorzowie',
+			'katowice' => 'Katowicach',
+		);
+		$order       = 0;
 		foreach ( self::LOKALIZACJE as $slug => $miasto ) {
 			$this->upsert_post(
 				\PW\Data\Lokalizacja\POST_TYPE,
@@ -368,6 +372,7 @@ final class Seed_Command {
 					'meta_input' => array(
 						\PW\Data\Lokalizacja\ULICA   => '[...]',
 						\PW\Data\Lokalizacja\MIASTO  => $miasto,
+						\PW\Data\Lokalizacja\MIASTO_MIEJSCOWNIK => $miejscownik[ $slug ],
 						\PW\Data\Lokalizacja\KOTWICA => $slug,
 					),
 				)
