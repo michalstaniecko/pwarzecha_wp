@@ -6,6 +6,7 @@ parameters:
 		- theme/inc
 		- theme/src
 		- theme/functions.php
+		- docker/coolify/mu-plugins
 	scanFiles:
 		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
 		# Yoast classes the schema pieces extend and read (#53); .wp/plugins comes from composer install.
