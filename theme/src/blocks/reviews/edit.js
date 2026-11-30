@@ -19,9 +19,9 @@ import {
 	TextControl,
 	ToolbarButton,
 } from '@wordpress/components';
-import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { mediaRecord } from '../../shared/media-record.js';
 import { fromSelection, moveItem, removeItem, reviewItems } from './list.js';
 
 const ALLOWED_MEDIA = [ 'image' ];
@@ -33,7 +33,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			Object.fromEntries(
 				obrazy.map( ( id ) => [
 					id,
-					select( coreStore ).getMedia( id, { context: 'view' } ),
+					mediaRecord( select, id, { context: 'view' } ),
 				] )
 			),
 		[ obrazy ]

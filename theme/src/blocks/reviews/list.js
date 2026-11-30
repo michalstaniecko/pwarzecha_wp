@@ -54,13 +54,13 @@ export function fromSelection( selection ) {
  * Editor items: ID, alt (the Opinia's text) and whether the alt is missing – such an Opinia
  * is skipped on the front end. `loaded: false` while the media record is not fetched yet.
  *
- * @param {number[]}                                      ids      Attribute `obrazy`.
- * @param {(id: number) => {alt_text?: string}|undefined} getMedia Media record by ID.
+ * @param {number[]}                                      ids       Attribute `obrazy`.
+ * @param {(id: number) => {alt_text?: string}|undefined} getRecord Media record by ID.
  * @return {Array<{id: number, alt: string, missingAlt: boolean, loaded: boolean}>} Items.
  */
-export function reviewItems( ids, getMedia ) {
+export function reviewItems( ids, getRecord ) {
 	return ids.map( ( id ) => {
-		const media = getMedia( id );
+		const media = getRecord( id );
 		const alt = ( media?.alt_text ?? '' ).trim();
 		return {
 			id,
