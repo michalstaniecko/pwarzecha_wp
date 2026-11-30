@@ -45,7 +45,7 @@ if ( array() === $pw_places ) {
 				<?php
 				$pw_more = pw_link(
 					array(
-						'text' => pw_schedule_link_tekst( $pw_miasto ),
+						'text' => pw_schedule_link_tekst( $pw_lokalizacja ),
 						'href' => $pw_oferta,
 					)
 				);

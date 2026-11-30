@@ -23,6 +23,7 @@ import {
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
+import { mediaRecord } from '../../shared/media-record.js';
 import { recordOptions } from '../../shared/record-options.js';
 import { hasSectionH2, photoRatio, splitClassName } from './layout.js';
 
@@ -47,10 +48,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	const { photo, pages, innerBlocks } = useSelect(
 		( select ) => ( {
-			photo:
-				showMedia && zdjecieId
-					? select( coreStore ).getMedia( zdjecieId )
-					: null,
+			photo: showMedia ? mediaRecord( select, zdjecieId ) : null,
 			pages: select( coreStore ).getEntityRecords( 'postType', 'page', {
 				per_page: -1,
 				status: 'publish',
