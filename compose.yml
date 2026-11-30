@@ -1,0 +1,67 @@
+# Stage on Coolify (#81, ADR 0006/0011). The image is built on the server from Dockerfile.
+# Every secret is a Coolify variable (names: .env.example); nothing secret lives in the repo.
+# Local try-out: npm run stage:smoke (adds compose.local.yml, project pw-test-stage, cleans up).
+services:
+  wordpress:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?}
+      WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:?}
+      WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:?}
+      WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:?}
+      WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:?}
+      WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:?}
+      WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:?}
+      WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:?}
+      WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:?}
+      # Noindex and analytics follow WP_ENVIRONMENT_TYPE, never blog_public (ADR 0006).
+      # WP_HOME/WP_SITEURL follow PW_SITE_URL, so the domain is not taken from the migrated database.
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_ENVIRONMENT_TYPE', 'staging' );
+        define( 'DISALLOW_FILE_EDIT', true );
+        define( 'DISALLOW_FILE_MODS', true );
+        define( 'WP_AUTO_UPDATE_CORE', false );
+        if ( getenv( 'PW_SITE_URL' ) ) {
+          define( 'WP_HOME', getenv( 'PW_SITE_URL' ) );
+          define( 'WP_SITEURL', getenv( 'PW_SITE_URL' ) );
+        }
+      PW_SITE_URL: ${PW_SITE_URL:?}
+      PW_SITE_TITLE: ${PW_SITE_TITLE:-Stage}
+      # Preview gate (mu-plugin pw-preview-mode.php, #82).
+      PW_PREVIEW_TOKEN: ${PW_PREVIEW_TOKEN:?}
+      # Read only by the first start on an empty database (wp core install).
+      PW_ADMIN_USER: ${PW_ADMIN_USER:-}
+      PW_ADMIN_EMAIL: ${PW_ADMIN_EMAIL:-}
+      PW_ADMIN_PASSWORD: ${PW_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/var/www/html/wp-content/uploads
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${WORDPRESS_DB_NAME:-wordpress}
+      MARIADB_USER: ${WORDPRESS_DB_USER:-wordpress}
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: '1'
+    healthcheck:
+      test: [ 'CMD', 'healthcheck.sh', '--connect', '--innodb_initialized' ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    volumes:
+      - db-data:/var/lib/mysql
+
+volumes:
+  db-data:
+  uploads:

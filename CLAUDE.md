@@ -28,7 +28,7 @@ Node 26 (`.nvmrc`: `nvm use` / `fnm use`), PHP 8.4. Pierwsze uruchomienie: `npm 
 |---|---|---|
 | `npm run check` | `lint` + `test:tools` + `test:js` + `test:php` (zakres `ci.yml`) | po każdej zmianie; pre-push |
 | `npm run check:full` | `check` + `test:php:mariadb` + `test:e2e:all` + `test:visual` + `test:lighthouse` (zakres `full.yml`) | przed PR z UI |
-| `npm run lint` | `lint:js` (ESLint), `lint:css` (Stylelint, tylko tokeny – ADR 0003), `lint:php` (PHPCS), `lint:phpstan`, `lint:theme-json` (schemat w `tools/schemas/`) | pojedynczo przy poprawianiu błędów |
+| `npm run lint` | `lint:js` (ESLint), `lint:css` (Stylelint, tylko tokeny – ADR 0003), `lint:php` (PHPCS), `lint:phpstan`, `lint:theme-json` (schemat w `tools/schemas/`), `lint:docker` (hadolint + shellcheck: binarka albo kontener, bez obu pomijane z ostrzeżeniem) | pojedynczo przy poprawianiu błędów |
 | `npm run test:tools` | `node --test tools/` | zmiany w `tools/` |
 | `npm run test:js` | Vitest (`wp-scripts test-unit-js`) | logika edytora bloków |
 | `npm run test:php:unit` / `test:php` | PHPUnit: unit (Brain Monkey) / unit + integracja (Playground) | kod PHP motywu |
@@ -38,6 +38,7 @@ Node 26 (`.nvmrc`: `nvm use` / `fnm use`), PHP 8.4. Pierwsze uruchomienie: `npm 
 | `npm run test:lighthouse` | Lighthouse CI | w `check:full` |
 | `npm run wp:playground` | podgląd strony z blueprintu e2e (http://127.0.0.1:9400, `admin`/`password`), nic nie zostaje | ręczne sprawdzenie |
 | `npm run build` / `start` | `wp-scripts` build / watch | budowanie motywu |
+| `npm run stage:smoke` | obraz stage'a (`Dockerfile`, `compose.yml` + `compose.local.yml`, projekt `pw-test-stage`, port `PW_STAGE_PORT` lub 8080): pierwszy start z seedem, redeploy ze zmianą motywu, na końcu `down -v` (#81) | zmiana `Dockerfile`, `compose*.yml`, `docker/coolify/` |
 | `npm run zip` | build + whitelista `theme/` → `dist/pw-theme-X.Y.Z.zip` + `tools/release/verify-zip.mjs` (#95) | paczka do wgrania przez wp-admin |
 | `npm version patch\|minor\|major` | podbija `package.json`, `version:sync` przepisuje `Version` w `theme/style.css`, jeden commit + tag `vX.Y.Z` | wydanie |
 | `npm run env:status` / `env:clean` | pokazuje / usuwa pozostałości testowe Dockera (`pw-test*`, instancja testów wp-env), nigdy instancji dev | na koniec zadania |
