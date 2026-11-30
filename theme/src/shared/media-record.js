@@ -1,6 +1,6 @@
 /**
  * Media Library record for block editors: the `postType` / `attachment` entity of
- * `@wordpress/core-data` (replaces `getMedia()`, deprecated since WP 6.9). The REST
+ * `@wordpress/core-data` (replaces the `getMedia` selector, deprecated since WP 6.9). The REST
  * shape is the same (`/wp/v2/media`): `source_url`, `alt_text`, `media_details.sizes`.
  * Pure (Vitest, no DOM).
  */
