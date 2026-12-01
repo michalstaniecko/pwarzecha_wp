@@ -11,12 +11,15 @@ Rozstrzyga #9 (architektura bloków i mechanizm Szablonu oferty) oraz brak decyz
 ```
 theme/                    # motyw, w ZIP jako katalog pw-theme/
   style.css functions.php theme.json
-  templates/ parts/ patterns/
+  templates/ parts/
+  patterns/               # tylko zarejestrowane wzorce (każdy plik z nagłówkiem `Slug:`)
   src/blocks/<slug>/      # block.json, render.php, edit.js, style.css, *.test.js
   src/facade/ src/editor/ # moduł fasad (front), wtyczki edytora
   src/styles/ src/admin/  # style bloków core i block styles, skrypty ekranów admina
+  src/shared/             # kod edytora wspólny dla bloków (blok nie importuje katalogu innego bloku)
   build/                  # wynik wp-scripts (poza git, w ZIP)
   inc/helpers/ inc/data/ inc/schema/ inc/styleguide/ inc/editor/ inc/migrations/ inc/cli/
+  inc/patterns/           # części wzorców bez `Slug:` (funkcje zwracające markup), ładowane przez require_once
   assets/icons/ assets/fonts/ assets/images/
 tests/php/unit/           # Brain Monkey, bez WP
 tests/php/integration/    # WP test suite (Playground lub wp-env)

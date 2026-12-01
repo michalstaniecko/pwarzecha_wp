@@ -97,6 +97,17 @@ class NewsGridTest extends BlockTestCase {
 
 		$this->assertMatchesRegularExpression( '#<p class="sp-news__lead">(słowo ){29}słowo&hellip;</p>#u', $html );
 	}
+
+	public function test_lead_separates_the_texts_of_consecutive_blocks(): void {
+		$content = '<!-- wp:paragraph --><p>Pierwszy akapit dłuższy.</p><!-- /wp:paragraph -->'
+			. '<!-- wp:heading --><h2 class="wp-block-heading">Śródtytuł</h2><!-- /wp:heading -->'
+			. '<!-- wp:paragraph --><p>Dalsza treść.</p><!-- /wp:paragraph -->';
+
+		$html = pw_news_card( $this->post( array( 'post_content' => $content ) ) );
+
+		$this->assertStringContainsString( '<p class="sp-news__lead">Pierwszy akapit dłuższy. Śródtytuł Dalsza treść.</p>', $html );
+	}
+
 	public function test_card_escapes_the_title(): void {
 		$html = pw_news_card( $this->post( array( 'post_title' => self::XSS ) ) );
 

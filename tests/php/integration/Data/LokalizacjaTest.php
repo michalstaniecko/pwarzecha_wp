@@ -338,6 +338,7 @@ class LokalizacjaTest extends WP_UnitTestCase {
 					'youtubeId'   => 'dQw4w9WgXcQ',
 					'miniaturaId' => 13,
 				),
+				'stronaOfertyId'    => $strona,
 				'stronaOfertyUrl'   => home_url( '/zajecia-chorzow/' ),
 			),
 			pw_lokalizacja( $id )
@@ -353,6 +354,7 @@ class LokalizacjaTest extends WP_UnitTestCase {
 		$this->assertNull( $l['geo'] );
 		$this->assertNull( $l['film'] );
 		$this->assertSame( 0, $l['podgladId'] );
+		$this->assertSame( 0, $l['stronaOfertyId'] );
 		$this->assertSame( '', $l['stronaOfertyUrl'] );
 		$this->assertSame( '', $l['ulica'] );
 		$this->assertSame( '', $l['miastoMiejscownik'] );
@@ -396,6 +398,7 @@ class LokalizacjaTest extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( '', pw_lokalizacja( $id )['stronaOfertyUrl'] );
+		$this->assertSame( 0, pw_lokalizacja( $id )['stronaOfertyId'], 'an unpublished page is no Strona oferty' );
 	}
 
 	public function test_lokalizacje_are_published_ones_in_menu_order(): void {

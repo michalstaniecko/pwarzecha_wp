@@ -28,21 +28,21 @@ return implode(
 		sekcja(
 			'base',
 			naglowek( 'Zadzwoń lub napisz, a umówimy pierwszy trening', 'Zapisy', 'Wybierz sposób, który jest dla Ciebie najwygodniejszy. Telefon i e-mail to równorzędne kanały zapisu.' )
-				. blok( 'pw/contact' )
-				. akapit( 'Najszybciej złapiesz mnie telefonicznie. Jeśli nie odbiorę, bo akurat prowadzę trening, oddzwonię lub odpiszę [kiedy – od Trenera]. W wiadomości napisz imię i wiek dziecka oraz to, która sala jest dla Was wygodniejsza.' )
+				. \pw_pattern_block( 'pw/contact' )
+				. akapity( 'Najszybciej złapiesz mnie telefonicznie. Jeśli nie odbiorę, bo akurat prowadzę trening, oddzwonię lub odpiszę [kiedy – od Trenera]. W wiadomości napisz imię i wiek dziecka oraz to, która sala jest dla Was wygodniejsza.' )
 		),
 		// 3 Lokalizacje (wszystkie, z mapą po kliknięciu).
 		sekcja(
 			'light',
 			naglowek( 'Gdzie odbywają się treningi samoobrony', 'Lokalizacje', 'Trenujemy w Chorzowie i Katowicach. Sprawdź adres sali i wskazówki dojazdu, zanim przyjdziecie na pierwszy trening.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/locations',
 					array(
 						'tryb'      => 'wszystkie',
 						'pokazMape' => true,
 					)
 				)
-				. akapit( 'Pełny Grafik zajęć we wszystkich salach znajdziesz na stronie <a href="/grafik/">Grafik</a>.' )
+				. akapity( 'Pełny Grafik zajęć we wszystkich salach znajdziesz na stronie <a href="/grafik/">Grafik</a>.' )
 		),
 		// 4 Dane firmy i social (bez zdjęcia).
 		tekst_zdjecie(
@@ -52,7 +52,7 @@ return implode(
 				'lead'     => 'Wrzucam zdjęcia i krótkie filmy z treningów, informacje o zmianach w Grafiku i zapowiedzi wydarzeń. Obserwuj, żeby nic Cię nie ominęło.',
 				'media'    => 'brak',
 			),
-			blok( 'pw/social' ) . blok( 'pw/company-data' )
+			\pw_pattern_block( 'pw/social' ) . \pw_pattern_block( 'pw/company-data' )
 		),
 	)
 );

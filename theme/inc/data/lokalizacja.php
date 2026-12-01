@@ -333,8 +333,19 @@ function normalize( \WP_Post $post ): array {
 				'miniaturaId' => absint( $meta( FILM_MINIATURA_ID ) ),
 			)
 			: null,
+		'stronaOfertyId'    => strona_oferty_id( absint( $meta( STRONA_OFERTY ) ) ),
 		'stronaOfertyUrl'   => strona_oferty_url( absint( $meta( STRONA_OFERTY ) ) ),
 	);
+}
+
+/**
+ * ID of the Strona oferty when the page is published, 0 otherwise – what code compares pages by
+ * (Karty ofert, #89); the URL is only for links.
+ *
+ * @param int $page_id Page ID from the meta.
+ */
+function strona_oferty_id( int $page_id ): int {
+	return '' === strona_oferty_url( $page_id ) ? 0 : $page_id;
 }
 
 /**

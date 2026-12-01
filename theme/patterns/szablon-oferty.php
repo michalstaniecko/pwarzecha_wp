@@ -2,6 +2,7 @@
 /**
  * Title: Szablon oferty
  * Slug: pw/szablon-oferty
+ * Categories: pw-szablony
  * Block Types: core/post-content
  * Post Types: page
  * Description: 21 Sekcji Strony oferty (#31): skopiuj, przesuń albo usuń te, których strona nie potrzebuje.
@@ -9,6 +10,7 @@
  *
  * „Inserter: yes” although only the „Choose a pattern” modal of a new page needs it: WordPress
  * 7.1.5 builds that modal from inserter patterns only, so `Inserter: no` hides it there too.
+ * The category „Szablony stron” keeps it out of „Uncategorized” in the inserter.
  *
  * @package PW
  */

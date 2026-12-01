@@ -25,13 +25,13 @@ return oferta(
 		2  => sekcja(
 			'light',
 			naglowek( 'Umów zajęcia pokazowe w swoim przedszkolu', 'Zajęcia pokazowe', 'Zadzwoń lub napisz – ustalimy termin, liczbę grup i godzinę, która nie koliduje z leżakowaniem ani posiłkami. Odpowiadam [tego samego dnia – potwierdzić].' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 		// 3 Film.
 		3  => sekcja(
 			'base',
 			naglowek( 'Jak wyglądają zajęcia w przedszkolu', 'Zobacz zajęcia', 'Dwuminutowy fragment zajęć z grupą starszaków: rozgrzewka, upadki i ćwiczenie „bezpieczny dorosły”.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => 'Samoobrona w przedszkolu – fragment zajęć',
@@ -197,7 +197,7 @@ return oferta(
 		17 => sekcja(
 			'light',
 			naglowek( 'Co mówią dyrektorzy i nauczyciele przedszkoli', 'Opinie', 'Referencje i opinie placówek, w których prowadzę zajęcia.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		// 18 Grafik, 19 Lokalizacja – not on this page.
 		18 => false,

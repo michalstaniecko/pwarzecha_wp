@@ -52,6 +52,7 @@ class SzablonOfertyTest extends WP_UnitTestCase {
 		$this->assertSame( 'Szablon oferty', $pattern['title'] );
 		$this->assertSame( array( 'core/post-content' ), $pattern['blockTypes'] );
 		$this->assertSame( array( 'page' ), $pattern['postTypes'] );
+		$this->assertSame( array( 'pw-szablony' ), $pattern['categories'] ?? array(), 'not under „Uncategorized” in the inserter' );
 		// The „Choose a pattern” modal lists only inserter patterns (WP 7.1.5
 		// __experimentalGetAllowedPatterns()), so `Inserter: no` would hide it there too.
 		$this->assertNotFalse( $pattern['inserter'] ?? true );
@@ -88,6 +89,21 @@ class SzablonOfertyTest extends WP_UnitTestCase {
 		$expected = self::SEKCJE;
 		unset( $expected[13] );
 		$this->assertSame( array_values( $expected ), array_values( $this->sekcje() ) );
+	}
+
+	public function test_sekcje_are_keyed_by_their_number_in_31(): void {
+		require_once get_theme_file_path( 'inc/patterns/szablon-oferty.php' );
+		$id = pw_ensure_pattern_trener();
+
+		$sekcje = pw_szablon_oferty_sekcje( $id );
+		$bez    = pw_szablon_oferty_sekcje( null );
+
+		$this->assertSame( array_keys( self::SEKCJE ), array_keys( $sekcje ) );
+		$this->assertSame( 'core/block', parse_blocks( $sekcje[13] )[0]['blockName'] );
+		$this->assertSame( 'pw/cta-bar', parse_blocks( $sekcje[21] )[0]['blockName'] );
+		$this->assertSame( array_keys( self::SEKCJE ), array_keys( $bez ), 'the numbers stay without the Trener' );
+		$this->assertSame( '', $bez[13] );
+		$this->assertSame( pw_szablon_oferty( $id ), implode( "\n\n", $sekcje ) );
 	}
 
 	public function test_the_page_renders_one_h1_without_php_notices(): void {

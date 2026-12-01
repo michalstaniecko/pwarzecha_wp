@@ -25,8 +25,8 @@ return implode(
 		sekcja(
 			'base',
 			naglowek( 'Dni i godziny treningów w każdej Lokalizacji', 'Grafik zajęć', 'Grupy dobieramy według wieku, żeby każde dziecko ćwiczyło z rówieśnikami i w swoim tempie. Nie wiesz, która Grupa pasuje? Zadzwoń – doradzę.' )
-				. blok( 'pw/schedule' )
-				. akapit( 'Pierwszy trening jest bezpłatny – zadzwoń lub napisz i zarezerwuj miejsce w wybranej Grupie.' )
+				. \pw_pattern_block( 'pw/schedule' )
+				. akapity( 'Pierwszy trening jest bezpłatny – zadzwoń lub napisz i zarezerwuj miejsce w wybranej Grupie.' )
 		),
 		// 3 CTA.
 		cta( 'Wybierz termin i przyjdź na trening próbny', 'Pierwszy trening jest bezpłatny. Zadzwoń, a zarezerwuję dziecku miejsce w odpowiedniej Grupie.' ),

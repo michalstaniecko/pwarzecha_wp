@@ -80,6 +80,24 @@ class NewsThumbnailTest extends BlockTestCase {
 		$this->assertSame( '', get_the_post_thumbnail( $post_id ) );
 	}
 
+	public function test_featured_image_block_cut_short_by_another_filter_leaves_no_lcp_state_behind(): void {
+		$post_id = self::factory()->post->create();
+		set_post_thumbnail( $post_id, $this->photo() );
+		$bez_zdjecia = self::factory()->post->create();
+		$skip        = static fn( $pre, array $block ) => 'core/post-featured-image' === $block['blockName'] ? '<!-- cache -->' : $pre;
+		add_filter( 'pre_render_block', $skip, 20, 2 );
+
+		try {
+			$this->featured_image_block( $post_id );
+		} finally {
+			remove_filter( 'pre_render_block', $skip, 20 );
+		}
+
+		$this->assertSame( '', get_the_post_thumbnail( $bez_zdjecia ), 'no default photo outside the block' );
+		$karty = pw_news_card( get_post( $post_id ) ) . pw_news_card( get_post( $bez_zdjecia ) );
+		$this->assertStringNotContainsString( 'fetchpriority', $karty, 'later NewsCards stay lazy' );
+	}
+
 	/**
 	 * Front-end markup of core/post-featured-image on the post's own page, as in single.html
 	 * (the block takes `postId` from the queried post).

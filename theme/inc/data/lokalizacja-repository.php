@@ -11,6 +11,8 @@
  * - `mapaUrl`, `mapaEmbed`, `dojazd` string ('' when empty);
  * - `podgladId` int (0 = none);
  * - `film` `array{youtubeId: string, miniaturaId: int}` or null without a YouTube ID;
+ * - `stronaOfertyId` int: ID of the published Strona oferty, 0 when unset or not published –
+ *   compare pages by it (Karty ofert);
  * - `stronaOfertyUrl` string: permalink of the published Strona oferty, computed from its ID,
  *   '' when unset or not published.
  *

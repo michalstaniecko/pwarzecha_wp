@@ -112,35 +112,104 @@ final class Seed_Command {
 	);
 
 	/**
-	 * Pages besides the Strony oferty (#30): slug => [title, `pw_schema_typ`, layout rules off].
-	 * Content: theme/inc/cli/seed-content/<slug>.php.
+	 * Pages besides the Strony oferty (#30), keyed by slug (= content file
+	 * theme/inc/cli/seed-content/<slug>.php): title, `pw_schema_typ`, layout rules off (#92).
 	 */
 	private const STRONY = array(
-		'strona-glowna'        => array( 'Strona główna', 'brak', false ),
-		'trener'               => array( 'Trener', 'trener', false ),
-		'cennik'               => array( 'Cennik', 'brak', false ),
-		'grafik'               => array( 'Grafik', 'brak', false ),
-		'kontakt'              => array( 'Kontakt', 'kontakt', true ),
-		'aktualnosci'          => array( 'Aktualności', 'brak', false ),
-		'polityka-prywatnosci' => array( 'Polityka prywatności', 'brak', true ),
+		'strona-glowna'        => array(
+			'tytul'            => 'Strona główna',
+			'typ'              => 'brak',
+			'reguly_wylaczone' => false,
+		),
+		'trener'               => array(
+			'tytul'            => 'Trener',
+			'typ'              => 'trener',
+			'reguly_wylaczone' => false,
+		),
+		'cennik'               => array(
+			'tytul'            => 'Cennik',
+			'typ'              => 'brak',
+			'reguly_wylaczone' => false,
+		),
+		'grafik'               => array(
+			'tytul'            => 'Grafik',
+			'typ'              => 'brak',
+			'reguly_wylaczone' => false,
+		),
+		'kontakt'              => array(
+			'tytul'            => 'Kontakt',
+			'typ'              => 'kontakt',
+			'reguly_wylaczone' => true,
+		),
+		'aktualnosci'          => array(
+			'tytul'            => 'Aktualności',
+			'typ'              => 'brak',
+			'reguly_wylaczone' => false,
+		),
+		'polityka-prywatnosci' => array(
+			'tytul'            => 'Polityka prywatności',
+			'typ'              => 'brak',
+			'reguly_wylaczone' => true,
+		),
 	);
 
 	/**
-	 * Strony oferty in PW_OFFER_PAGE_SLUGS order: [title, `pw_schema_typ`, Lokalizacje slugs] (#31).
+	 * Strony oferty (#31), keyed by their content file theme/inc/cli/seed-content/<key>.php: page
+	 * slug (PW_OFFER_PAGE_SLUGS – a renamed slug [ZL] needs no renamed file), title,
+	 * `pw_schema_typ`, Lokalizacje slugs.
 	 */
 	private const OFERTY = array(
-		array( 'Samoobrona dla dzieci i młodzieży Chorzów', 'oferta', array( 'chorzow' ) ),
-		array( 'Samoobrona dla dzieci i młodzieży Katowice', 'oferta', array( 'katowice' ) ),
-		array( 'Treningi indywidualne dla dorosłych', 'service', array( 'chorzow', 'katowice' ) ),
-		array( 'Treningi indywidualne dla dzieci', 'service', array( 'chorzow', 'katowice' ) ),
-		array( 'Zajęcia w przedszkolach', 'service', array() ),
-		array( 'Zajęcia z samoobrony dla dzieci', 'service', array() ),
+		'oferta-1' => array(
+			'slug'        => PW_OFFER_PAGE_SLUGS[0],
+			'tytul'       => 'Samoobrona dla dzieci i młodzieży Chorzów',
+			'typ'         => 'oferta',
+			'lokalizacje' => array( 'chorzow' ),
+		),
+		'oferta-2' => array(
+			'slug'        => PW_OFFER_PAGE_SLUGS[1],
+			'tytul'       => 'Samoobrona dla dzieci i młodzieży Katowice',
+			'typ'         => 'oferta',
+			'lokalizacje' => array( 'katowice' ),
+		),
+		'oferta-3' => array(
+			'slug'        => PW_OFFER_PAGE_SLUGS[2],
+			'tytul'       => 'Treningi indywidualne dla dorosłych',
+			'typ'         => 'service',
+			'lokalizacje' => array( 'chorzow', 'katowice' ),
+		),
+		'oferta-4' => array(
+			'slug'        => PW_OFFER_PAGE_SLUGS[3],
+			'tytul'       => 'Treningi indywidualne dla dzieci',
+			'typ'         => 'service',
+			'lokalizacje' => array( 'chorzow', 'katowice' ),
+		),
+		'oferta-5' => array(
+			'slug'        => PW_OFFER_PAGE_SLUGS[4],
+			'tytul'       => 'Zajęcia w przedszkolach',
+			'typ'         => 'service',
+			'lokalizacje' => array(),
+		),
+		'oferta-6' => array(
+			'slug'        => PW_OFFER_PAGE_SLUGS[5],
+			'tytul'       => 'Zajęcia z samoobrony dla dzieci',
+			'typ'         => 'service',
+			'lokalizacje' => array(),
+		),
+	);
+
+	/**
+	 * Strona oferty of each Lokalizacja (`pw_strona_oferty`): Lokalizacja slug => OFERTY key – the
+	 * group offer of its city.
+	 */
+	private const STRONA_OFERTY_LOKALIZACJI = array(
+		'chorzow'  => 'oferta-1',
+		'katowice' => 'oferta-2',
 	);
 
 	/**
 	 * Yoast meta descriptions from the page tickets (#15–#28, ≤ 155 characters), keyed like the
-	 * content files: STRONY slugs and `oferta-<n>` (position in PW_OFFER_PAGE_SLUGS). Without
-	 * them Lighthouse SEO stays at 0.92 (#94).
+	 * content files (tresc_klucz()): STRONY slugs and OFERTY keys. Without them Lighthouse SEO
+	 * stays at 0.92 (#94).
 	 */
 	private const OPISY_META = array(
 		'strona-glowna'        => 'Treningi samoobrony dla dzieci, młodzieży i dorosłych w Chorzowie i Katowicach: grupy, zajęcia indywidualne, przedszkola. Pierwszy trening bezpłatny.',
@@ -557,18 +626,18 @@ final class Seed_Command {
 		require_once __DIR__ . '/seed-helpers.php';
 
 		$strony = array();
-		foreach ( $this->strony() as $slug => list( $title, $typ, $lokalizacje, $reguly_off ) ) {
+		foreach ( $this->strony() as $slug => $strona ) {
 			$id = $this->upsert_seeded(
 				'page',
 				$slug,
 				array(
-					'post_title'   => $title,
+					'post_title'   => $strona['tytul'],
 					'post_excerpt' => 'aktualnosci' === $slug ? self::AKTUALNOSCI_ZAJAWKA : '',
 					'meta_input'   => array(
-						\PW\Schema\TYP_KEY                => $typ,
-						\PW\Data\PageMeta\LOKALIZACJA_KEY => array_values( array_filter( array_map( fn( string $l ): int => $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $l ), $lokalizacje ) ) ),
-						\PW\Data\PageMeta\REGULY_KEY      => $reguly_off ? \PW\Data\PageMeta\REGULY_WYLACZONE : '',
-						'_yoast_wpseo_metadesc'           => $this->opis_meta( $slug ),
+						\PW\Schema\TYP_KEY                => $strona['typ'],
+						\PW\Data\PageMeta\LOKALIZACJA_KEY => array_values( array_filter( array_map( fn( string $l ): int => $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $l ), $strona['lokalizacje'] ) ) ),
+						\PW\Data\PageMeta\REGULY_KEY      => $strona['reguly_wylaczone'] ? \PW\Data\PageMeta\REGULY_WYLACZONE : '',
+						'_yoast_wpseo_metadesc'           => self::OPISY_META[ $this->tresc_klucz( $slug ) ] ?? '',
 					),
 				)
 			);
@@ -580,13 +649,13 @@ final class Seed_Command {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $this->find_post( 'page', 'strona-glowna' ) );
 		update_option( 'page_for_posts', $this->find_post( 'page', 'aktualnosci' ) );
-		update_option( 'posts_per_page', 9 );
+		update_option( 'posts_per_page', PW_NEWS_PER_PAGE );
 		update_option( 'wp_page_for_privacy_policy', $this->find_post( 'page', 'polityka-prywatnosci' ) );
 
-		foreach ( array_keys( self::LOKALIZACJE ) as $i => $slug ) {
+		foreach ( self::STRONA_OFERTY_LOKALIZACJI as $slug => $oferta ) {
 			$lokalizacja = $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $slug );
 			if ( 0 !== $lokalizacja ) {
-				update_post_meta( $lokalizacja, \PW\Data\Lokalizacja\STRONA_OFERTY, $this->find_post( 'page', PW_OFFER_PAGE_SLUGS[ $i ] ) );
+				update_post_meta( $lokalizacja, \PW\Data\Lokalizacja\STRONA_OFERTY, $this->find_post( 'page', self::OFERTY[ $oferta ]['slug'] ) );
 			}
 		}
 
@@ -607,43 +676,46 @@ final class Seed_Command {
 	}
 
 	/**
-	 * Every page: slug => [title, `pw_schema_typ`, Lokalizacje slugs, layout rules off].
+	 * Every page: slug => `tytul`, `typ`, `lokalizacje`, `reguly_wylaczone`.
 	 *
-	 * @return array<string, array{0: string, 1: string, 2: list<string>, 3: bool}>
+	 * @return array<string, array{tytul: string, typ: string, lokalizacje: list<string>, reguly_wylaczone: bool}>
 	 */
 	private function strony(): array {
 		$strony = array();
-		foreach ( self::STRONY as $slug => list( $title, $typ, $reguly_off ) ) {
-			$strony[ $slug ] = array( $title, $typ, array(), $reguly_off );
+		foreach ( self::STRONY as $slug => $strona ) {
+			$strony[ $slug ] = $strona + array( 'lokalizacje' => array() );
 		}
-		foreach ( self::OFERTY as $i => list( $title, $typ, $lokalizacje ) ) {
-			$strony[ PW_OFFER_PAGE_SLUGS[ $i ] ] = array( $title, $typ, $lokalizacje, false );
+		foreach ( self::OFERTY as $oferta ) {
+			$strony[ $oferta['slug'] ] = array(
+				'tytul'            => $oferta['tytul'],
+				'typ'              => $oferta['typ'],
+				'lokalizacje'      => $oferta['lokalizacje'],
+				'reguly_wylaczone' => false,
+			);
 		}
 		return $strony;
 	}
 
 	/**
-	 * Yoast meta description of a page (OPISY_META), Strony oferty by their position.
+	 * Key of a page in the seed data – its content file and its OPISY_META entry: the OFERTY key
+	 * of a Strona oferty, the slug of any other page.
 	 *
 	 * @param string $slug Page slug.
 	 */
-	private function opis_meta( string $slug ): string {
-		$index = array_search( $slug, PW_OFFER_PAGE_SLUGS, true );
-		return self::OPISY_META[ false === $index ? $slug : 'oferta-' . ( $index + 1 ) ] ?? '';
+	private function tresc_klucz( string $slug ): string {
+		$klucz = array_search( $slug, array_column( self::OFERTY, 'slug' ), true );
+		return false === $klucz ? $slug : array_keys( self::OFERTY )[ $klucz ];
 	}
 
 	/**
-	 * Block markup of a page from theme/inc/cli/seed-content/<slug>.php. Strony oferty are
-	 * looked up by their position in PW_OFFER_PAGE_SLUGS (`oferta-<n>.php`), so a renamed slug
-	 * [ZL] needs no renamed file.
+	 * Block markup of a page from theme/inc/cli/seed-content/<key>.php (tresc_klucz()).
 	 *
 	 * @param string $slug Page slug.
 	 * @param int    $id   Page ID (the content renders in its context, e.g. its Lokalizacje).
 	 * @throws \RuntimeException When the content file is missing.
 	 */
 	private function content( string $slug, int $id ): string {
-		$index = array_search( $slug, PW_OFFER_PAGE_SLUGS, true );
-		$file  = __DIR__ . '/seed-content/' . ( false === $index ? $slug : 'oferta-' . ( $index + 1 ) ) . '.php';
+		$file = __DIR__ . '/seed-content/' . $this->tresc_klucz( $slug ) . '.php';
 		if ( ! is_readable( $file ) ) {
 			throw new \RuntimeException( esc_html( "No seed content for the page {$slug}." ) );
 		}

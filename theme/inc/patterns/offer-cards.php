@@ -54,7 +54,7 @@ const PW_PATTERN_OFFER_AREA = 'Chorzów, Katowice i okolice';
 
 /**
  * Attributes of the pw/offer-card for one Strona oferty, null when the page is not published.
- * Place line: the Lokalizacja pointing at this page (`stronaOfertyUrl`, set in the Lokalizacja
+ * Place line: the Lokalizacja pointing at this page (`stronaOfertyId`, set in the Lokalizacja
  * panel) → its address; none → the area line.
  *
  * @param string $slug Page path (one of PW_OFFER_PAGE_SLUGS or any other page).
@@ -72,9 +72,8 @@ function pw_pattern_offer_card_attrs( string $slug ): ?array {
 		'stronaId' => $page_id,
 	);
 
-	$url = pw_page_url( $page_id );
 	foreach ( pw_lokalizacje() as $lokalizacja ) {
-		if ( '' !== $url && ( $lokalizacja['stronaOfertyUrl'] ?? '' ) === $url ) {
+		if ( (int) ( $lokalizacja['stronaOfertyId'] ?? 0 ) === $page_id ) {
 			return $attrs + array(
 				'miejsce'       => 'lokalizacja',
 				'lokalizacjaId' => (int) $lokalizacja['id'],

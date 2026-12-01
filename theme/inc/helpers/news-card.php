@@ -39,7 +39,8 @@ function pw_news_card( WP_Post $post ): string {
 
 /**
  * Lead of the card: the manual excerpt, else the first words of the content (CSS clamps it
- * to 3 lines).
+ * to 3 lines). Texts of consecutive blocks (paragraph, heading, list items) are separated by
+ * a space, so they never run together („dłuższa.Śródtytuł”).
  *
  * @param WP_Post $post Aktualność.
  * @return string `<p class="sp-news__lead">`, '' when there is no text.
@@ -47,7 +48,9 @@ function pw_news_card( WP_Post $post ): string {
 function pw_news_lead( WP_Post $post ): string {
 	$text = trim( $post->post_excerpt );
 	if ( '' === $text ) {
-		$text = wp_trim_words( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ), PW_NEWS_LEAD_WORDS );
+		$html = excerpt_remove_blocks( strip_shortcodes( $post->post_content ) );
+		$html = (string) preg_replace( '#</(?:p|h[1-6]|li|ul|ol|blockquote|figcaption|figure|div|pre|td|th)>#i', '$0 ', $html );
+		$text = wp_trim_words( $html, PW_NEWS_LEAD_WORDS );
 	}
 	return '' === $text ? '' : '<p class="sp-news__lead">' . esc_html( $text ) . '</p>';
 }
@@ -132,64 +135,3 @@ function pw_news_default_image( array $attr = array() ): string {
 	}
 	return $html . '>';
 }
-
-/**
- * Whether core/post-featured-image is rendering right now (set and cleared around it), so the
- * default photo replaces only that block's empty thumbnail.
- *
- * @param bool|null $set New state; null reads it.
- */
-function pw_news_in_featured_image_block( ?bool $set = null ): bool {
-	static $inside = false;
-	if ( null !== $set ) {
-		$inside = $set;
-	}
-	return $inside;
-}
-
-add_filter(
-	'pre_render_block',
-	static function ( $pre, array $block ) {
-		if ( 'core/post-featured-image' === ( $block['blockName'] ?? '' ) ) {
-			pw_news_in_featured_image_block( true );
-		}
-		return $pre;
-	},
-	10,
-	2
-);
-
-add_filter(
-	'render_block_core/post-featured-image',
-	static function ( $content ) {
-		pw_news_in_featured_image_block( false );
-		return $content;
-	}
-);
-
-/**
- * `post_thumbnail_html` (#87): a post without a featured image gets the default Aktualności
- * photo in core/post-featured-image (single.html header) – eager, `fetchpriority="high"` (LCP).
- * Other post types and other callers of get_the_post_thumbnail() are left alone.
- *
- * @param string       $html    Thumbnail markup ('' when there is none).
- * @param int          $post_id Post.
- * @param int          $thumbnail_id Attachment ID, 0 when none.
- * @param string|int[] $size    Requested size.
- * @param mixed        $attr    `<img>` attributes of the block (style, class).
- */
-function pw_news_default_post_thumbnail_html( $html, $post_id, $thumbnail_id, $size, $attr ): string {
-	if ( '' !== (string) $html || ! pw_news_in_featured_image_block() || 'post' !== get_post_type( (int) $post_id ) ) {
-		return (string) $html;
-	}
-	$attr = is_array( $attr ) ? $attr : array();
-	unset( $attr['loading'], $attr['decoding'] );
-	return pw_news_default_image(
-		$attr + array(
-			'fetchpriority' => 'high',
-			'loading'       => 'eager',
-			'sizes'         => '(min-width: 1200px) 1200px, 100vw',
-		)
-	);
-}
-add_filter( 'post_thumbnail_html', 'pw_news_default_post_thumbnail_html', 10, 5 );

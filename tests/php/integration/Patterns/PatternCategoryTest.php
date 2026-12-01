@@ -21,4 +21,11 @@ class PatternCategoryTest extends WP_UnitTestCase {
 		$this->assertIsArray( $category );
 		$this->assertSame( 'Sekcje', $category['label'] );
 	}
+
+	public function test_szablony_category_is_registered(): void {
+		$category = WP_Block_Pattern_Categories_Registry::get_instance()->get_registered( 'pw-szablony' );
+
+		$this->assertIsArray( $category );
+		$this->assertSame( 'Szablony stron', $category['label'] );
+	}
 }

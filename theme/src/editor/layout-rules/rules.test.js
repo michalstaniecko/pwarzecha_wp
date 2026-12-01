@@ -175,50 +175,43 @@ describe( 'rytmPunktowKontaktu', () => {
 		).toEqual( [ trener.clientId ] );
 	} );
 
-	it( 'drops contact points whose phone and e-mail are empty in Dane strony', () => {
+	it( 'counts contact points by the blocks alone, whatever Dane strony hold (#92)', () => {
 		const pusty = { telefon: '', email: '' };
+		const poprawna = [
+			hero( { ctaPokaz: false } ),
+			...sekcje( 3 ),
+			kafelki( { typ: 'telefon' } ),
+			...sekcje( 6 ),
+			ctaBar( 'A' ),
+			...sekcje( 6 ),
+			sekcjaKontakt(),
+		];
+
+		expect( sprawdzUklad( poprawna, { kontakt: pusty } ) ).toEqual( [] );
+		expect( sprawdzUklad( poprawna ) ).toEqual( [] );
+	} );
+
+	it( 'does not count a Hero with neither the CTA nor the phone, whatever its CTA text', () => {
 		const run = sekcje( 6 );
 
 		expect(
-			rytm(
-				[
-					hero( { ctaPokaz: false } ),
-					...run.slice( 0, 3 ),
-					kafelki( { typ: 'telefon' } ),
-					...run.slice( 3 ),
-				],
-				{ kontakt: pusty }
-			)
-		).toHaveLength( 1 );
+			rytm( [
+				hero( {
+					ctaPokaz: false,
+					telefonPokaz: false,
+					ctaTekst: 'Zapisz się',
+				} ),
+				...run,
+				ctaBar( 'A' ),
+			] ).map( ( w ) => w.clientId )
+		).toEqual( [ run[ 5 ].clientId ] );
 		expect(
-			rytm( [ hero(), ...sekcje( 6 ), ctaBar( 'A' ), ...sekcje( 6 ) ], {
-				kontakt: pusty,
-			} )
-		).toHaveLength( 1 );
-		expect(
-			rytm(
-				[
-					hero(),
-					...sekcje( 6 ),
-					ctaBar( 'A', { umowPokaz: true } ),
-					...sekcje( 6 ),
-				],
-				{ kontakt: pusty }
-			)
-		).toEqual( [], 'a CtaBar with „Umów…” stays a contact point' );
-		expect(
-			rytm(
-				[
-					hero(),
-					...sekcje( 3 ),
-					kafelki( { typ: 'email' } ),
-					...sekcje( 6 ),
-				],
-				{
-					kontakt: { telefon: '', email: 'a@b.pl' },
-				}
-			)
-		).toEqual( [] );
+			rytm( [
+				hero( { ctaTekst: '', telefonPokaz: false } ),
+				...run,
+				ctaBar( 'A' ),
+			] )
+		).toEqual( [], 'ctaPokaz alone makes the Hero a contact point' );
 	} );
 } );
 

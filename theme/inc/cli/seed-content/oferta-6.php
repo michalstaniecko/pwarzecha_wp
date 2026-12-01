@@ -26,13 +26,13 @@ return oferta(
 		2  => sekcja(
 			'light',
 			naglowek( 'Porozmawiajmy o zajęciach w Waszej szkole', 'Kontakt dla placówek', 'Zadzwoń lub napisz e-mail – opisz krótko, dla których klas szukasz zajęć i w jakiej formie. Przygotuję propozycję programu i wycenę.' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 		// 3 Film.
 		3  => sekcja(
 			'base',
 			naglowek( 'Tak wygląda warsztat samoobrony w szkole', 'Zobacz warsztat', 'Fragment zajęć z klasą [4] w szkole podstawowej: postawa, głos, uwolnienie z chwytu.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => 'Warsztat samoobrony dla uczniów – fragment',
@@ -207,7 +207,7 @@ return oferta(
 		17 => sekcja(
 			'light',
 			naglowek( 'Opinie szkół i placówek o warsztatach', 'Referencje', 'Co mówią dyrektorzy, pedagodzy i koordynatorzy po zajęciach z uczniami.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		// 18 Grafik, 19 Lokalizacja – not on this page.
 		18 => false,

@@ -60,11 +60,7 @@ function Reguly() {
 	);
 	const [ meta, setMeta ] = useEntityProp( 'postType', 'page', 'meta' );
 	const warnings = useMemo(
-		() =>
-			sprawdzUklad( blocks, {
-				meta: meta ?? {},
-				kontakt: window.pwDaneStrony,
-			} ),
+		() => sprawdzUklad( blocks, { meta: meta ?? {} } ),
 		[ blocks, meta ]
 	);
 	const kontakt = meta?.pw_schema_typ === 'kontakt';

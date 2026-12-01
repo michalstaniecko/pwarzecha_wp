@@ -21,12 +21,12 @@ return oferta(
 		2  => sekcja(
 			'light',
 			naglowek( 'Umów bezpłatny trening indywidualny', 'Zapisy', 'Zadzwoń albo napisz e-mail. Odpowiadam tego samego dnia i razem wybieramy termin, który pasuje do Twojego kalendarza.' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 		3  => sekcja(
 			'base',
 			naglowek( 'Tak wygląda trening samoobrony 1:1', 'Zobacz trening', 'Krótki fragment prawdziwego treningu indywidualnego: rozgrzewka, technika i ćwiczenie w parze.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => 'Trening indywidualny samoobrony dla dorosłych',
@@ -172,13 +172,13 @@ return oferta(
 		17 => sekcja(
 			'light',
 			naglowek( 'Co mówią dorośli, którzy trenują ze mną', 'Opinie', 'Prawdziwe opinie z Google i Facebooka, bez poprawek.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		18 => false,
 		19 => sekcja(
 			'light',
 			naglowek( 'Gdzie odbywają się treningi indywidualne', 'Gdzie trenujemy', 'Treningi 1:1 prowadzę w [nazwa Lokalizacji]. Dojazd i parking opisuję poniżej.' )
-				. blok( 'pw/locations', array( 'tryb' => 'wszystkie' ) )
+				. \pw_pattern_block( 'pw/locations', array( 'tryb' => 'wszystkie' ) )
 		),
 		20 => sekcja(
 			'base',

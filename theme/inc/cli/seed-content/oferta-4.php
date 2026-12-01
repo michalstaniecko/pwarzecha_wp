@@ -22,12 +22,12 @@ return oferta(
 		2  => sekcja(
 			'light',
 			naglowek( 'Zapisz dziecko na bezpłatny trening próbny', 'Zapisy dla rodziców', 'Zadzwoń albo napisz e-mail. Odpowiadam tego samego dnia, opowiem, jak wygląda pierwszy trening, i wspólnie wybierzemy termin po lekcjach.' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 		3  => sekcja(
 			'base',
 			naglowek( 'Tak wygląda trening 1:1 z dzieckiem', 'Zobaczcie trening', 'Fragment prawdziwego treningu indywidualnego: zabawa na rozgrzewkę, ćwiczenie „stop” i uwolnienie z chwytu.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => 'Trening indywidualny samoobrony dla dziecka',
@@ -183,13 +183,13 @@ return oferta(
 		17 => sekcja(
 			'light',
 			naglowek( 'Co mówią rodzice dzieci trenujących indywidualnie', 'Opinie', 'Zrzuty prawdziwych opinii z Google i Facebooka.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		18 => false,
 		19 => sekcja(
 			'light',
 			naglowek( 'Gdzie odbywają się treningi indywidualne dzieci', 'Gdzie', 'Trenujemy w [nazwa Lokalizacji]. Rodzic może poczekać na sali lub [w poczekalni – do potwierdzenia].' )
-				. blok( 'pw/locations', array( 'tryb' => 'wszystkie' ) )
+				. \pw_pattern_block( 'pw/locations', array( 'tryb' => 'wszystkie' ) )
 		),
 		20 => sekcja(
 			'base',
