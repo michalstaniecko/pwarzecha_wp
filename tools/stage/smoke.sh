@@ -97,8 +97,8 @@ check_noindex() {
 	ok 'noindex: meta robots'
 	grep -q 'googletagmanager\.com' <<<"$home" && fail 'no GTM: googletagmanager.com in the home page'
 	ok 'no GTM on stage'
-	# ?robots=1, not /robots.txt: stage runs plain permalinks, where core has no robots.txt rewrite.
-	curl -fsS -b "$JAR" "$URL/?robots=1" | grep -qx 'Disallow: /' || fail 'noindex: robots.txt Disallow: /'
+	# /robots.txt: the entrypoint sets /%postname%/ permalinks on install, so core's rewrite works.
+	curl -fsS -b "$JAR" "$URL/robots.txt" | grep -qx 'Disallow: /' || fail 'noindex: robots.txt Disallow: /'
 	ok 'noindex: robots.txt Disallow: /'
 }
 

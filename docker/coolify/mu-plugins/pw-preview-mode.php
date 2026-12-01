@@ -9,6 +9,9 @@
  * pass without a token; REST has no exception for anonymous visitors. Everybody else gets a 403
  * "Strona w przygotowaniu" page without the theme. Every response carries `X-Robots-Tag: noindex, nofollow`.
  *
+ * Response shape: PHPStan type alias `PwPreviewResponse` (phpstan.neon.dist, `typeAliases`: a
+ * `@phpstan-type` needs a class, this file has only functions).
+ *
  * @package PW
  */
 
@@ -17,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 const PW_PREVIEW_PARAM  = 'preview_mode';
 const PW_PREVIEW_COOKIE = 'pw_preview';
 const PW_PREVIEW_TTL    = 30 * 86400; // 30 days.
+
+// Gate decisions (pw_preview_decide()).
+const PW_PREVIEW_PASS  = 'pass';  // Serve normally.
+const PW_PREVIEW_GRANT = 'grant'; // Set the cookie and redirect.
+const PW_PREVIEW_DENY  = 'deny';  // 403 page.
 
 /**
  * Configured token; empty string = gate off.
@@ -39,7 +47,7 @@ function pw_preview_cookie_value( string $token ): string {
  *
  * @param array{cli?: bool, cron?: bool, logged_in?: bool, script?: string, preview_mode?: mixed, cookie?: mixed} $request Request facts (pw_preview_request()).
  * @param string                                                                                                  $token   Configured token.
- * @return string 'pass' (serve normally), 'grant' (set the cookie and redirect) or 'deny' (403).
+ * @return string PW_PREVIEW_PASS, PW_PREVIEW_GRANT or PW_PREVIEW_DENY.
  */
 function pw_preview_decide( array $request, string $token ): string {
 	if ( '' === $token
@@ -48,7 +56,7 @@ function pw_preview_decide( array $request, string $token ): string {
 		|| ! empty( $request['logged_in'] )
 		|| pw_preview_is_open_script( (string) ( $request['script'] ?? '' ) )
 	) {
-		return 'pass';
+		return PW_PREVIEW_PASS;
 	}
 
 	$cookie = $request['cookie'] ?? null;
@@ -56,10 +64,10 @@ function pw_preview_decide( array $request, string $token ): string {
 
 	$param = $request['preview_mode'] ?? null;
 	if ( is_string( $param ) && hash_equals( $token, $param ) ) {
-		return 'grant';
+		return PW_PREVIEW_GRANT;
 	}
 
-	return $valid ? 'pass' : 'deny';
+	return $valid ? PW_PREVIEW_PASS : PW_PREVIEW_DENY;
 }
 
 /**
@@ -98,20 +106,21 @@ function pw_preview_request(): array {
  * @param array<string, mixed> $request Request facts (pw_preview_request()).
  * @param string               $token   Configured token.
  * @param string               $uri     Current REQUEST_URI (redirect target after removing the parameter).
- * @return array{decision: string, status: int|null, headers: array<string, string>, cookie: array{name: string, value: string, options: array<string, mixed>}|null, location: string|null, body: string|null}
+ * @return PwPreviewResponse
  */
 function pw_preview_response( array $request, string $token, string $uri ): array {
 	$decision = pw_preview_decide( $request, $token );
 	$response = array(
 		'decision' => $decision,
 		'status'   => null,
+		// Also sent by theme/inc/helpers/environment.php; duplicated on purpose: the gate answers before the theme loads.
 		'headers'  => array( 'X-Robots-Tag' => 'noindex, nofollow' ),
 		'cookie'   => null,
 		'location' => null,
 		'body'     => null,
 	);
 
-	if ( 'grant' === $decision ) {
+	if ( PW_PREVIEW_GRANT === $decision ) {
 		$response['status']                   = 302;
 		$response['headers']['Cache-Control'] = 'no-store';
 		$response['location']                 = remove_query_arg( PW_PREVIEW_PARAM, $uri );
@@ -127,7 +136,7 @@ function pw_preview_response( array $request, string $token, string $uri ): arra
 				'samesite' => 'Lax',
 			),
 		);
-	} elseif ( 'deny' === $decision ) {
+	} elseif ( PW_PREVIEW_DENY === $decision ) {
 		$response['status']                   = 403;
 		$response['headers']['Cache-Control'] = 'no-store';
 		$response['headers']['Content-Type']  = 'text/html; charset=utf-8';
@@ -152,7 +161,8 @@ function pw_preview_page(): string {
 /**
  * Emits a response; exits unless the request passes.
  *
- * @param array{decision: string, status: int|null, headers: array<string, string>, cookie: array{name: string, value: string, options: array<string, mixed>}|null, location: string|null, body: string|null} $response pw_preview_response().
+ * @param array<string, mixed> $response pw_preview_response().
+ * @phpstan-param PwPreviewResponse $response
  */
 function pw_preview_send( array $response ): void {
 	if ( headers_sent() ) {
@@ -161,7 +171,7 @@ function pw_preview_send( array $response ): void {
 	foreach ( $response['headers'] as $name => $value ) {
 		header( $name . ': ' . $value );
 	}
-	if ( 'pass' === $response['decision'] ) {
+	if ( PW_PREVIEW_PASS === $response['decision'] ) {
 		return;
 	}
 	if ( null !== $response['cookie'] ) {
