@@ -1,0 +1,8 @@
+# Local override for trying the stage image (#81): docker compose -f compose.yml -f compose.local.yml …
+# Used by npm run stage:smoke (project pw-test-stage, removed afterwards – ADR 0015).
+services:
+  wordpress:
+    ports:
+      - '${PW_STAGE_PORT:-8080}:80'
+    environment:
+      PW_SITE_URL: http://localhost:${PW_STAGE_PORT:-8080}

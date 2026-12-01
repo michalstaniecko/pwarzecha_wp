@@ -2,7 +2,7 @@
  * Playwright (#37, ADR 0011): e2e against a fresh Playground site started in globalSetup.
  *
  * Tags:
- * - `@plugins` – needs configured third-party plugins (e.g. the CookieYes banner); skipped by
+ * - `@plugins` – needs configured third-party plugins (Yoast, Theme Check, GTM4WP); skipped by
  *   `npm run test:e2e`, run by `npm run test:e2e:all` (check:full, full.yml).
  * - `@visual` – screenshot tests, only in the Playwright container (`PW_VISUAL=1`, #42).
  */

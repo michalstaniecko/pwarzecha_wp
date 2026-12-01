@@ -28,7 +28,7 @@ Node 26 (`.nvmrc`: `nvm use` / `fnm use`), PHP 8.4. Pierwsze uruchomienie: `npm 
 |---|---|---|
 | `npm run check` | `lint` + `test:tools` + `test:js` + `test:php` (zakres `ci.yml`) | po każdej zmianie; pre-push |
 | `npm run check:full` | `check` + `test:php:mariadb` + `test:e2e:all` + `test:visual` + `test:lighthouse` (zakres `full.yml`) | przed PR z UI |
-| `npm run lint` | `lint:js` (ESLint), `lint:css` (Stylelint, tylko tokeny – ADR 0003), `lint:php` (PHPCS), `lint:phpstan`, `lint:theme-json` (schemat w `tools/schemas/`) | pojedynczo przy poprawianiu błędów |
+| `npm run lint` | `lint:js` (ESLint), `lint:css` (Stylelint, tylko tokeny – ADR 0003), `lint:php` (PHPCS), `lint:phpstan`, `lint:theme-json` (schemat w `tools/schemas/`), `lint:docker` (hadolint + shellcheck: binarka albo kontener, bez obu pomijane z ostrzeżeniem) | pojedynczo przy poprawianiu błędów |
 | `npm run test:tools` | `node --test tools/` | zmiany w `tools/` |
 | `npm run test:js` | Vitest (`wp-scripts test-unit-js`) | logika edytora bloków |
 | `npm run test:php:unit` / `test:php` | PHPUnit: unit (Brain Monkey) / unit + integracja (Playground) | kod PHP motywu |
@@ -38,6 +38,7 @@ Node 26 (`.nvmrc`: `nvm use` / `fnm use`), PHP 8.4. Pierwsze uruchomienie: `npm 
 | `npm run test:lighthouse` | Lighthouse CI | w `check:full` |
 | `npm run wp:playground` | podgląd strony z blueprintu e2e (http://127.0.0.1:9400, `admin`/`password`), nic nie zostaje | ręczne sprawdzenie |
 | `npm run build` / `start` | `wp-scripts` build / watch | budowanie motywu |
+| `npm run stage:smoke` | obraz stage'a (`Dockerfile`, `compose.yml` + `compose.local.yml`, projekt `pw-test-stage`, port `PW_STAGE_PORT` lub 8080): pierwszy start z seedem, redeploy ze zmianą motywu, na końcu `down -v` (#81) | zmiana `Dockerfile`, `compose*.yml`, `docker/coolify/` |
 | `npm run zip` | build + whitelista `theme/` → `dist/pw-theme-X.Y.Z.zip` + `tools/release/verify-zip.mjs` (#95) | paczka do wgrania przez wp-admin |
 | `npm version patch\|minor\|major` | podbija `package.json`, `version:sync` przepisuje `Version` w `theme/style.css`, jeden commit + tag `vX.Y.Z` | wydanie |
 | `npm run env:status` / `env:clean` | pokazuje / usuwa pozostałości testowe Dockera (`pw-test*`, instancja testów wp-env), nigdy instancji dev | na koniec zadania |
@@ -53,6 +54,8 @@ Hooki (lefthook): pre-commit – ESLint, Stylelint, PHPCS na zmienionych plikach
 Trzy środowiska WordPress (Playground dla agenta i testów, wp-env dla dev, Coolify dla stage'a): ADR 0011. Sprzątanie zasobów testowych: ADR 0015.
 
 **Kiedy które.** (a) Playground (`test:php`, `test:e2e`): pętla TDD agenta, czysty WP przy każdym przebiegu, bez Dockera. (b) wp-env: praca Michała w panelu z danymi, które przetrwają restart, oraz testy na MariaDB przed PR (`check:full`) i awaryjnie e2e, gdy Playground zawiedzie. Agent nie uruchamia instancji dev bez prośby.
+
+**`WP_ENVIRONMENT_TYPE` (#83, ADR 0006).** Playground i wp-env `local` (blueprint, `.wp-env*.json`), stage `staging` (`compose.yml`), Zenbox `production` (ręcznie w `wp-config.php`). Motyw sprawdza tylko `pw_is_production()` (filtr `pw/is_production`, `theme/inc/helpers/environment.php`), nigdy `blog_public`: poza produkcją `noindex, nofollow` w meta, `X-Robots-Tag` i `robots.txt` (`Disallow: /`) mimo Yoasta; na produkcji indeksowanie według Yoasta, a `blog_public` jest wymuszone na 1 (opcja „Proś wyszukiwarki o nieindeksowanie” przechodzi migracją ze stage'a, więc na produkcji jest ignorowana). **Czasowe ukrycie produkcji** (np. przed premierą): w `wp-config.php` na Zenboxie `WP_ENVIRONMENT_TYPE` = `staging` – noindex i brak GTM; po premierze z powrotem `production`. Checkbox w *Ustawienia → Czytanie* tego nie zrobi. GTM wstawia wtyczka GTM4WP; identyfikator kontenera tylko w `wp-config.php` produkcji: `define( 'GTM4WP_HARDCODED_GTM_ID', 'GTM-XXXXXXX' );` (nie w ustawieniach wtyczki – opcja przeszłaby migracją ze stage'a). CookieYes i GA4 konfiguruje się w kontenerze GTM. Poza produkcją motyw wycina całe wyjście GTM4WP (`theme/inc/helpers/gtm4wp.php`): zero żądań do `googletagmanager.com`.
 
 **wp-env** (Docker, WP 7.1.5, PHP 8.4, MariaDB 11.8, motyw jako `pw-theme`, wtyczki z `.wp/plugins`):
 
