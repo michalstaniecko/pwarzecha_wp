@@ -39,7 +39,8 @@ function pw_news_card( WP_Post $post ): string {
 
 /**
  * Lead of the card: the manual excerpt, else the first words of the content (CSS clamps it
- * to 3 lines).
+ * to 3 lines). Texts of consecutive blocks (paragraph, heading, list items) are separated by
+ * a space, so they never run together („dłuższa.Śródtytuł”).
  *
  * @param WP_Post $post Aktualność.
  * @return string `<p class="sp-news__lead">`, '' when there is no text.
@@ -47,7 +48,9 @@ function pw_news_card( WP_Post $post ): string {
 function pw_news_lead( WP_Post $post ): string {
 	$text = trim( $post->post_excerpt );
 	if ( '' === $text ) {
-		$text = wp_trim_words( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ), PW_NEWS_LEAD_WORDS );
+		$html = excerpt_remove_blocks( strip_shortcodes( $post->post_content ) );
+		$html = (string) preg_replace( '#</(?:p|h[1-6]|li|ul|ol|blockquote|figcaption|figure|div|pre|td|th)>#i', '$0 ', $html );
+		$text = wp_trim_words( $html, PW_NEWS_LEAD_WORDS );
 	}
 	return '' === $text ? '' : '<p class="sp-news__lead">' . esc_html( $text ) . '</p>';
 }
