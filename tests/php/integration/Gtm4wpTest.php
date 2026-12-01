@@ -9,6 +9,9 @@
 
 namespace PW\Tests\Integration;
 
+use GTM4WP\Module\Registry;
+use GTM4WP\Modules\MediaEvents\MediaEventsModule;
+use GTM4WP\Options\Options;
 use WP_UnitTestCase;
 
 /**
@@ -23,6 +26,29 @@ class Gtm4wpTest extends WP_UnitTestCase {
 		}
 		// GTM4WP prints the noscript iframe once per request (process here).
 		$GLOBALS['gtm4wp_container_code_written'] = false;
+		// Fresh script queue: an enqueued GTM4WP tracker must not leak between tests.
+		unset( $GLOBALS['wp_scripts'] );
+	}
+
+	/**
+	 * The theme and the tests below are verified against GTM4WP 2.x (namespaced `src/`, the
+	 * `gtm4wp_container_code_written` global, module classes). A new major needs a recheck of
+	 * theme/inc/helpers/gtm4wp.php before this assertion is moved.
+	 */
+	public function test_runs_against_gtm4wp_2(): void {
+		$this->assertTrue(
+			version_compare( GTM4WP_VERSION, '2.0', '>=' ) && version_compare( GTM4WP_VERSION, '3.0', '<' ),
+			'GTM4WP ' . GTM4WP_VERSION . ': recheck theme/inc/helpers/gtm4wp.php against the new major.'
+		);
+	}
+
+	/**
+	 * Boots a GTM4WP integration that prints front-end JS (media event trackers) as the plugin
+	 * does when it is enabled in its settings, which travel with a database migration.
+	 */
+	private function enable_media_event_tracking(): void {
+		update_option( GTM4WP_OPTIONS, array( GTM4WP_OPTION_EVENTS_HTML5MEDIA => true ) );
+		( new MediaEventsModule() )->frontend( new Options( Registry::with_default_modules()->defaults() ) );
 	}
 
 	/**
@@ -44,6 +70,24 @@ class Gtm4wpTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'GTM-PWTEST1', $html );
 		$this->assertStringNotContainsString( 'gtm4wp', $html );
 		$this->assertStringNotContainsString( 'dataLayer', $html );
+	}
+
+	public function test_no_output_of_enabled_gtm4wp_integrations_outside_production(): void {
+		$this->enable_media_event_tracking();
+
+		$html = $this->front_page_output();
+
+		$this->assertStringNotContainsString( 'duracelltomi-google-tag-manager', $html );
+		$this->assertStringNotContainsString( 'gtm4wp', $html );
+	}
+
+	public function test_enabled_gtm4wp_integrations_run_on_production(): void {
+		add_filter( 'pw/is_production', '__return_true' );
+		$this->enable_media_event_tracking();
+
+		$html = $this->front_page_output();
+
+		$this->assertStringContainsString( 'duracelltomi-google-tag-manager/build/gtm4wp-html5media.js', $html );
 	}
 
 	public function test_manual_template_tag_outputs_nothing_outside_production(): void {
