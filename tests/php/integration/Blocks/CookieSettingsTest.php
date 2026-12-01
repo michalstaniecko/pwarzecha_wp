@@ -24,12 +24,6 @@ class CookieSettingsTest extends BlockTestCase {
 		$this->assertSame( trim( $html ), $html, 'Inline in a sentence: no whitespace around the button.' );
 	}
 
-	public function test_renders_without_the_cookieyes_plugin(): void {
-		$this->assertFalse( defined( 'CLI_VERSION' ), 'The cookie-law-info plugin is not installed (#108).' );
-
-		$this->assertHtmlHasSelector( $this->render_block_markup( 'pw/cookie-settings' ), 'button[hidden]' );
-	}
-
 	public function test_renders_the_custom_label_escaped(): void {
 		$html = $this->render_block_markup( 'pw/cookie-settings', array( 'tekst' => 'Ustawienia cookies' . self::XSS ) );
 

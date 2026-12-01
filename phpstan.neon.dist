@@ -2,6 +2,9 @@
 parameters:
 	level: 6
 	tmpDir: .cache/phpstan
+	typeAliases:
+		# Stage preview gate response (docker/coolify/mu-plugins/pw-preview-mode.php): pw_preview_response() → pw_preview_send().
+		PwPreviewResponse: 'array{decision: string, status: int|null, headers: array<string, string>, cookie: array{name: string, value: string, options: array<string, mixed>}|null, location: string|null, body: string|null}'
 	paths:
 		- theme/inc
 		- theme/src
