@@ -25,12 +25,20 @@ if ( false === $pw_tests_dir || '' === $pw_tests_dir ) {
 require_once $pw_tests_dir . '/includes/functions.php';
 
 /**
- * Plugins every integration test runs with (ADR 0008: Yoast, CookieYes).
+ * Plugins every integration test runs with (ADR 0008: Yoast, CookieYes; #83: GTM4WP).
  */
 const PW_TESTS_PLUGINS = array(
+	'duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress.php',
 	'wordpress-seo/wp-seo.php',
 	'cookie-law-info/cookie-law-info.php',
 );
+
+/*
+ * GTM container as configured on production (wp-config.php, #83). GTM4WP reads it once on
+ * `plugins_loaded`, so it is defined for the whole suite; the theme must still suppress it
+ * outside production.
+ */
+const GTM4WP_HARDCODED_GTM_ID = 'GTM-PWTEST1';
 
 tests_add_filter(
 	'pre_option_active_plugins',

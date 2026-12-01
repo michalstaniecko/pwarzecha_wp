@@ -28,3 +28,14 @@ test( 'seed runs after the theme and every plugin are active', () => {
 	assert.ok( activations.length > 0 );
 	assert.ok( activations.every( ( index ) => index < seed ) );
 } );
+
+test( 'blueprint activates GTM4WP like every other environment (#83)', () => {
+	const plugins = steps
+		.filter( ( step ) => step.step === 'activatePlugin' )
+		.map( ( step ) => step.pluginPath );
+	assert.ok(
+		plugins.includes(
+			'duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress.php'
+		)
+	);
+} );
