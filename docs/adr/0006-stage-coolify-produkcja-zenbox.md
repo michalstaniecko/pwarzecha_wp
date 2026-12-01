@@ -16,3 +16,4 @@ Zenbox to hosting wybrany przez klienta i tam zostaje produkcja. Coolify daje st
 
 - Szczegóły obrazu stage'a (motyw poza wolumenem `/var/www/html`): [ADR 0011](0011-trzy-srodowiska-wordpress.md).
 - Noindex i analityka (#83): `pw_is_production()` z `WP_ENVIRONMENT_TYPE`; GTM przez wtyczkę GTM4WP z identyfikatorem kontenera tylko w `wp-config.php` produkcji (`GTM4WP_HARDCODED_GTM_ID`), motyw wycina jej wyjście poza produkcją. Motyw nie wstawia `gtag.js`. Wartości w środowiskach i szczegóły: `CLAUDE.md`, sekcja Środowiska.
+- `blog_public` na produkcji (#83): motyw wymusza 1, bo opcja z bazy przechodzi migracją ze stage'a i mogłaby ukryć produkcję. Checkbox „Proś wyszukiwarki o nieindeksowanie” na produkcji nie działa; czasowe ukrycie produkcji to `WP_ENVIRONMENT_TYPE` = `staging` w `wp-config.php` Zenboxa (plik, nie baza – migracja go nie nadpisze).
