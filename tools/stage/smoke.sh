@@ -4,7 +4,8 @@
 #   1. build + first start on an empty database → preview gate (#82): 403 + noindex without the
 #      token, wp-login.php open, ?preview_mode=<token> → 302 + cookie → home 200 (all front-end requests
 #      below go through that cookie jar), pw-theme active, shipped plugins active,
-#      seed ran (Lokalizacje exist), staging environment, file edits disabled;
+#      seed ran (Lokalizacje exist), staging environment, file edits disabled, noindex (meta robots,
+#      robots.txt) and no GTM (#83);
 #   2. add a page and an upload, change a theme file, rebuild and recreate (= redeploy) → the new
 #      theme file is served, page and upload survive, second start runs migrations only;
 #   3. always (also on failure / Ctrl+C): down --volumes --remove-orphans --rmi local + prune of the
@@ -87,9 +88,18 @@ up() {
 	compose up -d --build --wait --wait-timeout 300 || fail 'stack did not become healthy'
 }
 
-# TODO(#83): noindex on stage – expect `X-Robots-Tag: noindex` (or meta robots) once the theme sends it.
+# Noindex and no analytics on stage from WP_ENVIRONMENT_TYPE=staging (#83, ADR 0006), through the
+# preview cookie jar: meta robots from the theme, robots.txt disallows everything, no GTM.
 check_noindex() {
-	:
+	local home
+	home="$(curl -fsS -b "$JAR" "$URL/")"
+	grep -q "<meta name='robots' content='noindex, nofollow'" <<<"$home" || fail 'noindex: meta robots'
+	ok 'noindex: meta robots'
+	grep -q 'googletagmanager\.com' <<<"$home" && fail 'no GTM: googletagmanager.com in the home page'
+	ok 'no GTM on stage'
+	# ?robots=1, not /robots.txt: stage runs plain permalinks, where core has no robots.txt rewrite.
+	curl -fsS -b "$JAR" "$URL/?robots=1" | grep -qx 'Disallow: /' || fail 'noindex: robots.txt Disallow: /'
+	ok 'noindex: robots.txt Disallow: /'
 }
 
 # Preview gate (#82, ADR 0006): no token → 403 + noindex, token → 302 + cookie → 200.
