@@ -52,6 +52,7 @@ class SzablonOfertyTest extends WP_UnitTestCase {
 		$this->assertSame( 'Szablon oferty', $pattern['title'] );
 		$this->assertSame( array( 'core/post-content' ), $pattern['blockTypes'] );
 		$this->assertSame( array( 'page' ), $pattern['postTypes'] );
+		$this->assertSame( array( 'pw-szablony' ), $pattern['categories'] ?? array(), 'not under „Uncategorized” in the inserter' );
 		// The „Choose a pattern” modal lists only inserter patterns (WP 7.1.5
 		// __experimentalGetAllowedPatterns()), so `Inserter: no` would hide it there too.
 		$this->assertNotFalse( $pattern['inserter'] ?? true );
