@@ -46,7 +46,7 @@ export default defineConfig( {
 		baseURL: process.env.WP_BASE_URL,
 		// Logged in as admin; front-end tests opt out (see tests/e2e/smoke.spec.ts).
 		storageState: process.env.STORAGE_STATE_PATH,
-		trace: 'retain-on-failure',
+		trace: 'retain-on-first-failure',
 	},
 	projects: [
 		{
