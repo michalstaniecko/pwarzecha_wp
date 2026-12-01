@@ -63,6 +63,18 @@ class SeedPagesTest extends WP_UnitTestCase {
 		$this->assertNotSame( '', get_post_field( 'post_excerpt', pw_page_id_by_path( 'aktualnosci' ) ) );
 	}
 
+	public function test_each_lokalizacja_links_the_group_offer_page_of_its_city(): void {
+		( new Seed_Command() )->run( array(), array() );
+
+		$strona_oferty = static fn( string $lokalizacja ): int => (int) get_post_meta(
+			get_page_by_path( $lokalizacja, OBJECT, \PW\Data\Lokalizacja\POST_TYPE )->ID,
+			\PW\Data\Lokalizacja\STRONA_OFERTY,
+			true
+		);
+		$this->assertSame( pw_page_id_by_path( 'samoobrona-dla-dzieci-i-mlodziezy-chorzow' ), $strona_oferty( 'chorzow' ) );
+		$this->assertSame( pw_page_id_by_path( 'samoobrona-dla-dzieci-i-mlodziezy-katowice' ), $strona_oferty( 'katowice' ) );
+	}
+
 	public function test_every_page_but_the_posts_page_renders_exactly_one_h1(): void {
 		( new Seed_Command() )->run( array(), array() );
 
