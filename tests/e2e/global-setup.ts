@@ -25,7 +25,9 @@ export default async function globalSetup( config: FullConfig ) {
 		} );
 		await requestUtils.setupRest();
 		// The welcome guide covers the canvas; admin.createNewPost() turns it off only
-		// client-side, and the stored preferences switch it back on after load.
+		// client-side, and the stored preferences switch it back on after load. Same for the
+		// „Choose a pattern” modal of a new page (Szablon oferty, #91; szablon-oferty.spec.ts
+		// turns it on for itself).
 		await requestUtils.rest( {
 			path: '/wp/v2/users/me',
 			method: 'PUT',
@@ -33,6 +35,7 @@ export default async function globalSetup( config: FullConfig ) {
 				meta: {
 					persisted_preferences: {
 						'core/edit-post': { welcomeGuide: false },
+						core: { enableChoosePatternModal: false },
 						_modified: new Date().toISOString(),
 					},
 				},

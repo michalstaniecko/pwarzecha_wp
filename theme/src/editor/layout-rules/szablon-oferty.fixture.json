@@ -1,0 +1,635 @@
+[
+    {
+        "name": "pw/hero",
+        "attributes": {
+            "nadtytul": "[Nadtytuł]",
+            "tytul": "[Tytuł strony]",
+            "lead": "[...]"
+        },
+        "innerBlocks": []
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "light"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "[Zapisz się na pierwszy trening]",
+                    "lead": "[...]"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/contact",
+                "attributes": {},
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "[Zobacz, jak wyglądają zajęcia]",
+                    "lead": "[...]"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/video",
+                "attributes": {},
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/text-media",
+                "attributes": {},
+                "innerBlocks": [
+                    {
+                        "name": "pw/section-heading",
+                        "attributes": {
+                            "tytul": "[Opis oferty]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "core/paragraph",
+                        "attributes": {},
+                        "innerBlocks": []
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "light"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/text-media",
+                "attributes": {
+                    "media": "lewo"
+                },
+                "innerBlocks": [
+                    {
+                        "name": "pw/section-heading",
+                        "attributes": {
+                            "tytul": "[Program – nazwa Grupy]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "core/paragraph",
+                        "attributes": {
+                            "className": "is-style-badge-quiet"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "core/paragraph",
+                        "attributes": {},
+                        "innerBlocks": []
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/cta-bar",
+        "attributes": {
+            "tytul": "Pierwszy trening jest bezpłatny",
+            "tekst": "[...]"
+        },
+        "innerBlocks": []
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/text-media",
+                "attributes": {},
+                "innerBlocks": [
+                    {
+                        "name": "pw/section-heading",
+                        "attributes": {
+                            "tytul": "Czego unikamy, a co robimy"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/checklist-pair",
+                        "attributes": {},
+                        "innerBlocks": [
+                            {
+                                "name": "core/heading",
+                                "attributes": {
+                                    "level": 3
+                                },
+                                "innerBlocks": []
+                            },
+                            {
+                                "name": "core/list",
+                                "attributes": {
+                                    "className": "is-style-check-no"
+                                },
+                                "innerBlocks": [
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "core/heading",
+                                "attributes": {
+                                    "level": 3
+                                },
+                                "innerBlocks": []
+                            },
+                            {
+                                "name": "core/list",
+                                "attributes": {
+                                    "className": "is-style-check-yes"
+                                },
+                                "innerBlocks": [
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    },
+                                    {
+                                        "name": "core/list-item",
+                                        "attributes": {},
+                                        "innerBlocks": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "light"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/price-teaser",
+                "attributes": {},
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/text-media",
+                "attributes": {},
+                "innerBlocks": [
+                    {
+                        "name": "pw/section-heading",
+                        "attributes": {
+                            "tytul": "Jak wyglądają zajęcia"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "core/paragraph",
+                        "attributes": {},
+                        "innerBlocks": []
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "light"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "[Zdjęcia z zajęć]"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "core/gallery",
+                "attributes": {
+                    "linkTo": "none"
+                },
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "[Dlaczego warto]",
+                    "lead": "[...]"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/tiles",
+                "attributes": {},
+                "innerBlocks": [
+                    {
+                        "name": "pw/photo-tile",
+                        "attributes": {
+                            "tytul": "[Zaleta]",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/photo-tile",
+                        "attributes": {
+                            "tytul": "[Zaleta]",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/photo-tile",
+                        "attributes": {
+                            "tytul": "[Zaleta]",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/photo-tile",
+                        "attributes": {
+                            "tytul": "[Zaleta]",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/photo-tile",
+                        "attributes": {
+                            "tytul": "[Zaleta]",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/photo-tile",
+                        "attributes": {
+                            "tytul": "[Zaleta]",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/cta-bar",
+        "attributes": {
+            "tytul": "Zadzwoń i zapytaj o wolne miejsca",
+            "tekst": "[...]"
+        },
+        "innerBlocks": []
+    },
+    {
+        "name": "core/block",
+        "attributes": {
+            "ref": 1,
+            "content": {
+                "Nagłówek Sekcji": {
+                    "content": "Poznaj trenera"
+                }
+            }
+        },
+        "innerBlocks": []
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "navy"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "Najważniejsze informacje"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/tiles",
+                "attributes": {},
+                "innerBlocks": [
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "gift",
+                            "tytul": "Pierwszy trening jest bezpłatny",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "phone",
+                            "tytul": "Jak się zapisać?",
+                            "tekst": "[...]",
+                            "akcje": [
+                                {
+                                    "typ": "telefon"
+                                },
+                                {
+                                    "typ": "email"
+                                }
+                            ]
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "wallet",
+                            "tytul": "Ile kosztują zajęcia?",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "user-check",
+                            "tytul": "Czy trzeba mieć doświadczenie?",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "shield-check",
+                            "tytul": "Kiedy można dołączyć?",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "shield-check",
+                            "tytul": "Jak często są treningi?",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "backpack",
+                            "tytul": "Co zabrać na trening?",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "file-text",
+                            "tytul": "Ubezpieczenie",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    },
+                    {
+                        "name": "pw/icon-tile",
+                        "attributes": {
+                            "ikona": "ticket",
+                            "tytul": "Multisport",
+                            "tekst": "[...]"
+                        },
+                        "innerBlocks": []
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "Najczęściej zadawane pytania"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/faq",
+                "attributes": {},
+                "innerBlocks": [
+                    {
+                        "name": "pw/faq-item",
+                        "attributes": {
+                            "pytanie": "[Pytanie 1]"
+                        },
+                        "innerBlocks": [
+                            {
+                                "name": "core/paragraph",
+                                "attributes": {},
+                                "innerBlocks": []
+                            }
+                        ]
+                    },
+                    {
+                        "name": "pw/faq-item",
+                        "attributes": {
+                            "pytanie": "[Pytanie 2]"
+                        },
+                        "innerBlocks": [
+                            {
+                                "name": "core/paragraph",
+                                "attributes": {},
+                                "innerBlocks": []
+                            }
+                        ]
+                    },
+                    {
+                        "name": "pw/faq-item",
+                        "attributes": {
+                            "pytanie": "[Pytanie 3]"
+                        },
+                        "innerBlocks": [
+                            {
+                                "name": "core/paragraph",
+                                "attributes": {},
+                                "innerBlocks": []
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "pw/cta-bar",
+        "attributes": {
+            "tytul": "Masz pytania? Porozmawiajmy",
+            "tekst": "[...]"
+        },
+        "innerBlocks": []
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "light"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "[Opinie rodziców]",
+                    "wyrownanie": "center"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/reviews",
+                "attributes": {},
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "kotwica": "grafik"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "Grafik zajęć"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/schedule",
+                "attributes": {
+                    "tryb": "jedna"
+                },
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {
+            "tlo": "light"
+        },
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "Gdzie trenujemy"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/locations",
+                "attributes": {},
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/section",
+        "attributes": {},
+        "innerBlocks": [
+            {
+                "name": "pw/section-heading",
+                "attributes": {
+                    "tytul": "Zobacz też"
+                },
+                "innerBlocks": []
+            },
+            {
+                "name": "pw/offer-cards",
+                "attributes": {},
+                "innerBlocks": []
+            }
+        ]
+    },
+    {
+        "name": "pw/cta-bar",
+        "attributes": {
+            "tytul": "Umów pierwszy trening",
+            "tekst": "[...]"
+        },
+        "innerBlocks": []
+    }
+]

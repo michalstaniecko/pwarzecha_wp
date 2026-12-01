@@ -1,32 +1,31 @@
 /**
- * Block tree of the Szablon oferty for the Vitest of the layout rules (#92), built by hand from
- * the „Układ Szablonu oferty” table of #31 (Sekcje 1–21) until the real pattern lands (#91).
- *
- * #91: replace the body of `szablonOferty()` with the tree of `theme/patterns/szablon-oferty.php`
- * (e.g. its markup parsed with `@wordpress/blocks` `parse()`, optional Sekcje removed per page);
- * the test in rules.test.js only needs `szablonOferty( strona )` and `STRONY`.
+ * Block tree of the Szablon oferty for the Vitest of the layout rules (#92): the real pattern
+ * `pw/szablon-oferty` (#91). `szablon-oferty.fixture.json` is its parsed content (Sekcje 1–21 of
+ * #31, the Trener `ref` = 1), kept in sync by
+ * tests/php/integration/Patterns/SzablonOfertyTest.php. `szablonOferty()` shapes it per page the
+ * way the editor would: optional Sekcje deleted, Program copied, variant B of Sekcja 9.
  */
+import sekcje from './szablon-oferty.fixture.json';
 
 let nextId = 0;
-const block = ( name, attributes = {}, innerBlocks = [] ) => ( {
+/**
+ * A deep copy of a block with fresh `clientId`s, as `getBlocks()` returns it.
+ *
+ * @param {Object}   block             Block of the fixture.
+ * @param {string}   block.name        Block name.
+ * @param {Object}   block.attributes  Attributes.
+ * @param {Object[]} block.innerBlocks Inner blocks.
+ * @param {Object}   extra             Attributes over the block's own.
+ * @return {Object} Block.
+ */
+const copy = ( { name, attributes, innerBlocks }, extra = {} ) => ( {
 	clientId: `szablon-${ ++nextId }`,
 	name,
-	attributes,
-	innerBlocks,
+	attributes: { ...structuredClone( attributes ), ...extra },
+	innerBlocks: innerBlocks.map( ( inner ) => copy( inner ) ),
 } );
-const sekcja = ( tlo, ...innerBlocks ) =>
-	block( 'pw/section', { tlo }, [
-		block( 'pw/section-heading', { tytul: 'H2 Sekcji' } ),
-		...innerBlocks,
-	] );
-const ctaBar = ( tytul ) => block( 'pw/cta-bar', { tytul, tekst: 'Zdanie.' } );
-const iconTiles = ( n, last = {} ) =>
-	block( 'pw/tiles', {}, [
-		...Array.from( { length: n - 1 }, () =>
-			block( 'pw/icon-tile', { tytul: 'Kafelek', akcje: [] } )
-		),
-		block( 'pw/icon-tile', { tytul: 'Kafelek', akcje: [], ...last } ),
-	] );
+
+const OPCJONALNE = [ 8, 16, 18, 19, 20 ];
 
 /**
  * The six Strony oferty of #31: number of Program Sekcje, variant of Sekcja 9 and the optional
@@ -42,6 +41,30 @@ export const STRONY = {
 };
 
 /**
+ * Sekcja 9, variant B: H2 and IconTile ×4.
+ *
+ * @param {Object} heading pw/section-heading of the Sekcja.
+ * @return {Object} Block.
+ */
+const wariantB = ( heading ) =>
+	copy( {
+		name: 'pw/section',
+		attributes: {},
+		innerBlocks: [
+			heading,
+			{
+				name: 'pw/tiles',
+				attributes: { kolumny: '4' },
+				innerBlocks: Array.from( { length: 4 }, () => ( {
+					name: 'pw/icon-tile',
+					attributes: { tytul: '[Krok]', tekst: '[...]' },
+					innerBlocks: [],
+				} ) ),
+			},
+		],
+	} );
+
+/**
  * Top-level blocks of one Strona oferty.
  *
  * @param {Object}   strona            One of STRONY.
@@ -51,64 +74,19 @@ export const STRONY = {
  * @return {Object[]} Blocks as `getBlocks()` returns them.
  */
 export function szablonOferty( { program, wariant, opcjonalne } ) {
-	const opcja = ( numer, ...blocks ) =>
-		opcjonalne.includes( numer ) ? blocks : [];
-
-	return [
-		// 1 Hero: CTA → #kontakt and the phone button.
-		block( 'pw/hero', { ctaPokaz: true, telefonPokaz: true } ),
-		// 2 Kontakt.
-		sekcja( 'light', block( 'pw/contact' ) ),
-		// 3 Film, 4 Opis oferty.
-		sekcja( 'base', block( 'pw/video' ) ),
-		sekcja( 'base', block( 'pw/text-media' ) ),
-		// 5 Program ×N, light/base alternately.
-		...Array.from( { length: program }, ( _, i ) =>
-			sekcja( i % 2 ? 'base' : 'light', block( 'pw/text-media' ) )
-		),
-		// 6 CtaBar #1.
-		ctaBar( 'Pierwszy trening jest bezpłatny' ),
-		// 7 Wartości, 8 Teaser ceny.
-		sekcja(
-			'base',
-			block( 'pw/text-media', {}, [ block( 'pw/checklist-pair' ) ] )
-		),
-		...opcja( 8, sekcja( 'light', block( 'pw/price-teaser' ) ) ),
-		// 9 Jak wyglądają zajęcia.
-		wariant === 'A'
-			? sekcja( 'base', block( 'pw/text-media' ) )
-			: sekcja( 'base', iconTiles( 4 ) ),
-		// 10 Galeria, 11 Kafelki zalet.
-		sekcja( 'light', block( 'core/gallery' ) ),
-		sekcja(
-			'base',
-			block(
-				'pw/tiles',
-				{},
-				Array.from( { length: 6 }, () => block( 'pw/photo-tile' ) )
-			)
-		),
-		// 12 CtaBar #2.
-		ctaBar( 'Zadzwoń i zapytaj o wolne miejsca' ),
-		// 13 Trener (synced pattern).
-		block( 'core/block', { ref: 1 } ),
-		// 14 Najważniejsze informacje (navy) with „Jak się zapisać?”.
-		sekcja(
-			'navy',
-			iconTiles( 9, {
-				tytul: 'Jak się zapisać?',
-				akcje: [ { typ: 'telefon' }, { typ: 'email' } ],
-			} )
-		),
-		// 15 FAQ, 16 CtaBar #3.
-		sekcja( 'base', block( 'pw/faq', {}, [ block( 'pw/faq-item' ) ] ) ),
-		...opcja( 16, ctaBar( 'Masz pytania? Porozmawiajmy' ) ),
-		// 17 Opinie, 18 Grafik, 19 Lokalizacja, 20 Zobacz też.
-		sekcja( 'light', block( 'pw/reviews' ) ),
-		...opcja( 18, sekcja( 'base', block( 'pw/schedule' ) ) ),
-		...opcja( 19, sekcja( 'light', block( 'pw/locations' ) ) ),
-		...opcja( 20, sekcja( 'base', block( 'pw/offer-cards' ) ) ),
-		// 21 CtaBar końcowy.
-		ctaBar( 'Umów pierwszy trening' ),
-	];
+	return sekcje.flatMap( ( block, index ) => {
+		const numer = index + 1;
+		if ( OPCJONALNE.includes( numer ) && ! opcjonalne.includes( numer ) ) {
+			return [];
+		}
+		if ( numer === 5 ) {
+			return Array.from( { length: program }, ( _, i ) =>
+				copy( block, { tlo: i % 2 ? 'base' : 'light' } )
+			);
+		}
+		if ( numer === 9 && wariant === 'B' ) {
+			return [ wariantB( block.innerBlocks[ 0 ].innerBlocks[ 0 ] ) ];
+		}
+		return [ copy( block ) ];
+	} );
 }
