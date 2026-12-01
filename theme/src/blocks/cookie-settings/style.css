@@ -43,6 +43,11 @@
 	text-decoration-thickness: var(--wp--custom--border--hairline);
 }
 
+/* Hidden until view.js finds the CookieYes CMP (#108); `display` above would override [hidden]. */
+.sp-cookie-settings[hidden] {
+	display: none;
+}
+
 .sp-cookie-settings.is-focus {
 	outline: var(--wp--custom--border--focus) solid var(--sp-focus);
 	outline-offset: var(--wp--custom--offset--focus);

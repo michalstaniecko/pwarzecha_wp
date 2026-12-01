@@ -19,6 +19,5 @@ final class ThemeTest extends \WP_UnitTestCase {
 
 	public function test_pinned_plugins_are_active(): void {
 		$this->assertTrue( defined( 'WPSEO_VERSION' ), 'Yoast SEO not loaded.' );
-		$this->assertTrue( defined( 'CLI_VERSION' ), 'CookieYes not loaded.' );
 	}
 }

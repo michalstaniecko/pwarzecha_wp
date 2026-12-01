@@ -4,6 +4,8 @@
 //
 // 1. `npm run build` (production), 2. whitelist copy of theme/ into dist/pw-theme/,
 // 3. `zip -r -X` from dist/, 4. verify-zip. Depends only on the system `zip`/`unzip`.
+//
+//   node tools/release/build-zip.mjs --copy-to <dir>   whitelist copy only (stage image, #81)
 import { execFile } from 'node:child_process';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -36,12 +38,24 @@ export async function buildZip( { root, build = true } ) {
 		} );
 	}
 
-	const theme = join( root, 'theme' );
 	const dist = join( root, 'dist' );
-	const target = join( dist, SLUG );
 	const zip = join( dist, `${ SLUG }-${ pkg }.zip` );
-	await rm( target, { recursive: true, force: true } );
 	await rm( zip, { force: true } );
+	await copyTheme( { root, target: join( dist, SLUG ) } );
+
+	await run( 'zip', [ '-r', '-X', '-q', zip, SLUG ], { cwd: dist } );
+	return zip;
+}
+
+/**
+ * Whitelist copy of theme/ (already built) into `target`, replacing what was there.
+ * Shared by the ZIP and the stage image (#81, Dockerfile).
+ *
+ * @param {{root: string, target: string}} options Repository root and destination directory.
+ */
+export async function copyTheme( { root, target } ) {
+	const theme = join( root, 'theme' );
+	await rm( target, { recursive: true, force: true } );
 	await mkdir( target, { recursive: true } );
 
 	for ( const entry of WHITELIST ) {
@@ -57,16 +71,21 @@ export async function buildZip( { root, build = true } ) {
 				),
 		} );
 	}
-
-	await run( 'zip', [ '-r', '-X', '-q', zip, SLUG ], { cwd: dist } );
-	return zip;
 }
 
 async function main() {
 	const { values } = parseArgs( {
-		options: { 'no-build': { type: 'boolean', default: false } },
+		options: {
+			'no-build': { type: 'boolean', default: false },
+			// Stage image (#81): only the whitelist copy into this directory, no build, no ZIP.
+			'copy-to': { type: 'string' },
+		},
 	} );
 	const root = fileURLToPath( new URL( '../../', import.meta.url ) );
+	if ( values[ 'copy-to' ] ) {
+		await copyTheme( { root, target: values[ 'copy-to' ] } );
+		return;
+	}
 	const zip = await buildZip( { root, build: ! values[ 'no-build' ] } );
 	const errors = await verifyZip( zip );
 	if ( errors.length ) {

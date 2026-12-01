@@ -25,8 +25,8 @@ test( 'dev runs WP 7.1.5, PHP 8.4, MariaDB 11.8 on port 8888 as a local environm
 test( 'dev has the theme as pw-theme (same slug as Playground) and the pinned plugins', () => {
 	assert.equal( dev.mappings[ 'wp-content/themes/pw-theme' ], './theme' );
 	assert.deepEqual( dev.plugins, [
+		'./.wp/plugins/duracelltomi-google-tag-manager',
 		'./.wp/plugins/wordpress-seo',
-		'./.wp/plugins/cookie-law-info',
 		'./.wp/plugins/theme-check',
 	] );
 } );
