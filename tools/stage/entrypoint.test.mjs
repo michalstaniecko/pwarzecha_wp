@@ -158,7 +158,7 @@ test( 'empty database: installs core, activates the theme and every shipped plug
 	const box = sandbox( t );
 	box.files( {
 		'opt/plugins/wordpress-seo/wp-seo.php': '<?php',
-		'opt/plugins/cookie-law-info/cookie-law-info.php': '<?php',
+		'opt/plugins/another-plugin/another-plugin.php': '<?php',
 	} );
 	box.fake( 'wp', NOT_INSTALLED );
 	const r = box.run( 'pw_setup_site', INSTALL_ENV );
@@ -167,7 +167,7 @@ test( 'empty database: installs core, activates the theme and every shipped plug
 		'wp core is-installed',
 		'wp core install --url=http://localhost:8080 --title=Stage --admin_user=zleceniodawca --admin_email=admin@example.com --admin_password=secret --skip-email',
 		'wp theme activate pw-theme',
-		'wp plugin activate cookie-law-info wordpress-seo',
+		'wp plugin activate another-plugin wordpress-seo',
 		'wp pw migrate',
 		'wp pw seed',
 	] );

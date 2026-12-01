@@ -26,7 +26,6 @@ test( 'dev has the theme as pw-theme (same slug as Playground) and the pinned pl
 	assert.equal( dev.mappings[ 'wp-content/themes/pw-theme' ], './theme' );
 	assert.deepEqual( dev.plugins, [
 		'./.wp/plugins/wordpress-seo',
-		'./.wp/plugins/cookie-law-info',
 		'./.wp/plugins/theme-check',
 	] );
 } );

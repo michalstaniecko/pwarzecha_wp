@@ -25,11 +25,10 @@ if ( false === $pw_tests_dir || '' === $pw_tests_dir ) {
 require_once $pw_tests_dir . '/includes/functions.php';
 
 /**
- * Plugins every integration test runs with (ADR 0008: Yoast, CookieYes).
+ * Plugins every integration test runs with (Yoast; CookieYes comes from GTM, #108).
  */
 const PW_TESTS_PLUGINS = array(
 	'wordpress-seo/wp-seo.php',
-	'cookie-law-info/cookie-law-info.php',
 );
 
 tests_add_filter(

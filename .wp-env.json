@@ -7,7 +7,6 @@
 	"testsEnvironment": false,
 	"plugins": [
 		"./.wp/plugins/wordpress-seo",
-		"./.wp/plugins/cookie-law-info",
 		"./.wp/plugins/theme-check"
 	],
 	"mappings": {

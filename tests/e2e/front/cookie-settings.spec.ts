@@ -1,8 +1,17 @@
 /**
- * „Zmień ustawienia cookies” pw/cookie-settings (#76): the button reopens the CookieYes
- * preferences (CookieYes from the blueprint). `@plugins` – runs in `test:e2e:all` only.
+ * „Zmień ustawienia cookies” pw/cookie-settings (#76, #108). CookieYes comes from GTM, not from
+ * a plugin, so the CMP is a stub: `window.revisitCkyConsent` (the public CookieYes function that
+ * reopens the preferences) recording its calls.
  */
+import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
+
+declare global {
+	interface Window {
+		revisitCkyConsent?: () => void;
+		pwRevisits?: number;
+	}
+}
 
 let pageUrl = '';
 let pageId = 0;
@@ -26,31 +35,66 @@ test.afterAll( async ( { requestUtils } ) => {
 	} );
 } );
 
+/**
+ * Stub of the CookieYes CMP: counts calls of `window.revisitCkyConsent`.
+ */
+const installCmp = () => {
+	window.pwRevisits = 0;
+	window.revisitCkyConsent = () => {
+		window.pwRevisits = ( window.pwRevisits ?? 0 ) + 1;
+	};
+};
+
+const revisits = ( page: Page ) => page.evaluate( () => window.pwRevisits );
+
+const settingsButton = ( page: Page ) =>
+	page.locator( '.wp-block-pw-cookie-settings' );
+
 test.describe( 'Cookie settings button', () => {
 	test.use( { storageState: { cookies: [], origins: [] } } );
 
-	test( 'reopens the CookieYes preferences after consent was given @plugins', async ( {
+	test( 'stays hidden without a CMP, so there is no dead button', async ( {
 		page,
 	} ) => {
+		await page.goto( pageUrl, { waitUntil: 'load' } );
+
+		await expect( settingsButton( page ) ).toHaveCount( 1 );
+		await expect( settingsButton( page ) ).toBeHidden();
+	} );
+
+	test( 'opens the CookieYes preferences when the CMP is already loaded', async ( {
+		page,
+	} ) => {
+		await page.addInitScript( installCmp );
 		await page.goto( pageUrl );
-
-		// Give consent first, so the banner is gone and only the button can reopen it.
-		const banner = page.locator( '.cky-consent-container' );
-		await banner
-			.getByRole( 'button', { name: /accept|akceptuj/i } )
-			.click();
-		await expect( banner ).toBeHidden();
-
-		const preferences = page.locator( '#ckyPreferenceCenter' );
-		await expect( preferences ).toBeHidden();
 
 		const button = page.getByRole( 'button', {
 			name: 'Zmień ustawienia cookies',
 		} );
+		await expect( button ).toBeVisible();
 		await expect( button ).toHaveAttribute( 'type', 'button' );
+
 		await button.click();
 
-		await expect( preferences ).toBeVisible();
-		await expect( preferences ).toHaveAttribute( 'role', 'dialog' );
+		expect( await revisits( page ) ).toBe( 1 );
+	} );
+
+	test( 'appears when the CMP loads later (GTM), on its cookieyes_banner_load event', async ( {
+		page,
+	} ) => {
+		await page.goto( pageUrl, { waitUntil: 'load' } );
+		await expect( settingsButton( page ) ).toBeHidden();
+
+		await page.evaluate( installCmp );
+		await page.evaluate( () =>
+			document.dispatchEvent( new CustomEvent( 'cookieyes_banner_load' ) )
+		);
+
+		const button = page.getByRole( 'button', {
+			name: 'Zmień ustawienia cookies',
+		} );
+		await expect( button ).toBeVisible();
+		await button.click();
+		expect( await revisits( page ) ).toBe( 1 );
 	} );
 } );
