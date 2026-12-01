@@ -15,6 +15,10 @@
 		},
 		{
 			"step": "activatePlugin",
+			"pluginPath": "duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress.php"
+		},
+		{
+			"step": "activatePlugin",
 			"pluginPath": "wordpress-seo/wp-seo.php"
 		},
 		{
