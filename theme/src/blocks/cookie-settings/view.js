@@ -1,10 +1,11 @@
 /**
- * pw/cookie-settings front (#108). CookieYes comes from GTM, so the server renders the button
- * hidden. Once the CMP is there (`window.revisitCkyConsent`, now or on its `cookieyes_banner_load`
- * event) the buttons appear and a click reopens the preferences. Without the CMP they stay hidden.
+ * pw/cookie-settings front (#108, ADR 0008 „Zmiany”). CookieYes comes from GTM, so the server
+ * renders the button hidden. Once the CMP is there (`window.revisitCkyConsent`, now or on its
+ * `cookieyes_banner_load` event) the buttons appear. Without the CMP they stay hidden: no dead
+ * button.
  *
- * CookieYes also handles clicks on `.cky-banner-element` itself; calling `revisitCkyConsent()`
- * a second time only reopens the already open preferences.
+ * Clicks are not handled here: CookieYes reopens the preferences itself on a click on
+ * `.cky-banner-element` (delegated from `<body>`).
  */
 const BUTTONS = '.wp-block-pw-cookie-settings[hidden]';
 
@@ -14,7 +15,6 @@ const reveal = () => {
 	}
 	for ( const button of document.querySelectorAll( BUTTONS ) ) {
 		button.hidden = false;
-		button.addEventListener( 'click', () => window.revisitCkyConsent() );
 	}
 };
 

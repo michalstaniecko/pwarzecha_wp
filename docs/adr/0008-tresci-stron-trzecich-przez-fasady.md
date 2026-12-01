@@ -12,3 +12,7 @@ Dzięki temu Lighthouse mierzy stronę bez skryptów i ciasteczek Google (cel mo
 - Fasada wymaga kilku linii JS do podmiany na iframe. To jedyny dozwolony JS na froncie poza nawigacją. Test E2E „brak JS na froncie” z ADR 0005 dopuszcza ten skrypt i sprawdza, że przed kliknięciem nie ma żadnego żądania do domen Google i YouTube.
 - Polityka prywatności opisuje oba przypadki: YouTube (tryb `nocookie`) i Mapy Google, z informacją, że dane trafiają do Google dopiero po kliknięciu.
 - Jeśli prawnik uzna, że kliknięcie nie wystarcza, fasady dostaną dodatkowy warunek zgody z kategorii CookieYes, a sam markup się nie zmieni.
+
+## Zmiany
+
+- #108: trzeci dozwolony skrypt na froncie to `viewScriptModule` bloku `pw/cookie-settings` (kilka linii). CookieYes przychodzi z Google Tag Managera, więc PHP nie wie, czy panel preferencji istnieje; przycisk „Zmień ustawienia cookies” renderuje się z `hidden`, a skrypt tylko go odkrywa, gdy jest `window.revisitCkyConsent` (od razu albo na zdarzenie `cookieyes_banner_load`). Bez niego przycisk prowadziłby donikąd. Kliknięcie obsługuje sam CookieYes (klasa `cky-banner-element`), skrypt motywu nie dodaje własnego handlera ani żadnego żądania. Test „brak JS na froncie” (`tests/e2e/front/facade.spec.ts`) dopuszcza ten skrypt obok fasady i nawigacji.

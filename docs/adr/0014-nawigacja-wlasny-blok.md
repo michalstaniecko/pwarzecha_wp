@@ -13,3 +13,7 @@ Odrzuciliśmy: `core/navigation` ze stylami (walka z markupem core i Interactivi
 - E2E menu: klawiatura (Tab, Enter, Escape), zamykanie po kliknięciu obok, panel mobilny, `aria-current="page"` i `.is-current` na grupie.
 - Seed tworzy wpisy `wp_navigation`: „Menu główne” (z etykietą „Trener”), „Stopka – Oferta”, „Stopka – Na skróty”.
 - #30 dostaje korektę opisu SiteHeader.
+
+## Zmiany
+
+- #108: cel „brak JS na froncie poza nawigacją i fasadami” ma jeden dodatkowy wyjątek: skrypt odkrywający przycisk `pw/cookie-settings`, gdy załaduje się CookieYes. Uzasadnienie: [ADR 0008](0008-tresci-stron-trzecich-przez-fasady.md), sekcja „Zmiany”.

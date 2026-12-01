@@ -1,7 +1,7 @@
 /**
  * Film facade on the front (#64, ADR 0008): nothing from Google/YouTube before the click, the
  * `pw/facade` module swaps in the youtube-nocookie.com iframe on Enter, and it is the only
- * script the theme adds to the page.
+ * script the theme adds to the page besides the navigation and the cookie settings reveal.
  */
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 
@@ -10,9 +10,10 @@ import { watchThirdParty } from '../utils/third-party';
 const ID = 'dQw4w9WgXcQ';
 const PLAYER = /youtube-nocookie\.com/;
 
-// ADR 0005/0008: the facade and the site navigation (#78) are the only front-end JS of the theme.
-const NAVIGATION_OR_FACADE =
-	/^\/wp-content\/themes\/pw-theme\/build\/(facade\/index\.js|blocks\/site-nav\/)/;
+// ADR 0005/0008/0014: the only front-end JS of the theme is the facade, the site navigation (#78)
+// and the reveal of pw/cookie-settings (#108, ADR 0008 „Zmiany”).
+const ALLOWED_FRONT_JS =
+	/^\/wp-content\/themes\/pw-theme\/build\/(facade\/index\.js|blocks\/site-nav\/|blocks\/cookie-settings\/view\.js)/;
 
 let postUrl = '';
 let postId = 0;
@@ -126,12 +127,12 @@ test.describe( 'Film facade (pw/video)', () => {
 			type: 'module',
 		} );
 		for ( const { src } of withFilm ) {
-			expect( src ).toMatch( NAVIGATION_OR_FACADE );
+			expect( src ).toMatch( ALLOWED_FRONT_JS );
 		}
 
 		const withoutFilm = await ownScripts( pageUrl );
 		for ( const { src } of withoutFilm ) {
-			expect( src ).toMatch( NAVIGATION_OR_FACADE );
+			expect( src ).toMatch( ALLOWED_FRONT_JS );
 			expect( src ).not.toContain( '/build/facade/' );
 		}
 	} );

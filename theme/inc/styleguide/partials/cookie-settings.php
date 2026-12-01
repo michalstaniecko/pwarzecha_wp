@@ -15,7 +15,7 @@ add_filter(
 		$groups[] = array(
 			'slug'   => 'cookie-settings',
 			'title'  => 'Ustawienia cookies',
-			'note'   => 'Przycisk <button> z klasą CookieYes cky-banner-element (stała PW_COOKIEYES_REVISIT_CLASS) – renderowany z atrybutem hidden; moduł view.js odkrywa go, gdy z GTM przyjdzie CookieYes (window.revisitCkyConsent), a kliknięcie otwiera panel preferencji. W treści wygląda jak link sp-prose (sp-link, podkreślenie border-hairline, offset-underline), w stopce jak link stopki (base, size-target-compact ≥ 44 px). Focus: border-focus w kolorze --sp-focus (tu wymuszony klasą is-focus). Bez CookieYes przycisk zostaje ukryty. Wyjątki: brak.',
+			'note'   => 'Przycisk <button> z klasą CookieYes cky-banner-element (stała PW_COOKIEYES_REVISIT_CLASS) – renderowany z atrybutem hidden; moduł view.js odkrywa go, gdy z GTM przyjdzie CookieYes (window.revisitCkyConsent), a kliknięcie obsługuje sam CookieYes (delegacja z <body>) i otwiera panel preferencji. W treści wygląda jak link sp-prose (sp-link, podkreślenie border-hairline, offset-underline), w stopce jak link stopki (base, size-target-compact ≥ 44 px). Focus: border-focus w kolorze --sp-focus (tu wymuszony klasą is-focus). Bez CookieYes przycisk zostaje ukryty. Wyjątki: brak.',
 			'order'  => 100,
 			'render' => static function (): void {
 				$hidden_button = static fn( array $attrs = array() ): string => do_blocks( '<!-- wp:pw/cookie-settings ' . ( array() === $attrs ? '' : wp_json_encode( $attrs, JSON_UNESCAPED_UNICODE ) . ' ' ) . '/-->' );

@@ -1,7 +1,8 @@
 /**
  * „Zmień ustawienia cookies” pw/cookie-settings (#76, #108). CookieYes comes from GTM, not from
- * a plugin, so the CMP is a stub: `window.revisitCkyConsent` (the public CookieYes function that
- * reopens the preferences) recording its calls.
+ * a plugin, so the CMP is a stub that behaves like CookieYes' banner.js: it defines
+ * `window.revisitCkyConsent` (the public function that reopens the preferences, here recording its
+ * calls) and handles clicks on `.cky-banner-element` itself, delegated from `<body>`.
  */
 import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
@@ -36,13 +37,30 @@ test.afterAll( async ( { requestUtils } ) => {
 } );
 
 /**
- * Stub of the CookieYes CMP: counts calls of `window.revisitCkyConsent`.
+ * Stub of the CookieYes CMP: counts calls of `window.revisitCkyConsent` and, like banner.js,
+ * calls it on a click on `.cky-banner-element` delegated from `<body>`.
  */
 const installCmp = () => {
 	window.pwRevisits = 0;
 	window.revisitCkyConsent = () => {
 		window.pwRevisits = ( window.pwRevisits ?? 0 ) + 1;
 	};
+	const delegate = () =>
+		document.body.addEventListener( 'click', ( event ) => {
+			if (
+				event.target instanceof Element &&
+				event.target.matches(
+					'.cky-banner-element, .cky-banner-element *'
+				)
+			) {
+				window.revisitCkyConsent?.();
+			}
+		} );
+	if ( document.body ) {
+		delegate();
+	} else {
+		document.addEventListener( 'DOMContentLoaded', delegate );
+	}
 };
 
 const revisits = ( page: Page ) => page.evaluate( () => window.pwRevisits );
@@ -76,6 +94,7 @@ test.describe( 'Cookie settings button', () => {
 
 		await button.click();
 
+		// Once: CookieYes handles the click, the theme only reveals the button.
 		expect( await revisits( page ) ).toBe( 1 );
 	} );
 
