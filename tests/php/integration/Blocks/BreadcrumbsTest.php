@@ -159,8 +159,8 @@ class BreadcrumbsTest extends BlockTestCase {
 	}
 
 	public function test_second_page_of_the_posts_page_has_the_same_trail_as_the_first(): void {
-		update_option( 'posts_per_page', 1 );
-		self::factory()->post->create_many( 3, array( 'post_status' => 'publish' ) );
+		// The posts page lists PW_NEWS_PER_PAGE posts per page (#86), whatever posts_per_page says.
+		self::factory()->post->create_many( PW_NEWS_PER_PAGE + 1, array( 'post_status' => 'publish' ) );
 
 		$first  = $this->crumbs( $this->render_on( (string) get_permalink( $this->aktualnosci ) ) );
 		$second = $this->crumbs( $this->render_on( trailingslashit( (string) get_permalink( $this->aktualnosci ) ) . 'page/2/' ) );
