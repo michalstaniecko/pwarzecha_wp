@@ -138,6 +138,27 @@ final class Seed_Command {
 	);
 
 	/**
+	 * Yoast meta descriptions from the page tickets (#15–#28, ≤ 155 characters), keyed like the
+	 * content files: STRONY slugs and `oferta-<n>` (position in PW_OFFER_PAGE_SLUGS). Without
+	 * them Lighthouse SEO stays at 0.92 (#94).
+	 */
+	private const OPISY_META = array(
+		'strona-glowna'        => 'Treningi samoobrony dla dzieci, młodzieży i dorosłych w Chorzowie i Katowicach: grupy, zajęcia indywidualne, przedszkola. Pierwszy trening bezpłatny.',
+		'trener'               => 'Poznaj Przemka: trenera samoobrony dla dzieci, młodzieży i dorosłych w Chorzowie i Katowicach. Jak pracuje, czego uczy. Pierwszy trening bezpłatny.',
+		'cennik'               => 'Karnety na grupowe treningi samoobrony dla dzieci i młodzieży w Chorzowie i Katowicach: ceny, co obejmują i zasady. Pierwszy trening jest bezpłatny.',
+		'grafik'               => 'Dni i godziny grupowych treningów samoobrony dla dzieci i młodzieży w Chorzowie i Katowicach, z podziałem na Grupy wiekowe. Pierwszy trening gratis.',
+		'kontakt'              => 'Zadzwoń, napisz e-mail lub wiadomość na Messengerze i umów bezpłatny pierwszy trening samoobrony. Adresy sal w Chorzowie i Katowicach z dojazdem.',
+		'aktualnosci'          => 'Co słychać na treningach samoobrony w Chorzowie i Katowicach: nowe grupy, zmiany w Grafiku, pokazy w przedszkolach i szkołach. Zajrzyj, zanim przyjdziesz.',
+		'polityka-prywatnosci' => 'Kto przetwarza Twoje dane, gdy dzwonisz lub piszesz w sprawie zajęć samoobrony, jakie cookies stosujemy i jak zmienić zgody (CookieYes, Google Analytics).',
+		'oferta-1'             => 'Treningi samoobrony dla dzieci i młodzieży w Chorzowie. Pewność siebie, bezpieczeństwo i ruch w grupach wiekowych. Pierwszy trening jest bezpłatny.',
+		'oferta-2'             => 'Samoobrona dla dzieci i młodzieży w Katowicach: czujność, pewność siebie i bezpieczna samodzielność w mieście. Pierwszy trening jest bezpłatny.',
+		'oferta-3'             => 'Samoobrona 1:1 z trenerem w Chorzowie i Katowicach. Plan pod Twój cel, tempo i kondycję, bez doświadczenia. Pierwszy trening jest bezpłatny – zadzwoń.',
+		'oferta-4'             => 'Samoobrona 1:1 dla dziecka w Chorzowie i Katowicach. Pewność siebie, bezpieczeństwo i ruch we własnym tempie. Pierwszy trening jest bezpłatny.',
+		'oferta-5'             => 'Bezpieczne zajęcia ruchowe z elementami samoobrony dla przedszkolaków 3–6 lat. Prowadzę je w Waszej sali w Chorzowie i Katowicach. Umów zajęcia pokazowe.',
+		'oferta-6'             => 'Warsztaty i cykle zajęć z samoobrony dla uczniów klas 1–8, świetlic i instytucji. Profilaktyka, asertywność, bezpieczeństwo. Prowadzę je w Waszej placówce.',
+	);
+
+	/**
 	 * Lead of the Aktualności list (`home.html` reads the excerpt of the posts page, #20).
 	 */
 	private const AKTUALNOSCI_ZAJAWKA = 'Tu piszę, co dzieje się na naszych zajęciach w Chorzowie i Katowicach: nowe grupy, zmiany w Grafiku, pokazy w przedszkolach i szkołach. Jeśli zastanawiasz się, czy zapisać dziecko, zobacz, jak wyglądają nasze treningi od środka.';
@@ -547,6 +568,7 @@ final class Seed_Command {
 						\PW\Schema\TYP_KEY                => $typ,
 						\PW\Data\PageMeta\LOKALIZACJA_KEY => array_values( array_filter( array_map( fn( string $l ): int => $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $l ), $lokalizacje ) ) ),
 						\PW\Data\PageMeta\REGULY_KEY      => $reguly_off ? \PW\Data\PageMeta\REGULY_WYLACZONE : '',
+						'_yoast_wpseo_metadesc'           => $this->opis_meta( $slug ),
 					),
 				)
 			);
@@ -598,6 +620,16 @@ final class Seed_Command {
 			$strony[ PW_OFFER_PAGE_SLUGS[ $i ] ] = array( $title, $typ, $lokalizacje, false );
 		}
 		return $strony;
+	}
+
+	/**
+	 * Yoast meta description of a page (OPISY_META), Strony oferty by their position.
+	 *
+	 * @param string $slug Page slug.
+	 */
+	private function opis_meta( string $slug ): string {
+		$index = array_search( $slug, PW_OFFER_PAGE_SLUGS, true );
+		return self::OPISY_META[ false === $index ? $slug : 'oferta-' . ( $index + 1 ) ] ?? '';
 	}
 
 	/**
