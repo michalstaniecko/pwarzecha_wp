@@ -542,6 +542,7 @@
 			}
 		}
 	},
+	"customTemplates": [],
 	"templateParts": [
 		{
 			"name": "breadcrumbs",
@@ -550,12 +551,12 @@
 		},
 		{
 			"name": "header",
-			"title": "Header",
+			"title": "Nagłówek",
 			"area": "header"
 		},
 		{
 			"name": "footer",
-			"title": "Footer",
+			"title": "Stopka",
 			"area": "footer"
 		}
 	]

@@ -170,3 +170,8 @@
 	flex: 1 1 calc(var(--wp--custom--size--icon-box) * 3);
 	min-width: 0;
 }
+
+/* Template part demos (group „Części szablonu”, #85): the parts measure the row, not the page. */
+.sg-parts {
+	container-type: inline-size;
+}

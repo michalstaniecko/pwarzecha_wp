@@ -5,6 +5,13 @@
  */
 
 /* ---------- Header bar (the `core/group` of parts/header.html) ---------- */
+
+/* The header part's wrapper (`core/template-part` in templates) adds no box, so the sticky
+   bar sticks to the page and not only within the part (topbar + bar). */
+.sp-site-header {
+	display: contents;
+}
+
 .sp-header {
 	position: sticky;
 	top: 0;

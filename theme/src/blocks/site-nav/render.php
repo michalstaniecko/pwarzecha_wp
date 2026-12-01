@@ -9,10 +9,10 @@
  * @var array<string, mixed> $attributes Block attributes.
  */
 
-$pw_tree    = pw_nav_tree( pw_nav_menu_blocks( (int) ( $attributes['menuRef'] ?? 0 ) ), pw_nav_current_url() );
+$pw_tree    = pw_nav_tree( pw_nav_menu_blocks( pw_nav_menu_id( (int) ( $attributes['menuRef'] ?? 0 ), (string) ( $attributes['menuSlug'] ?? '' ) ) ), pw_nav_current_url() );
 $pw_kontakt = pw_kontakt();
 
-$pw_contact_id  = (int) ( $attributes['kontaktStronaId'] ?? 0 );
+$pw_contact_id  = pw_site_nav_contact_id( (int) ( $attributes['kontaktStronaId'] ?? 0 ), (string) ( $attributes['kontaktSciezka'] ?? '' ) );
 $pw_contact_url = pw_page_url( $pw_contact_id );
 $pw_contact     = '' === $pw_contact_url ? '' : pw_button(
 	array(

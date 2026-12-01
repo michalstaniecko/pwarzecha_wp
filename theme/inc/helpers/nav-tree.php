@@ -123,6 +123,32 @@ function pw_nav_menu_blocks( int $menu_ref ): array {
 }
 
 /**
+ * ID of the menu a block shows: `menuRef` (chosen in the editor) wins; otherwise the
+ * `wp_navigation` post with the slug `menuSlug` – template parts are files and cannot hold post
+ * IDs, so they name the seeded menus by slug (#85). 0 when neither resolves.
+ *
+ * @param int    $menu_ref  Block attribute `menuRef`.
+ * @param string $menu_slug Block attribute `menuSlug` (`post_name`).
+ */
+function pw_nav_menu_id( int $menu_ref, string $menu_slug ): int {
+	if ( $menu_ref > 0 || '' === $menu_slug ) {
+		return max( 0, $menu_ref );
+	}
+	$ids = get_posts(
+		array(
+			'post_type'              => 'wp_navigation',
+			'post_status'            => 'publish',
+			'name'                   => $menu_slug,
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+		)
+	);
+	return (int) ( $ids[0] ?? 0 );
+}
+
+/**
  * Absolute URL of the requested page (the `$current_url` of pw_nav_tree()).
  */
 function pw_nav_current_url(): string {
