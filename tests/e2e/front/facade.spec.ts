@@ -114,7 +114,7 @@ test.describe( 'Film facade (pw/video)', () => {
 				);
 			// Core's emoji loader is off (theme/inc/helpers/emoji.php).
 			expect( await page.content() ).not.toContain( 'wp-emoji' );
-			// Theme JS only: plugin scripts (CookieYes) are not the theme's.
+			// Theme JS only: plugin scripts are not the theme's.
 			return scripts.filter( ( { src } ) =>
 				src.startsWith( '/wp-content/themes/' )
 			);

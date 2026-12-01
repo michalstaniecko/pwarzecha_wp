@@ -48,16 +48,11 @@ async function openStyleguide( page: Page ) {
 }
 
 /**
- * Loads every lazy image and waits for fonts, so screenshots do not depend on scrolling; hides
- * the fixed CookieYes banner, which would otherwise cover whichever section is in the viewport.
+ * Loads every lazy image and waits for fonts, so screenshots do not depend on scrolling.
  *
  * @param page Playwright page.
  */
 async function settle( page: Page ) {
-	await page.addStyleTag( {
-		content:
-			'.cky-consent-container, .cky-overlay, .cky-modal, .cky-btn-revisit-wrapper { display: none !important; }',
-	} );
 	await page.evaluate( async () => {
 		const images = Array.from( document.images );
 		images.forEach( ( image ) => ( image.loading = 'eager' ) );

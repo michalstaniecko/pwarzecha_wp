@@ -23,4 +23,4 @@ Odrzuciliśmy: sam wp-env dla agenta (start i reset w dziesiątkach sekund, wyma
 
 ## Zmiany
 
-- Spike #37 potwierdził wariant podstawowy: suite WP przechodzi na Playground (SQLite) z motywem, Yoast i CookieYes. PHPUnit `^9.6` (suite WP 7.1 nie działa na PHPUnit 10+). Zamiast `--auto-mount` jawne mounty (`tools/playground/site.mjs`), a suite używa instalacji WP zrobionej przez Playground (`WP_TESTS_SKIP_INSTALL`), bo podprocesy Playground nie widzą mountów. Szczegóły: `tests/README.md`.
+- Spike #37 potwierdził wariant podstawowy: suite WP przechodzi na Playground (SQLite) z motywem, Yoast i CookieYes (wtyczkę CookieYes usunął później #108: baner przychodzi z Google Tag Managera). PHPUnit `^9.6` (suite WP 7.1 nie działa na PHPUnit 10+). Zamiast `--auto-mount` jawne mounty (`tools/playground/site.mjs`), a suite używa instalacji WP zrobionej przez Playground (`WP_TESTS_SKIP_INSTALL`), bo podprocesy Playground nie widzą mountów. Szczegóły: `tests/README.md`.

@@ -16,7 +16,6 @@
 	"require": {
 		"php": ">=8.4",
 		"composer/installers": "^2.3",
-		"wpackagist-plugin/cookie-law-info": "^3.5",
 		"wpackagist-plugin/duracelltomi-google-tag-manager": "^2.1",
 		"wpackagist-plugin/wordpress-seo": "^28.9"
 	},

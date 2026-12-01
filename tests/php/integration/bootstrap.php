@@ -25,12 +25,11 @@ if ( false === $pw_tests_dir || '' === $pw_tests_dir ) {
 require_once $pw_tests_dir . '/includes/functions.php';
 
 /**
- * Plugins every integration test runs with (ADR 0008: Yoast, CookieYes; #83: GTM4WP).
+ * Plugins every integration test runs with (Yoast; #83: GTM4WP, which loads CookieYes, #108).
  */
 const PW_TESTS_PLUGINS = array(
 	'duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress.php',
 	'wordpress-seo/wp-seo.php',
-	'cookie-law-info/cookie-law-info.php',
 );
 
 /*

@@ -8,7 +8,6 @@
 	"plugins": [
 		"./.wp/plugins/duracelltomi-google-tag-manager",
 		"./.wp/plugins/wordpress-seo",
-		"./.wp/plugins/cookie-law-info",
 		"./.wp/plugins/theme-check"
 	],
 	"mappings": {

@@ -3,15 +3,7 @@
  * the mobile panel and the no-JS fallback. Runs on a page with the seeded „Menu główne”
  * (`menu-glowne`) and on the styleguide group.
  */
-import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
-
-// CookieYes (blueprint) shows a fixed banner over the page; it is not under test here.
-const hideCookieBanner = ( page: Page ) =>
-	page.addStyleTag( {
-		content:
-			'.cky-consent-container, .cky-overlay, .cky-modal, .cky-btn-revisit-wrapper { display: none !important; }',
-	} );
 
 let pageUrl = '';
 let pageId = 0;
@@ -46,7 +38,6 @@ test.describe( 'Menu główne on desktop', () => {
 	test.beforeEach( async ( { page } ) => {
 		await page.setViewportSize( { width: 1280, height: 800 } );
 		await page.goto( pageUrl );
-		await hideCookieBanner( page );
 	} );
 
 	test( 'shows the DS menu without core/navigation or Interactivity API', async ( {
@@ -135,7 +126,6 @@ test.describe( 'Menu główne on a phone (375 px)', () => {
 		page,
 	} ) => {
 		await page.goto( pageUrl );
-		await hideCookieBanner( page );
 		const menu = page.locator( '.sp-menu' );
 		const hamburger = page.locator(
 			'.sp-menu > summary[aria-label="Otwórz menu"]'
@@ -183,7 +173,6 @@ test.describe( 'Menu główne panel height on a phone (375×800)', () => {
 		page,
 	} ) => {
 		await page.goto( pageUrl );
-		await hideCookieBanner( page );
 		await page
 			.locator( '.sp-menu > summary[aria-label="Otwórz menu"]' )
 			.click();
@@ -217,7 +206,6 @@ test.describe( 'Menu główne without JavaScript', () => {
 	} ) => {
 		await page.setViewportSize( { width: 1280, height: 800 } );
 		await page.goto( pageUrl );
-		// CookieYes renders its banner with JS: nothing to hide here.
 
 		const group = page.locator( '.sp-nav__group' ).first();
 
@@ -242,7 +230,6 @@ test.describe( 'Menu główne on the styleguide', () => {
 		page,
 	} ) => {
 		await page.goto( '/?pw_styleguide=1&group=site-nav' );
-		await hideCookieBanner( page );
 		const row = ( state: string ) =>
 			page.locator(
 				`[data-sg-section="site-nav"] [data-sg-state="${ state }"]`

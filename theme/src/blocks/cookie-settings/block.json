@@ -5,7 +5,7 @@
 	"title": "Zmień ustawienia cookies",
 	"category": "pw",
 	"icon": "shield",
-	"description": "Przycisk, który ponownie otwiera panel preferencji CookieYes (polityka prywatności, pasek prawny stopki). Bez aktywnej wtyczki CookieYes nic się nie renderuje.",
+	"description": "Przycisk, który ponownie otwiera panel preferencji CookieYes (polityka prywatności, pasek prawny stopki). CookieYes ładuje się z Google Tag Managera; dopóki go nie ma, przycisk jest ukryty.",
 	"keywords": [ "cookies", "ciasteczka", "zgoda", "prywatność" ],
 	"textdomain": "pw-theme",
 	"attributes": {
@@ -20,5 +20,6 @@
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js",
 	"render": "file:./render.php"
 }

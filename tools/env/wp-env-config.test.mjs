@@ -27,7 +27,6 @@ test( 'dev has the theme as pw-theme (same slug as Playground) and the pinned pl
 	assert.deepEqual( dev.plugins, [
 		'./.wp/plugins/duracelltomi-google-tag-manager',
 		'./.wp/plugins/wordpress-seo',
-		'./.wp/plugins/cookie-law-info',
 		'./.wp/plugins/theme-check',
 	] );
 } );
