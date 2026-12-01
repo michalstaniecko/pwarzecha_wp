@@ -151,7 +151,8 @@ class OfferCards6Test extends BlockTestCase {
 			array(
 				array(
 					'id'              => 42,
-					'stronaOfertyUrl' => get_permalink( $chorzow ),
+					'stronaOfertyId'  => $chorzow,
+					'stronaOfertyUrl' => 'https://example.com/inny-adres/',
 				),
 			)
 		);

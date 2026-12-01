@@ -88,7 +88,8 @@ class SekcjePartialsTest extends BlockTestCase {
 			array(
 				array(
 					'id'              => 77,
-					'stronaOfertyUrl' => get_permalink( $chorzow ),
+					'stronaOfertyId'  => $chorzow,
+					'stronaOfertyUrl' => 'https://example.com/inny-adres/',
 				),
 			)
 		);
