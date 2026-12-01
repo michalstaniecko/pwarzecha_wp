@@ -118,6 +118,31 @@ class MenuListTest extends BlockTestCase {
 		}
 	}
 
+	public function test_menu_slug_finds_the_menu_and_menu_ref_wins(): void {
+		$oferta = $this->menu( self::link( 'Chorzów', home_url( '/chorzow/' ) ) );
+		wp_update_post(
+			array(
+				'ID'        => $oferta,
+				'post_name' => 'stopka-oferta',
+			)
+		);
+		$inne = $this->menu( self::link( 'Grafik', home_url( '/grafik/' ) ) );
+
+		$by_slug = $this->render_block_markup( 'pw/menu-list', array( 'menuSlug' => 'stopka-oferta' ) );
+		$by_ref  = $this->render_block_markup(
+			'pw/menu-list',
+			array(
+				'menuRef'  => $inne,
+				'menuSlug' => 'stopka-oferta',
+			)
+		);
+
+		$this->assertHtmlHasSelector( $by_slug, 'nav[aria-label="Stopka – Oferta"] a[href="' . home_url( '/chorzow/' ) . '"]' );
+		$this->assertStringContainsString( '/grafik/', $by_ref );
+		$this->assertStringNotContainsString( '/chorzow/', $by_ref );
+		$this->assertSame( '', trim( $this->render_block_markup( 'pw/menu-list', array( 'menuSlug' => 'nie-ma-takiego' ) ) ) );
+	}
+
 	public function test_without_title_the_nav_is_named_after_the_menu(): void {
 		$html = $this->render_block_markup( 'pw/menu-list', array( 'menuRef' => $this->menu( self::link( 'Grafik', home_url( '/grafik/' ) ) ) ) );
 

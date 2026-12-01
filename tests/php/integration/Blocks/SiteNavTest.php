@@ -250,6 +250,96 @@ class SiteNavTest extends BlockTestCase {
 		$this->assertStringNotContainsString( 'javascript:', $html );
 	}
 
+	public function test_menu_slug_finds_the_menu_for_the_template_part(): void {
+		$menu = $this->seed_like_menu();
+		wp_update_post(
+			array(
+				'ID'        => $menu,
+				'post_name' => 'menu-glowne',
+			)
+		);
+
+		$html = $this->render_block_markup( 'pw/site-nav', array( 'menuSlug' => 'menu-glowne' ) );
+
+		$this->assertHtmlHasSelector( $html, 'nav.sp-nav a.sp-nav__link[href$="/trener/"]' );
+	}
+
+	public function test_menu_ref_wins_over_menu_slug(): void {
+		$by_slug = $this->menu( self::link( 'Ze sluga', home_url( '/slug/' ) ) );
+		wp_update_post(
+			array(
+				'ID'        => $by_slug,
+				'post_name' => 'menu-glowne',
+			)
+		);
+
+		$html = $this->render_block_markup(
+			'pw/site-nav',
+			array(
+				'menuRef'  => $this->seed_like_menu(),
+				'menuSlug' => 'menu-glowne',
+			)
+		);
+
+		$this->assertStringContainsString( '/trener/', $html );
+		$this->assertStringNotContainsString( 'Ze sluga', $html );
+	}
+
+	public function test_menu_slug_of_a_draft_or_missing_menu_renders_no_menu(): void {
+		$draft = $this->menu( self::link( 'Szkic', home_url( '/szkic/' ) ), 'draft' );
+		wp_update_post(
+			array(
+				'ID'        => $draft,
+				'post_name' => 'menu-glowne',
+			)
+		);
+
+		foreach ( array( 'menu-glowne', 'nie-ma-takiego' ) as $slug ) {
+			$this->assertStringNotContainsString( 'sp-nav', $this->render_block_markup( 'pw/site-nav', array( 'menuSlug' => $slug ) ) );
+		}
+	}
+
+	public function test_kontakt_path_finds_the_contact_page_for_the_template_part(): void {
+		$kontakt = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'kontakt',
+			)
+		);
+
+		$html = $this->render_block_markup( 'pw/site-nav', array( 'kontaktSciezka' => 'kontakt' ) );
+
+		$this->assertHtmlHasSelector( $html, 'a.sp-header__contact[href="' . get_permalink( $kontakt ) . '"]' );
+	}
+
+	public function test_kontakt_page_id_wins_over_the_path_and_drafts_do_not_link(): void {
+		$zapisy = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'zapisy',
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_name'   => 'kontakt',
+				'post_status' => 'draft',
+			)
+		);
+
+		$this->assertHtmlHasSelector(
+			$this->render_block_markup(
+				'pw/site-nav',
+				array(
+					'kontaktStronaId' => $zapisy,
+					'kontaktSciezka'  => 'kontakt',
+				)
+			),
+			'a.sp-header__contact[href="' . get_permalink( $zapisy ) . '"]'
+		);
+		$this->assertStringNotContainsString( 'sp-header__contact', $this->render_block_markup( 'pw/site-nav', array( 'kontaktSciezka' => 'kontakt' ) ) );
+	}
+
 	public function test_block_is_only_for_the_template_part(): void {
 		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'pw/site-nav' );
 

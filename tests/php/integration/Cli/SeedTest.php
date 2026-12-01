@@ -242,6 +242,7 @@ class SeedTest extends WP_UnitTestCase {
 				'lokalizacje' => 2,
 				'grafik'      => 5,
 				'karnety'     => 3,
+				'trener'      => 1,
 				'menu'        => 3,
 				'yoast'       => 9,
 			),

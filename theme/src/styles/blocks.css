@@ -232,6 +232,17 @@
 	margin-block-start: var(--wp--preset--spacing--20);
 }
 
+/* Links to the Strony oferty in the empty search list (pattern `pw/offer-links`, #88). */
+.wp-block-query-no-results .sp-empty__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--50);
+	margin: var(--wp--preset--spacing--20) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
 .sp-section--light .wp-block-query-no-results {
 	border-color: transparent;
 	box-shadow: var(--wp--preset--shadow--card);

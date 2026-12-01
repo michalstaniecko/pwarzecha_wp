@@ -25,12 +25,12 @@ const QUERY = {
 };
 
 /**
- * @param {Object}                             props
- * @param {{menuRef?: number, tytul?: string}} props.attributes    Block attributes.
- * @param {(attrs: Object) => void}            props.setAttributes Attribute setter.
+ * @param {Object}                                                props
+ * @param {{menuRef?: number, menuSlug?: string, tytul?: string}} props.attributes    Block attributes.
+ * @param {(attrs: Object) => void}                               props.setAttributes Attribute setter.
  */
 export default function Edit( { attributes, setAttributes } ) {
-	const { menuRef, tytul } = attributes;
+	const { menuRef, menuSlug, tytul } = attributes;
 	const menus = useEntityRecords( 'postType', 'wp_navigation', QUERY );
 
 	return (
@@ -72,7 +72,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			{ ! menuRef && (
+			{ ! menuRef && ! menuSlug && (
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'Wybierz menu w ustawieniach bloku – bez niego kolumna jest pusta.',

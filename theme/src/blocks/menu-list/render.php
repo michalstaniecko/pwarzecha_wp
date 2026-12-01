@@ -11,7 +11,7 @@
  * @var array<string, mixed> $attributes Block attributes.
  */
 
-$pw_menu_ref = (int) ( $attributes['menuRef'] ?? 0 );
+$pw_menu_ref = pw_nav_menu_id( (int) ( $attributes['menuRef'] ?? 0 ), (string) ( $attributes['menuSlug'] ?? '' ) );
 $pw_tree     = pw_nav_tree( pw_nav_menu_blocks( $pw_menu_ref ), pw_nav_current_url() );
 if ( array() === $pw_tree ) {
 	return;
