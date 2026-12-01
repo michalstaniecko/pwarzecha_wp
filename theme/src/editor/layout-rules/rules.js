@@ -109,46 +109,35 @@ const MAKS_SEKCJI = 6;
 
 const SEKCJE = [ 'pw/hero', 'pw/section', 'pw/cta-bar', 'core/block' ];
 
-/**
- * Dane strony assumed when the caller passes none: every contact action shows.
- */
-const KONTAKT_PELNY = { telefon: '-', email: '-' };
-
-const filled = ( value ) => String( value ?? '' ).trim() !== '';
+const AKCJE_KONTAKTU = [ 'telefon', 'email' ];
 
 /**
- * Whether the block (with its inner blocks) shows a contact action on the front end – a punkt
- * kontaktu: a CtaBar, a Sekcja with the Contact block, a Hero with the CTA or the phone button,
- * a tile with a phone or e-mail action. Phone and e-mail come from Dane strony; an empty value
- * hides its button (docs/agents/model-danych.md §2.1), so it does not count.
+ * Whether the block (with its inner blocks) is a punkt kontaktu – the list from #92: a CtaBar,
+ * a Sekcja with the Contact block, a Hero with `ctaPokaz` or `telefonPokaz`, a tile with a
+ * `telefon`/`email` action. Decided by the blocks alone: Dane strony (phone, e-mail) do not count,
+ * so an unfilled Dane strony never turns a correct page into warnings.
  *
- * @param {Object} block   Top-level block.
- * @param {Object} kontakt `{ telefon, email }` from Dane strony.
+ * @param {Object} block Top-level block.
  * @return {boolean} Whether it is a punkt kontaktu.
  */
-export function jestPunktemKontaktu( block, kontakt = KONTAKT_PELNY ) {
-	const telefon = filled( kontakt.telefon );
-	const email = filled( kontakt.email );
+export function jestPunktemKontaktu( block ) {
 	const attributes = block.attributes ?? {};
 
 	switch ( block.name ) {
 		case 'pw/cta-bar':
-			return Boolean( attributes.umowPokaz ) || telefon || email;
+			return true;
 		case 'pw/hero':
 			return (
-				( attributes.ctaPokaz !== false &&
-					filled( attributes.ctaTekst ?? '-' ) ) ||
-				( attributes.telefonPokaz !== false && telefon )
+				attributes.ctaPokaz !== false ||
+				attributes.telefonPokaz !== false
 			);
 		case 'pw/section':
 			return flatten( block.innerBlocks ?? [] ).some(
 				( inner ) =>
-					( inner.name === 'pw/contact' && ( telefon || email ) ) ||
+					inner.name === 'pw/contact' ||
 					( inner.name === 'pw/icon-tile' &&
-						( inner.attributes?.akcje ?? [] ).some(
-							( akcja ) =>
-								( akcja?.typ === 'telefon' && telefon ) ||
-								( akcja?.typ === 'email' && email )
+						( inner.attributes?.akcje ?? [] ).some( ( akcja ) =>
+							AKCJE_KONTAKTU.includes( akcja?.typ )
 						) )
 			);
 		default:
@@ -160,15 +149,14 @@ export function jestPunktemKontaktu( block, kontakt = KONTAKT_PELNY ) {
  * 3. More than 6 Sekcje between punkty kontaktu (also before the first and after the last):
  * one warning per run, on its 7th Sekcja.
  *
- * @param {Object[]} blocks  Top-level blocks.
- * @param {Object}   kontakt `{ telefon, email }` from Dane strony.
+ * @param {Object[]} blocks Top-level blocks.
  * @return {Object[]} Warnings.
  */
-export function rytmPunktowKontaktu( blocks, kontakt = KONTAKT_PELNY ) {
+export function rytmPunktowKontaktu( blocks ) {
 	const warnings = [];
 	let run = 0;
 	for ( const block of blocks.filter( ( b ) => SEKCJE.includes( b.name ) ) ) {
-		if ( jestPunktemKontaktu( block, kontakt ) ) {
+		if ( jestPunktemKontaktu( block ) ) {
 			run = 0;
 			continue;
 		}
@@ -196,13 +184,12 @@ export function rytmPunktowKontaktu( blocks, kontakt = KONTAKT_PELNY ) {
 /**
  * 4. The last Sekcja of the page is not a punkt kontaktu (the page ends with a CtaBar or Kontakt).
  *
- * @param {Object[]} blocks  Top-level blocks.
- * @param {Object}   kontakt `{ telefon, email }` from Dane strony.
+ * @param {Object[]} blocks Top-level blocks.
  * @return {Object[]} Warnings.
  */
-export function koniecPunktemKontaktu( blocks, kontakt = KONTAKT_PELNY ) {
+export function koniecPunktemKontaktu( blocks ) {
 	const last = blocks.filter( ( b ) => SEKCJE.includes( b.name ) ).at( -1 );
-	if ( ! last || jestPunktemKontaktu( last, kontakt ) ) {
+	if ( ! last || jestPunktemKontaktu( last ) ) {
 		return [];
 	}
 	return [
@@ -268,22 +255,18 @@ export const rytmWylaczony = ( meta = {} ) =>
 /**
  * Every rule that applies to the page, in the order of the panel.
  *
- * @param {Object[]} blocks            Top-level blocks from `getBlocks()`.
+ * @param {Object[]} blocks         Top-level blocks from `getBlocks()`.
  * @param {Object}   [options]
- * @param {Object}   [options.meta]    Page meta (`pw_schema_typ`, `pw_reguly_uklad`).
- * @param {Object}   [options.kontakt] `{ telefon, email }` from Dane strony (`window.pwDaneStrony`).
+ * @param {Object}   [options.meta] Page meta (`pw_schema_typ`, `pw_reguly_uklad`).
  * @return {Object[]} Warnings.
  */
-export function sprawdzUklad(
-	blocks,
-	{ meta = {}, kontakt = KONTAKT_PELNY } = {}
-) {
+export function sprawdzUklad( blocks, { meta = {} } = {} ) {
 	const rytm = ! rytmWylaczony( meta );
 	return [
 		...navyNajwyzejRaz( blocks ),
 		...unikalneH2CtaBar( blocks ),
-		...( rytm ? rytmPunktowKontaktu( blocks, kontakt ) : [] ),
-		...( rytm ? koniecPunktemKontaktu( blocks, kontakt ) : [] ),
+		...( rytm ? rytmPunktowKontaktu( blocks ) : [] ),
+		...( rytm ? koniecPunktemKontaktu( blocks ) : [] ),
 		...ctaBarPodKontaktem( blocks ),
 	];
 }
