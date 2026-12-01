@@ -25,6 +25,7 @@ class SeedTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->register_theme_meta();
+		$this->set_permalink_structure( '/%postname%/' );
 		$GLOBALS['wp_settings_errors'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- settings errors are not reset between tests.
 	}
 
@@ -197,9 +198,9 @@ class SeedTest extends WP_UnitTestCase {
 				'Treningi grupowe ▾ Chorzów, Katowice',
 				'Treningi indywidualne ▾ Dla dorosłych, Dla dzieci',
 				'Dla firm i instytucji ▾ Przedszkola, Szkoły i instytucje',
-				'Trener → #',
-				'Cennik → #',
-				'Grafik → #',
+				'Trener → /trener/',
+				'Cennik → /cennik/',
+				'Grafik → /grafik/',
 			),
 			$this->menu_outline( 'menu-glowne' )
 		);
@@ -218,6 +219,28 @@ class SeedTest extends WP_UnitTestCase {
 			$this->menu_outline( 'stopka-oferta' )
 		);
 		$this->assertSame( 'Stopka – Na skróty', $this->navigation( 'stopka-na-skroty' )->post_title );
+		$this->assertSame(
+			array( 'Trener → /trener/', 'Cennik → /cennik/', 'Grafik → /grafik/', 'Aktualności → /aktualnosci/', 'Kontakt → /kontakt/' ),
+			$this->menu_outline( 'stopka-na-skroty' )
+		);
+	}
+
+	public function test_offer_links_of_the_menus_point_to_the_strony_oferty_by_id(): void {
+		( new Seed_Command() )->run( array(), array() );
+
+		$links = array();
+		foreach ( parse_blocks( $this->navigation( 'stopka-oferta' )->post_content ) as $grupa ) {
+			foreach ( $grupa['innerBlocks'] as $link ) {
+				$this->assertSame( 'post-type', $link['attrs']['kind'], $link['attrs']['label'] );
+				$links[] = (int) $link['attrs']['id'];
+			}
+		}
+		$this->assertSame( array_map( 'pw_page_id_by_path', PW_OFFER_PAGE_SLUGS ), $links );
+	}
+
+	public function test_menu_without_the_pages_falls_back_to_hash_links(): void {
+		( new Seed_Command() )->run( array(), array( 'only' => 'menu' ) );
+
 		$this->assertSame(
 			array( 'Trener → #', 'Cennik → #', 'Grafik → #', 'Aktualności → #', 'Kontakt → #' ),
 			$this->menu_outline( 'stopka-na-skroty' )
@@ -243,6 +266,7 @@ class SeedTest extends WP_UnitTestCase {
 				'grafik'      => 5,
 				'karnety'     => 3,
 				'trener'      => 1,
+				'strony'      => 13,
 				'menu'        => 3,
 				'yoast'       => 9,
 			),
@@ -295,9 +319,9 @@ class SeedTest extends WP_UnitTestCase {
 
 	public function test_unknown_part_is_rejected_before_anything_is_seeded(): void {
 		$this->expectException( \InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'strony' );
+		$this->expectExceptionMessage( 'pages' );
 
-		( new Seed_Command() )->run( array(), array( 'only' => 'karnety,strony' ) );
+		( new Seed_Command() )->run( array(), array( 'only' => 'karnety,pages' ) );
 	}
 
 	/**
@@ -346,8 +370,9 @@ class SeedTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Top-level items of a menu: „Label → url” for links, „Label ▾ child, child” for groups
-	 * (`core/navigation-submenu` without a link).
+	 * Top-level items of a menu: „Label → path” for page links (by ID, `kind: post-type`),
+	 * „Label → #” for custom links, „Label ▾ child, child” for groups (`core/navigation-submenu`
+	 * without a link).
 	 *
 	 * @param string $slug `post_name` of the menu.
 	 * @return list<string>
@@ -359,6 +384,9 @@ class SeedTest extends WP_UnitTestCase {
 				$this->assertArrayNotHasKey( 'url', $block['attrs'], $block['attrs']['label'] );
 				$children = array_column( array_column( $block['innerBlocks'], 'attrs' ), 'label' );
 				$items[]  = $block['attrs']['label'] . ' ▾ ' . implode( ', ', $children );
+			} elseif ( 'core/navigation-link' === $block['blockName'] && 'post-type' === $block['attrs']['kind'] ) {
+				$this->assertSame( get_permalink( $block['attrs']['id'] ), $block['attrs']['url'], $block['attrs']['label'] );
+				$items[] = $block['attrs']['label'] . ' → ' . wp_parse_url( get_permalink( $block['attrs']['id'] ), PHP_URL_PATH );
 			} elseif ( 'core/navigation-link' === $block['blockName'] ) {
 				$items[] = $block['attrs']['label'] . ' → ' . $block['attrs']['url'];
 			}
