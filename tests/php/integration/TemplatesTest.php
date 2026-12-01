@@ -148,14 +148,14 @@ final class TemplatesTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Parts in order; breadcrumbs everywhere but on the front page.
+	 * Parts in order; breadcrumbs everywhere but on the front page and the search results (#88).
 	 *
 	 * @dataProvider templates
 	 *
 	 * @param string $path Template file.
 	 */
-	public function test_breadcrumbs_on_every_template_but_the_front_page( string $path ): void {
-		$expected = 'front-page.html' === basename( $path ) ? array( 'header', 'footer' ) : array( 'header', 'breadcrumbs', 'footer' );
+	public function test_breadcrumbs_on_every_template_but_the_front_page_and_search( string $path ): void {
+		$expected = in_array( basename( $path ), array( 'front-page.html', 'search.html' ), true ) ? array( 'header', 'footer' ) : array( 'header', 'breadcrumbs', 'footer' );
 
 		$this->assertSame( $expected, self::part_slugs( $path ) );
 	}
