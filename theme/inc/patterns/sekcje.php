@@ -295,3 +295,46 @@ function pw_sekcja_kafelek_zapisy(): array {
 		'akcje' => array( array( 'typ' => 'telefon' ), array( 'typ' => 'email' ) ),
 	);
 }
+
+/**
+ * The nine IconTiles of „Najważniejsze informacje” (#31 Sekcja 14), „Jak się zapisać?” second.
+ *
+ * @return array<int, array<string, mixed>> pw/icon-tile attributes.
+ */
+function pw_sekcja_kafelki_informacje(): array {
+	return array(
+		array(
+			'ikona' => 'gift',
+			'tytul' => 'Pierwszy trening jest bezpłatny',
+		),
+		pw_sekcja_kafelek_zapisy(),
+		array(
+			'ikona' => 'wallet',
+			'tytul' => 'Ile kosztują zajęcia?',
+		),
+		array(
+			'ikona' => 'user-check',
+			'tytul' => 'Czy trzeba mieć doświadczenie?',
+		),
+		array(
+			'ikona' => 'shield-check',
+			'tytul' => 'Kiedy można dołączyć?',
+		),
+		array(
+			'ikona' => 'shield-check',
+			'tytul' => 'Jak często są treningi?',
+		),
+		array(
+			'ikona' => 'backpack',
+			'tytul' => 'Co zabrać na trening?',
+		),
+		array(
+			'ikona' => 'file-text',
+			'tytul' => 'Ubezpieczenie',
+		),
+		array(
+			'ikona' => 'ticket',
+			'tytul' => 'Multisport',
+		),
+	);
+}
