@@ -17,15 +17,15 @@ namespace PW\Cli;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Seeds the global data, Grupy, Grafik, Karnety, menus and Yoast settings.
+ * Seeds the global data, Grupy, Grafik, Karnety, the Trener pattern, menus and Yoast settings.
  */
 final class Seed_Command {
 
 	/**
 	 * Parts in the order they run (Grupy before Grafik rows: the Grafik sanitizer drops rows of
-	 * unknown Grupy).
+	 * unknown Grupy; the Trener pattern before the pages that insert it).
 	 */
-	public const PARTS = array( 'kontakt', 'grupy', 'lokalizacje', 'grafik', 'karnety', 'menu', 'yoast' );
+	public const PARTS = array( 'kontakt', 'grupy', 'lokalizacje', 'grafik', 'karnety', 'trener', 'menu', 'yoast' );
 
 	/**
 	 * „Dane strony” (#48). The sanitizer rejects `[...]` as a phone, an e-mail, a NIP or a URL,
@@ -106,7 +106,7 @@ final class Seed_Command {
 	private const SAMPLE_PAGES = array( 'sample-page', 'przykladowa-strona' );
 
 	/**
-	 * Seeds the starting state: Dane strony, Grupy, Lokalizacje, Grafik, Karnety, menus, Yoast.
+	 * Seeds the starting state: Dane strony, Grupy, Lokalizacje, Grafik, Karnety, Trener, menus, Yoast.
 	 *
 	 * Refuses (exit 1) when the database already has content, unless --force is given. Every
 	 * element is found by its slug, so a re-run updates instead of duplicating.
@@ -117,7 +117,7 @@ final class Seed_Command {
 	 * : Seed even when Lokalizacje, Karnety or published pages already exist.
 	 *
 	 * [--only=<czesci>]
-	 * : Comma-separated parts: kontakt, grupy, lokalizacje, grafik, karnety, menu, yoast.
+	 * : Comma-separated parts: kontakt, grupy, lokalizacje, grafik, karnety, trener, menu, yoast.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -164,6 +164,7 @@ final class Seed_Command {
 			'lokalizacje' => array( $this, 'seed_lokalizacje' ),
 			'grafik'      => array( $this, 'seed_grafik' ),
 			'karnety'     => array( $this, 'seed_karnety' ),
+			'trener'      => array( $this, 'seed_trener' ),
 			'menu'        => array( $this, 'seed_menu' ),
 			'yoast'       => array( $this, 'seed_yoast' ),
 		);
@@ -434,6 +435,15 @@ final class Seed_Command {
 			}
 		}
 		return count( self::KARNETY );
+	}
+
+	/**
+	 * Synced pattern „Trener” (#90): the same function as migration 0002, so it never duplicates
+	 * and never overwrites an edited bio.
+	 */
+	private function seed_trener(): int {
+		pw_ensure_pattern_trener();
+		return 1;
 	}
 
 	/**
