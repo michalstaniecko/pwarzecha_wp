@@ -289,3 +289,38 @@ test( 'full.yml: reports only on failure, baselines only on update, kept 7 days'
 		assert.ok( uploads[ 0 ].with.path.includes( dir ), dir );
 	}
 } );
+
+test( 'full.yml: lighthouse runs after e2e on push and manual runs, never on a PR', () => {
+	const { lighthouse } = full.jobs;
+	assert.equal( lighthouse.needs, 'e2e' );
+	assert.equal( lighthouse[ 'timeout-minutes' ], 15 );
+	assert.equal( lighthouse[ 'runs-on' ], 'ubuntu-26.04' );
+	const starts = ( context ) =>
+		evaluate( lighthouse.if ?? 'success()', {
+			...context,
+			needs: { e2e: { result: 'success' } },
+		} );
+	assert.equal( starts( push ), true );
+	assert.equal( starts( dispatch( false ) ), true );
+	assert.equal( starts( pr( 'labeled', [ 'ci:full' ], 'ci:full' ) ), false );
+	assert.equal( starts( pr( 'synchronize', [ 'ci:full' ] ) ), false );
+	// Baseline-only runs measure nothing.
+	assert.equal( starts( dispatch( true ) ), false );
+} );
+
+test( 'full.yml: lighthouse measures 3 runs on the production build, report only on failure', () => {
+	const { lighthouse } = full.jobs;
+	assert.equal( lighthouse.container.image, VISUAL_IMAGE );
+	assert.equal( lighthouse.env.LHCI_RUNS, '3' );
+	const commands = lighthouse.steps
+		.map( ( step ) => step.run )
+		.filter( Boolean );
+	assert.ok( commands.includes( 'npm run test:lighthouse' ) );
+	const uploads = lighthouse.steps.filter( ( step ) =>
+		step.uses?.startsWith( 'actions/upload-artifact' )
+	);
+	assert.equal( uploads.length, 1 );
+	assert.equal( uploads[ 0 ].if, 'failure()' );
+	assert.equal( uploads[ 0 ].with.path, '.lighthouseci/' );
+	assert.equal( uploads[ 0 ].with[ 'retention-days' ], 7 );
+} );

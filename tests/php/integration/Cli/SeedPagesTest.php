@@ -119,6 +119,24 @@ class SeedPagesTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_every_page_gets_the_yoast_meta_description_of_its_ticket(): void {
+		( new Seed_Command() )->run( array(), array() );
+
+		foreach ( self::all_slugs() as $slug ) {
+			$opis = get_post_meta( pw_page_id_by_path( $slug ), '_yoast_wpseo_metadesc', true );
+			$this->assertNotSame( '', $opis, $slug );
+			$this->assertLessThanOrEqual( 155, mb_strlen( $opis ), $slug );
+		}
+		$this->assertSame(
+			'Karnety na grupowe treningi samoobrony dla dzieci i młodzieży w Chorzowie i Katowicach: ceny, co obejmują i zasady. Pierwszy trening jest bezpłatny.',
+			get_post_meta( pw_page_id_by_path( 'cennik' ), '_yoast_wpseo_metadesc', true )
+		);
+		$this->assertSame(
+			'Samoobrona dla dzieci i młodzieży w Katowicach: czujność, pewność siebie i bezpieczna samodzielność w mieście. Pierwszy trening jest bezpłatny.',
+			get_post_meta( pw_page_id_by_path( PW_OFFER_PAGE_SLUGS[1] ), '_yoast_wpseo_metadesc', true )
+		);
+	}
+
 	public function test_lokalizacje_point_to_their_strona_oferty(): void {
 		( new Seed_Command() )->run( array(), array() );
 
