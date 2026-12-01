@@ -229,4 +229,39 @@ final class NavTreeTest extends TestCase {
 		$this->assertSame( 'Dla dzieci & młodzieży', $tree[0]['label'] );
 		$this->assertSame( 'Od 7 lat', $tree[0]['description'] );
 	}
+
+	public function test_page_link_takes_the_current_permalink_of_its_page(): void {
+		Functions\when( 'get_post_status' )->justReturn( 'publish' );
+		Functions\expect( 'get_permalink' )->with( 12 )->andReturn( 'https://example.com/cennik-nowy/' );
+
+		$tree = pw_nav_tree(
+			array(
+				self::link(
+					'Cennik',
+					'https://old.example.com/cennik/',
+					array(
+						'kind' => 'post-type',
+						'type' => 'page',
+						'id'   => 12,
+					)
+				),
+			),
+			'https://example.com/cennik-nowy/'
+		);
+
+		$this->assertSame( 'https://example.com/cennik-nowy/', $tree[0]['url'] );
+		$this->assertTrue( $tree[0]['current'] );
+	}
+
+	public function test_link_to_an_unpublished_page_is_skipped(): void {
+		Functions\when( 'get_post_status' )->justReturn( 'draft' );
+
+		$link = array(
+			'kind' => 'post-type',
+			'type' => 'page',
+			'id'   => 12,
+		);
+
+		$this->assertSame( array(), pw_nav_tree( array( self::link( 'Cennik', 'https://example.com/cennik/', $link ) ), 'https://example.com/' ) );
+	}
 }

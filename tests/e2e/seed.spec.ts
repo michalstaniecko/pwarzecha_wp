@@ -37,4 +37,61 @@ test.describe( 'Seeded site', () => {
 			'Stopka – Oferta',
 		] );
 	} );
+
+	test( 'pages open in the editor without block validation errors (#93)', async ( {
+		admin,
+		editor,
+		requestUtils,
+	} ) => {
+		test.setTimeout( 180_000 );
+		const pages = ( await requestUtils.rest( {
+			path: '/wp/v2/pages',
+			params: { per_page: 100, status: 'publish', context: 'edit' },
+		} ) ) as Array< { id: number; slug: string } >;
+		const slugs = pages.map( ( page ) => page.slug );
+		expect( slugs ).toEqual(
+			expect.arrayContaining( [
+				'strona-glowna',
+				'kontakt',
+				'zajecia-w-przedszkolach',
+			] )
+		);
+
+		// The posts page is empty (home.html renders the list).
+		for ( const { id, slug } of pages.filter(
+			( page ) => page.slug !== 'aktualnosci'
+		) ) {
+			await admin.visitAdminPage(
+				'post.php',
+				`post=${ id }&action=edit`
+			);
+			// Wait until the content is parsed into blocks.
+			await expect
+				.poll( () =>
+					editor.page.evaluate(
+						() =>
+							window.wp.data
+								.select( 'core/block-editor' )
+								.getBlocks().length
+					)
+				)
+				.toBeGreaterThan( 0 );
+			const invalid = await editor.page.evaluate( () => {
+				type Block = {
+					name: string;
+					isValid: boolean;
+					innerBlocks: Block[];
+				};
+				const walk = ( blocks: Block[] ): string[] =>
+					blocks.flatMap( ( block ) => [
+						...( block.isValid ? [] : [ block.name ] ),
+						...walk( block.innerBlocks ),
+					] );
+				return walk(
+					window.wp.data.select( 'core/block-editor' ).getBlocks()
+				);
+			} );
+			expect( invalid, slug ).toEqual( [] );
+		}
+	} );
 } );

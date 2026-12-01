@@ -100,18 +100,22 @@ Klasa `PW\Schema\Faq_Page_Piece extends PW\Schema\Piece` w `pieces/class-faq-pag
 ### 5.1 Części, klucze, strażnik
 
 - `PW\Cli\Seed_Command` (`theme/inc/cli/class-seed-command.php`): `run( $args, $assoc )` zwraca `[część => liczba]` bez zależności od WP-CLI (tak wołają testy); `__invoke()` mapuje wyjątek na `WP_CLI::error` (kod 1).
-- `PARTS` = `kontakt, grupy, lokalizacje, grafik, karnety, trener, menu, yoast`, zawsze w tej kolejności; `--only=a,b` wybiera podzbiór, nieznana część → `InvalidArgumentException` przed jakimkolwiek zapisem.
+- `PARTS` = `kontakt, grupy, lokalizacje, grafik, karnety, trener, strony, menu, yoast`, zawsze w tej kolejności; `--only=a,b` wybiera podzbiór, nieznana część → `InvalidArgumentException` przed jakimkolwiek zapisem.
 - **Klucze wyszukiwania** (re-run z `--force` aktualizuje, nie duplikuje): Lokalizacje `chorzow`, `katowice` (`post_name` = kotwica); Grupy `dzieci-6-9-lat`, `dzieci-10-13-lat`, `mlodziez-14`; Karnety `karnet-1..3` (111 / 222 / 999 zł, okresy 1 / 1 polecany / 5, wartości robocze [ZL]); menu `wp_navigation` `menu-glowne`, `stopka-oferta`, `stopka-na-skroty`. Dane strony: opcja nadpisywana w całości (telefon `+48 000 000 000`, `kontakt@example.com`, `trenerImie` „Przemek”, reszta `[...]` albo pusta); Grafik zastępowany w całości; Grupy aktualizowane, nigdy usuwane (strażnik §2.3 nie strzela). Geo puste.
 - **Strażnik** `is_empty_database()`: dowolna Lokalizacja lub Karnet (status inny niż kosz) albo opublikowana strona poza `sample-page` / `przykladowa-strona` → `RuntimeException` z podpowiedzią `--force`. Działa także z `--only`.
 
-### 5.2 Co dokłada #93 (strony)
+### 5.2 Część `strony` (#93)
 
-- Część `strony` w `PARTS` **po** `lokalizacje` i **przed** `menu`, strony wyszukiwane po slugu (`upsert_post( 'page', … )`). Strażnik już liczy opublikowane strony – zostaw go. `SeedTest::test_unknown_part_is_rejected_before_anything_is_seeded` używa dziś `strony` jako nieznanej części – zmień przykład.
-- Menu: w `seed_menu()` / `nav_link()` zamiast `url: "#"`, `kind: "custom"` linki do stron (`kind: "post-type"`, `type: "page"`, `id`, `url`). Grupy (`core/navigation-submenu`) zostają bez `url`.
-- `pw_schema_typ` na stronę: Strony oferty `oferta`, Kontakt `kontakt`, Trener `trener`, 1:1 i B2B `service` (`pw_area_served` opcjonalnie), Grafik i reszta `brak` (Grafik **bez** `pw_lokalizacja`).
-- `pw_lokalizacja` przez `meta_input` dopiero **po** opublikowaniu Lokalizacji (sanitizer odrzuca nieznane ID); strony 1:1 na obu salach → oba ID.
-- `post_excerpt` strony „Aktualności”.
-- Lokalizacja `pw_strona_oferty` → ID odpowiedniej Strony oferty (daje `stronaOfertyUrl`: `url` w schemie i link z Grafiku).
+- Część `strony` w `PARTS` po `trener`, przed `menu`. Strony z mapy serwisu (#30) wyszukiwane po slugu: `strona-glowna`, `trener`, `cennik`, `grafik`, `kontakt`, `aktualnosci`, `polityka-prywatnosci` i 6 Stron oferty z `PW_OFFER_PAGE_SLUGS`. Raport = liczba zapisanych stron (13).
+- **Treść:** `theme/inc/cli/seed-content/<slug>.php` zwraca markup bloków; Strony oferty to `oferta-<n>.php` (pozycja w `PW_OFFER_PAGE_SLUGS`, więc zmiana sluga [ZL] nie wymaga zmiany pliku), Aktualności – `aktualnosci-wpisy.php` (tablica 4 wpisów). Budowniczki w `theme/inc/cli/seed-helpers.php` (namespace `PW\Cli\Seed`, na serializerach z `theme/inc/patterns/`). `oferta( [ nr => markup|lista|false ] )` bierze Szablon oferty (`pw_szablon_oferty()`) Sekcja po Sekcji (1–21 jak w #31): podany numer podmienia Sekcję (lista = powtórzony Program), `false` usuwa Sekcję opcjonalną, brak numeru zostawia Sekcję Szablonu.
+- **Dwa przebiegi:** najpierw wszystkie strony (tytuł, meta), potem opcje, `pw_strona_oferty` Lokalizacji i dopiero treść – Karty ofert i Teaser ceny zapisują ID stron (`pw_page_id_by_path()`), a bloki Lokalizacji czytają `pw_lokalizacja` strony.
+- **Strażnik ręcznej pracy:** strony, wpisy i zdjęcie seeda mają meta `_pw_seed` = `1` (`Seed_Command::SEED_META`); istniejąca strona lub wpis bez tego meta (dodany ręcznie) nie jest ruszany, także z `--force`.
+- **Meta stron:** `pw_schema_typ` – Strony oferty CHO, KAT `oferta`, 1:1 i B2B `service` (bez `pw_area_served`, czyli domyślne Chorzów, Katowice), Kontakt `kontakt`, Trener `trener`, reszta `brak`. `pw_lokalizacja` – CHO Chorzów, KAT Katowice, 1:1 obie, B2B i Grafik puste (zapis dopiero po Lokalizacjach). `pw_reguly_uklad` = `wylaczone` na Kontakcie i Polityce prywatności.
+- **Opcje:** `show_on_front` = `page`, `page_on_front` = `strona-glowna`, `page_for_posts` = `aktualnosci` (zajawka strony = lead Hero listy), `posts_per_page` 9, `wp_page_for_privacy_policy` = `polityka-prywatnosci`. Struktury permalinków seed nie zmienia (`/aktualnosci/%postname%/` z #30 psuje paginację `/aktualnosci/page/2/` przy stronie wpisów pod tym samym slugiem – osobna decyzja).
+- **Lokalizacje:** `pw_strona_oferty` Chorzowa i Katowic → CHO i KAT (`stronaOfertyUrl`: `url` w schemie, link z Grafiku, linijka adresu w Kartach ofert).
+- **Aktualności:** 4 wpisy po slugu, ostatni bez zdjęcia wyróżniającego (domyślne zdjęcie z #87); pozostałe mają jeden załącznik-placeholder (`aktualnosc-domyslna-1600x900.jpg` z motywu, bez podrozmiarów, meta `_pw_seed`).
+- **Menu:** `nav_link()` linkuje strony po ID (`kind: post-type`, `type: page`, `id`, `url`); bez strony (np. `--only=menu` na pustej bazie) zostaje `#`. `pw/site-nav` i `pw/menu-list` biorą adres linku `post-type` z `get_permalink( id )` (`pw_nav_link_url()`), nieopublikowana strona znika z menu.
+- Na końcu `pw_ensure_pattern_trener()` – uzupełnia link „Więcej o trenerze” do `/trener/` (#90).
 
 ### 5.3 Gdzie biegnie
 
@@ -127,7 +131,7 @@ Szczegóły i przykłady: `tests/README.md` (sekcje „PHP integracja” i „Sc
 - **Zapis metaboxu:** wypełnij `$_POST` (przez `wp_slash`, z nonce `wp_create_nonce( '<akcja>' )`) jako użytkownik z rolą i wywołaj `wp_update_post( [ 'ID' => $id ] )`; wzory `save_metabox()` w `LokalizacjaTest`, `KarnetTest`, `LocationPieceTest`. Render metaboxu wymaga `require_once ABSPATH . 'wp-admin/includes/template.php'`.
 - **Settings errors** nie są czyszczone między testami: `$GLOBALS['wp_settings_errors'] = array();` w `set_up()` (wzór `KontaktTest`, `SeedTest`).
 - **`do_action( 'admin_init' )`** odpala kod admina Yoasta i CookieYes; wołaj konkretny callback (np. `pw_kontakt_page_fields()`).
-- **E2E na danych z seedu:** Playground ma stan z §5.1 (Chorzów, Katowice z Grafikiem, 3 Karnety, menu). REST Lokalizacji i Karnetów wymaga zalogowania (`requestUtils` jest adminem, `context: 'edit'`). Test zmieniający dane sprząta po sobie; nowe Lokalizacje: `requestUtils.rest( { method: 'POST', path: '/wp/v2/lokalizacja', data: { title, status: 'publish', menu_order } } )`.
+- **E2E na danych z seedu:** Playground ma stan z §5.1–5.2 (Chorzów, Katowice z Grafikiem, 3 Karnety, 13 stron ze stroną główną i stroną wpisów, 4 Aktualności, menu ze stronami po ID) – nie usuwaj stron i wpisów hurtem, usuwaj tylko to, co test utworzył. REST Lokalizacji i Karnetów wymaga zalogowania (`requestUtils` jest adminem, `context: 'edit'`). Test zmieniający dane sprząta po sobie; nowe Lokalizacje: `requestUtils.rest( { method: 'POST', path: '/wp/v2/lokalizacja', data: { title, status: 'publish', menu_order } } )`.
 
 ## 7. Pułapki
 
@@ -138,4 +142,4 @@ Szczegóły i przykłady: `tests/README.md` (sekcje „PHP integracja” i „Sc
 - Kotwica z seedu i z panelu może dostać sufiks (`-2`) – link do Grafiku buduj z `kotwica` z repozytorium, nie ze sluga.
 - Kolejność zapisu w kodzie: Grupy → Grafik, Lokalizacje → `pw_lokalizacja` stron; inaczej sanitizer po cichu zapisze `[]`.
 - Bez Organization Yoasta (domyślnie na Playground i po seedzie) testy oczekujące `parentOrganization` / `provider` muszą wołać `configure_organization()`.
-- Synced pattern „Trener” (ADR 0013, #90): `wp_block` ze slugiem `trener` tworzy `pw_ensure_pattern_trener()` (migracja `0002-wzorzec-trener`, część seeda `trener`); ID daje `pw_pattern_trener_id()` (null, gdy brak). Treści nie nadpisuje – uzupełnia tylko pusty `linkStronaId` stroną `/trener/`, więc seed stron woła ją ponownie. Wzorzec `pw/sekcja-trener` rejestruje się tylko, gdy `wp_block` istnieje.
+- Synced pattern „Trener” (ADR 0013, #90): `wp_block` ze slugiem `trener` tworzy `pw_ensure_pattern_trener()` (migracja `0002-wzorzec-trener`, część seeda `trener`); ID daje `pw_pattern_trener_id()` (null, gdy brak). Treści nie nadpisuje – uzupełnia tylko pusty `linkStronaId` stroną `/trener/`, więc część `strony` woła ją ponownie na końcu. Wzorzec `pw/sekcja-trener` rejestruje się tylko, gdy `wp_block` istnieje.

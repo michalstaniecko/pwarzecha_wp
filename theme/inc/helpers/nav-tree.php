@@ -52,7 +52,7 @@ function pw_nav_item( array $block, string $current_url, bool $top ): ?array {
 	}
 	$attrs = (array) ( $block['attrs'] ?? array() );
 	$label = trim( html_entity_decode( wp_strip_all_tags( (string) ( $attrs['label'] ?? '' ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
-	$url   = trim( (string) ( $attrs['url'] ?? '' ) );
+	$url   = pw_nav_link_url( $attrs );
 	if ( '' === $label ) {
 		return null;
 	}
@@ -77,6 +77,22 @@ function pw_nav_item( array $block, string $current_url, bool $top ): ?array {
 		'current'     => pw_nav_is_current( $url, $current_url ) || in_array( true, array_column( $children, 'current' ), true ),
 		'children'    => $children,
 	);
+}
+
+/**
+ * URL of a menu item. A link to a post chosen from the list (`kind: post-type` with `id`, e.g.
+ * the seeded menus, #93) follows its post: the current permalink (a changed slug or host does not
+ * break it), '' when the post is no longer published – the link is then skipped, as in core.
+ * Other links use the stored `url`.
+ *
+ * @param array<string, mixed> $attrs Block attributes.
+ */
+function pw_nav_link_url( array $attrs ): string {
+	$id = (int) ( $attrs['id'] ?? 0 );
+	if ( 'post-type' === ( $attrs['kind'] ?? '' ) && $id > 0 ) {
+		return 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
+	}
+	return trim( (string) ( $attrs['url'] ?? '' ) );
 }
 
 /**

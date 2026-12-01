@@ -17,15 +17,17 @@ namespace PW\Cli;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Seeds the global data, Grupy, Grafik, Karnety, the Trener pattern, menus and Yoast settings.
+ * Seeds the global data, Grupy, Grafik, Karnety, the Trener pattern, pages, Aktualności, menus
+ * and Yoast settings.
  */
 final class Seed_Command {
 
 	/**
 	 * Parts in the order they run (Grupy before Grafik rows: the Grafik sanitizer drops rows of
-	 * unknown Grupy; the Trener pattern before the pages that insert it).
+	 * unknown Grupy; the Trener pattern before the pages that insert it; the pages before the
+	 * menus that link them by ID).
 	 */
-	public const PARTS = array( 'kontakt', 'grupy', 'lokalizacje', 'grafik', 'karnety', 'trener', 'menu', 'yoast' );
+	public const PARTS = array( 'kontakt', 'grupy', 'lokalizacje', 'grafik', 'karnety', 'trener', 'strony', 'menu', 'yoast' );
 
 	/**
 	 * „Dane strony” (#48). The sanitizer rejects `[...]` as a phone, an e-mail, a NIP or a URL,
@@ -91,7 +93,6 @@ final class Seed_Command {
 
 	/**
 	 * Offer groups (dropdowns of the main menu, columns of „Stopka – Oferta”): label => links.
-	 * Every link is `#` until the pages exist (#93).
 	 */
 	private const OFERTA = array(
 		'Treningi grupowe'      => array( 'Chorzów', 'Katowice' ),
@@ -100,13 +101,62 @@ final class Seed_Command {
 	);
 
 	/**
+	 * Menu label => page slug (#30). Offer labels map by position to PW_OFFER_PAGE_SLUGS.
+	 */
+	private const MENU_STRONY = array(
+		'Trener'      => 'trener',
+		'Cennik'      => 'cennik',
+		'Grafik'      => 'grafik',
+		'Aktualności' => 'aktualnosci',
+		'Kontakt'     => 'kontakt',
+	);
+
+	/**
+	 * Pages besides the Strony oferty (#30): slug => [title, `pw_schema_typ`, layout rules off].
+	 * Content: theme/inc/cli/seed-content/<slug>.php.
+	 */
+	private const STRONY = array(
+		'strona-glowna'        => array( 'Strona główna', 'brak', false ),
+		'trener'               => array( 'Trener', 'trener', false ),
+		'cennik'               => array( 'Cennik', 'brak', false ),
+		'grafik'               => array( 'Grafik', 'brak', false ),
+		'kontakt'              => array( 'Kontakt', 'kontakt', true ),
+		'aktualnosci'          => array( 'Aktualności', 'brak', false ),
+		'polityka-prywatnosci' => array( 'Polityka prywatności', 'brak', true ),
+	);
+
+	/**
+	 * Strony oferty in PW_OFFER_PAGE_SLUGS order: [title, `pw_schema_typ`, Lokalizacje slugs] (#31).
+	 */
+	private const OFERTY = array(
+		array( 'Samoobrona dla dzieci i młodzieży Chorzów', 'oferta', array( 'chorzow' ) ),
+		array( 'Samoobrona dla dzieci i młodzieży Katowice', 'oferta', array( 'katowice' ) ),
+		array( 'Treningi indywidualne dla dorosłych', 'service', array( 'chorzow', 'katowice' ) ),
+		array( 'Treningi indywidualne dla dzieci', 'service', array( 'chorzow', 'katowice' ) ),
+		array( 'Zajęcia w przedszkolach', 'service', array() ),
+		array( 'Zajęcia z samoobrony dla dzieci', 'service', array() ),
+	);
+
+	/**
+	 * Lead of the Aktualności list (`home.html` reads the excerpt of the posts page, #20).
+	 */
+	private const AKTUALNOSCI_ZAJAWKA = 'Tu piszę, co dzieje się na naszych zajęciach w Chorzowie i Katowicach: nowe grupy, zmiany w Grafiku, pokazy w przedszkolach i szkołach. Jeśli zastanawiasz się, czy zapisać dziecko, zobacz, jak wyglądają nasze treningi od środka.';
+
+	/**
+	 * Meta key of the pages, posts and the attachment created by the seed: only these are
+	 * overwritten by a re-run, pages added by hand never.
+	 */
+	public const SEED_META = '_pw_seed';
+
+	/**
 	 * Slugs of the default WordPress page („Przykładowa strona”), which does not make a database
 	 * non-empty.
 	 */
 	private const SAMPLE_PAGES = array( 'sample-page', 'przykladowa-strona' );
 
 	/**
-	 * Seeds the starting state: Dane strony, Grupy, Lokalizacje, Grafik, Karnety, Trener, menus, Yoast.
+	 * Seeds the starting state: Dane strony, Grupy, Lokalizacje, Grafik, Karnety, Trener, pages and
+	 * Aktualności, menus, Yoast.
 	 *
 	 * Refuses (exit 1) when the database already has content, unless --force is given. Every
 	 * element is found by its slug, so a re-run updates instead of duplicating.
@@ -117,7 +167,7 @@ final class Seed_Command {
 	 * : Seed even when Lokalizacje, Karnety or published pages already exist.
 	 *
 	 * [--only=<czesci>]
-	 * : Comma-separated parts: kontakt, grupy, lokalizacje, grafik, karnety, trener, menu, yoast.
+	 * : Comma-separated parts: kontakt, grupy, lokalizacje, grafik, karnety, trener, strony, menu, yoast.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -165,6 +215,7 @@ final class Seed_Command {
 			'grafik'      => array( $this, 'seed_grafik' ),
 			'karnety'     => array( $this, 'seed_karnety' ),
 			'trener'      => array( $this, 'seed_trener' ),
+			'strony'      => array( $this, 'seed_strony' ),
 			'menu'        => array( $this, 'seed_menu' ),
 			'yoast'       => array( $this, 'seed_yoast' ),
 		);
@@ -252,23 +303,47 @@ final class Seed_Command {
 	}
 
 	/**
-	 * `core/navigation-link` block (custom link, `#` until #93 links the pages).
+	 * `core/navigation-link` block: a link to the page of the label by ID (`kind: post-type`,
+	 * #93), a custom `#` link when that page does not exist (e.g. `--only=menu`).
 	 *
 	 * @param string $label Label.
 	 * @return array<string, mixed> Parsed block.
 	 */
 	private function nav_link( string $label ): array {
-		return array(
-			'blockName'    => 'core/navigation-link',
-			'attrs'        => array(
+		$page_id = pw_page_id_by_path( $this->menu_slug( $label ) );
+		$attrs   = 0 === $page_id
+			? array(
 				'label' => $label,
 				'url'   => '#',
 				'kind'  => 'custom',
-			),
+			)
+			: array(
+				'label' => $label,
+				'type'  => 'page',
+				'id'    => $page_id,
+				'url'   => (string) get_permalink( $page_id ),
+				'kind'  => 'post-type',
+			);
+		return array(
+			'blockName'    => 'core/navigation-link',
+			'attrs'        => $attrs,
 			'innerBlocks'  => array(),
 			'innerHTML'    => '',
 			'innerContent' => array(),
 		);
+	}
+
+	/**
+	 * Page slug of a menu label ('' when unknown).
+	 *
+	 * @param string $label Menu label.
+	 */
+	private function menu_slug( string $label ): string {
+		if ( isset( self::MENU_STRONY[ $label ] ) ) {
+			return self::MENU_STRONY[ $label ];
+		}
+		$index = array_search( $label, array_merge( ...array_values( self::OFERTA ) ), true );
+		return false === $index ? '' : PW_OFFER_PAGE_SLUGS[ $index ];
 	}
 
 	/**
@@ -444,6 +519,207 @@ final class Seed_Command {
 	private function seed_trener(): int {
 		pw_ensure_pattern_trener();
 		return 1;
+	}
+
+	/**
+	 * Pages of the site map (#30) with their Sekcje (theme/inc/cli/seed-content/<slug>.php),
+	 * meta (`pw_schema_typ`, `pw_lokalizacja`, `pw_reguly_uklad`), the reading and privacy
+	 * options, the Strona oferty of each Lokalizacja, 4 Aktualności and the Trener link.
+	 *
+	 * Pages are found by slug; a page without `_pw_seed` (added by hand) is never touched. All
+	 * pages are created first and filled afterwards, because the content links them by ID (Karty
+	 * ofert, Teaser ceny) and reads the Lokalizacje of the page.
+	 *
+	 * @return int Number of seeded pages.
+	 */
+	private function seed_strony(): int {
+		require_once __DIR__ . '/seed-helpers.php';
+
+		$strony = array();
+		foreach ( $this->strony() as $slug => list( $title, $typ, $lokalizacje, $reguly_off ) ) {
+			$id = $this->upsert_seeded(
+				'page',
+				$slug,
+				array(
+					'post_title'   => $title,
+					'post_excerpt' => 'aktualnosci' === $slug ? self::AKTUALNOSCI_ZAJAWKA : '',
+					'meta_input'   => array(
+						\PW\Schema\TYP_KEY                => $typ,
+						\PW\Data\PageMeta\LOKALIZACJA_KEY => array_values( array_filter( array_map( fn( string $l ): int => $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $l ), $lokalizacje ) ) ),
+						\PW\Data\PageMeta\REGULY_KEY      => $reguly_off ? \PW\Data\PageMeta\REGULY_WYLACZONE : '',
+					),
+				)
+			);
+			if ( 0 !== $id ) {
+				$strony[ $slug ] = $id;
+			}
+		}
+
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $this->find_post( 'page', 'strona-glowna' ) );
+		update_option( 'page_for_posts', $this->find_post( 'page', 'aktualnosci' ) );
+		update_option( 'posts_per_page', 9 );
+		update_option( 'wp_page_for_privacy_policy', $this->find_post( 'page', 'polityka-prywatnosci' ) );
+
+		foreach ( array_keys( self::LOKALIZACJE ) as $i => $slug ) {
+			$lokalizacja = $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $slug );
+			if ( 0 !== $lokalizacja ) {
+				update_post_meta( $lokalizacja, \PW\Data\Lokalizacja\STRONA_OFERTY, $this->find_post( 'page', PW_OFFER_PAGE_SLUGS[ $i ] ) );
+			}
+		}
+
+		foreach ( $strony as $slug => $id ) {
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $id,
+						'post_content' => $this->content( $slug, $id ),
+					)
+				)
+			);
+		}
+
+		$this->seed_aktualnosci();
+		pw_ensure_pattern_trener(); // Fills the „Więcej o trenerze” link now that /trener/ exists (#90).
+		return count( $strony );
+	}
+
+	/**
+	 * Every page: slug => [title, `pw_schema_typ`, Lokalizacje slugs, layout rules off].
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: list<string>, 3: bool}>
+	 */
+	private function strony(): array {
+		$strony = array();
+		foreach ( self::STRONY as $slug => list( $title, $typ, $reguly_off ) ) {
+			$strony[ $slug ] = array( $title, $typ, array(), $reguly_off );
+		}
+		foreach ( self::OFERTY as $i => list( $title, $typ, $lokalizacje ) ) {
+			$strony[ PW_OFFER_PAGE_SLUGS[ $i ] ] = array( $title, $typ, $lokalizacje, false );
+		}
+		return $strony;
+	}
+
+	/**
+	 * Block markup of a page from theme/inc/cli/seed-content/<slug>.php. Strony oferty are
+	 * looked up by their position in PW_OFFER_PAGE_SLUGS (`oferta-<n>.php`), so a renamed slug
+	 * [ZL] needs no renamed file.
+	 *
+	 * @param string $slug Page slug.
+	 * @param int    $id   Page ID (the content renders in its context, e.g. its Lokalizacje).
+	 * @throws \RuntimeException When the content file is missing.
+	 */
+	private function content( string $slug, int $id ): string {
+		$index = array_search( $slug, PW_OFFER_PAGE_SLUGS, true );
+		$file  = __DIR__ . '/seed-content/' . ( false === $index ? $slug : 'oferta-' . ( $index + 1 ) ) . '.php';
+		if ( ! is_readable( $file ) ) {
+			throw new \RuntimeException( esc_html( "No seed content for the page {$slug}." ) );
+		}
+		$previous        = $GLOBALS['post'] ?? null;
+		$GLOBALS['post'] = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- content files may read the page being seeded.
+		$markup          = (string) include $file;
+		$GLOBALS['post'] = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored.
+		return $markup;
+	}
+
+	/**
+	 * 4 Aktualności (#20, #21), placeholders only; the last one without a featured image (the
+	 * default image of #87 shows instead).
+	 */
+	private function seed_aktualnosci(): void {
+		$posts = require __DIR__ . '/seed-content/aktualnosci-wpisy.php';
+		$image = $this->seed_image();
+		foreach ( $posts as $i => $post ) {
+			$id = $this->upsert_seeded(
+				'post',
+				$post['slug'],
+				array(
+					'post_title'   => $post['tytul'],
+					'post_excerpt' => $post['zajawka'],
+					'post_content' => $post['tresc'],
+					'post_date'    => gmdate( 'Y-m-d H:i:s', time() - ( $i + 1 ) * DAY_IN_SECONDS ),
+				)
+			);
+			if ( 0 === $id ) {
+				continue;
+			}
+			if ( $post['zdjecie'] && 0 !== $image ) {
+				set_post_thumbnail( $id, $image );
+			} else {
+				delete_post_thumbnail( $id );
+			}
+		}
+	}
+
+	/**
+	 * Placeholder photo of the Aktualności: the default news image of the theme (#87) as one
+	 * attachment, without sub-sizes (a placeholder, replaced by the Zleceniodawca). 0 on failure.
+	 */
+	private function seed_image(): int {
+		$file  = 'aktualnosc-domyslna-1600x900.jpg';
+		$found = get_posts(
+			array(
+				'post_type'        => 'attachment',
+				'post_status'      => 'inherit',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'meta_key'         => self::SEED_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one lookup per seed run.
+				'meta_value'       => $file, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+				'suppress_filters' => true,
+			)
+		);
+		if ( array() !== $found ) {
+			return (int) $found[0];
+		}
+
+		$source = get_theme_file_path( 'assets/images/' . $file );
+		$upload = wp_upload_bits( 'aktualnosc-zdjecie.jpg', null, (string) file_get_contents( $source ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local theme file.
+		if ( ! empty( $upload['error'] ) ) {
+			return 0;
+		}
+		$id = wp_insert_attachment(
+			array(
+				'post_title'     => '[Zdjęcie Aktualności]',
+				'post_mime_type' => 'image/jpeg',
+				'post_status'    => 'inherit',
+			),
+			$upload['file'],
+			0,
+			true
+		);
+		if ( is_wp_error( $id ) ) {
+			return 0;
+		}
+		$size = wp_getimagesize( $upload['file'] );
+		wp_update_attachment_metadata(
+			$id,
+			array(
+				'width'  => (int) ( $size[0] ?? 0 ),
+				'height' => (int) ( $size[1] ?? 0 ),
+				'file'   => _wp_relative_upload_path( $upload['file'] ),
+				'sizes'  => array(),
+			)
+		);
+		update_post_meta( $id, self::SEED_META, $file );
+		return $id;
+	}
+
+	/**
+	 * Creates or updates a post found by slug, unless it exists without the seed mark (added by
+	 * hand): then it is left as it is.
+	 *
+	 * @param string               $post_type Post type.
+	 * @param string               $slug      `post_name`.
+	 * @param array<string, mixed> $postarr   Fields for wp_insert_post().
+	 * @return int Post ID, 0 when the post was left untouched.
+	 */
+	private function upsert_seeded( string $post_type, string $slug, array $postarr ): int {
+		$id = $this->find_post( $post_type, $slug );
+		if ( 0 !== $id && '1' !== (string) get_post_meta( $id, self::SEED_META, true ) ) {
+			return 0;
+		}
+		$postarr['meta_input'] = array( self::SEED_META => '1' ) + (array) ( $postarr['meta_input'] ?? array() );
+		return $this->upsert_post( $post_type, $slug, $postarr );
 	}
 
 	/**
