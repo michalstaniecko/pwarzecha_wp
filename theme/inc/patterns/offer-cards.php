@@ -13,34 +13,35 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/markup.php';
 
 /**
- * Card content per Strona oferty slug (#17, #30): H3 = menu label, nadtytuł = offer group,
- * group trainings get the „Pierwszy trening gratis” badge and the address of their Lokalizacja,
+ * Card content per Strona oferty, in the order of PW_OFFER_PAGE_SLUGS (#17, #30; by position, so
+ * a renamed slug [ZL] needs no change here): H3 = menu label, nadtytuł = offer group, group
+ * trainings get the „Pierwszy trening gratis” badge and the address of their Lokalizacja,
  * 1:1 and B2B an area line [ZL]. Texts are placeholders for the Zleceniodawca.
  */
 const PW_PATTERN_OFFER_CARDS = array(
-	'samoobrona-dla-dzieci-i-mlodziezy-chorzow'  => array(
+	array(
 		'tytul'     => 'Chorzów',
 		'nadtytul'  => 'Treningi grupowe',
 		'plakietka' => 'Pierwszy trening gratis',
 	),
-	'samoobrona-dla-dzieci-i-mlodziezy-katowice' => array(
+	array(
 		'tytul'     => 'Katowice',
 		'nadtytul'  => 'Treningi grupowe',
 		'plakietka' => 'Pierwszy trening gratis',
 	),
-	'treningi-indywidualne-dla-doroslych'        => array(
+	array(
 		'tytul'    => 'Treningi 1:1 dla dorosłych',
 		'nadtytul' => 'Treningi indywidualne',
 	),
-	'treningi-indywidualne-dla-dzieci'           => array(
+	array(
 		'tytul'    => 'Treningi 1:1 dla dzieci',
 		'nadtytul' => 'Treningi indywidualne',
 	),
-	'zajecia-w-przedszkolach'                    => array(
+	array(
 		'tytul'    => 'Przedszkola',
 		'nadtytul' => 'Dla firm i instytucji',
 	),
-	'zajecia-z-samoobrony-dla-dzieci'            => array(
+	array(
 		'tytul'    => 'Szkoły i instytucje',
 		'nadtytul' => 'Dla firm i instytucji',
 	),
@@ -64,7 +65,8 @@ function pw_pattern_offer_card_attrs( string $slug ): ?array {
 	if ( 0 === $page_id ) {
 		return null;
 	}
-	$card  = PW_PATTERN_OFFER_CARDS[ trim( $slug, '/' ) ] ?? array( 'tytul' => get_the_title( $page_id ) );
+	$index = array_search( trim( $slug, '/' ), PW_OFFER_PAGE_SLUGS, true );
+	$card  = false === $index ? array( 'tytul' => get_the_title( $page_id ) ) : PW_PATTERN_OFFER_CARDS[ $index ];
 	$attrs = $card + array(
 		'tekst'    => '[...]',
 		'stronaId' => $page_id,
@@ -72,7 +74,7 @@ function pw_pattern_offer_card_attrs( string $slug ): ?array {
 
 	$url = pw_page_url( $page_id );
 	foreach ( pw_lokalizacje() as $lokalizacja ) {
-		if ( '' !== $url && $url === $lokalizacja['stronaOfertyUrl'] ) {
+		if ( '' !== $url && ( $lokalizacja['stronaOfertyUrl'] ?? '' ) === $url ) {
 			return $attrs + array(
 				'miejsce'       => 'lokalizacja',
 				'lokalizacjaId' => (int) $lokalizacja['id'],

@@ -66,7 +66,7 @@ async function insertSekcja(
 		.getByRole( 'button', { name: 'Block Inserter', exact: true } )
 		.click();
 	const panel = page.getByRole( 'region', { name: 'Block Library' } );
-	await panel.getByRole( 'tab', { name: 'Patterns' } ).click();
+	await panel.getByRole( 'tab', { name: 'Patterns', exact: true } ).click();
 	await panel.getByRole( 'tab', { name: 'Sekcje' } ).click();
 	// The category list is paginated (20 per page) and renders its options asynchronously:
 	// wait for the full page before looking for the pattern on it.
@@ -179,7 +179,7 @@ test.describe( 'Biblioteka Sekcji (pw/sekcja-*) in the editor', () => {
 		} >;
 		const sekcje = patterns.filter(
 			( pattern ) =>
-				pattern.categories.includes( 'pw-sekcje' ) &&
+				pattern.categories?.includes( 'pw-sekcje' ) &&
 				pattern.name !== 'pw/sekcja-trener'
 		);
 
