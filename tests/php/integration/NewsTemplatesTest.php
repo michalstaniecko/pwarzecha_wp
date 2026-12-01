@@ -110,12 +110,12 @@ class NewsTemplatesTest extends BlockTestCase {
 		$offer = self::factory()->post->create(
 			array(
 				'post_type'  => 'page',
-				'post_title' => 'Samoobrona Chorzów',
+				'post_title' => 'Samoobrona dla dzieci i młodzieży – Chorzów',
 				'post_name'  => PW_OFFER_PAGE_SLUGS[0],
 			)
 		);
 
-		$this->reload_pattern( 'pw/aktualnosci-linki-ofert' );
+		$this->reload_pattern( 'pw/offer-links' );
 
 		$html  = $this->render_template( 'home', get_permalink( $list ) );
 		$doc   = \Dom\HTMLDocument::createFromString( '<!DOCTYPE html>' . $html, LIBXML_NOERROR );
@@ -127,7 +127,7 @@ class NewsTemplatesTest extends BlockTestCase {
 		$links = $empty->querySelectorAll( 'ul.sp-empty__links a' );
 		$this->assertCount( 1, $links, 'Only existing offer pages are linked.' );
 		$this->assertSame( get_permalink( $offer ), $links[0]->getAttribute( 'href' ) );
-		$this->assertSame( 'Samoobrona Chorzów', trim( $links[0]->textContent ) );
+		$this->assertSame( 'Chorzów', trim( $links[0]->textContent ) );
 	}
 
 	public function test_the_post_photo_is_the_lcp_eager_with_high_fetch_priority(): void {
