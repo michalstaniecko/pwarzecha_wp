@@ -194,6 +194,17 @@
 	display: none;
 }
 
+/* A long site name wraps inside the brand column instead of running under the Oferta column
+   (#85): the logo is never wider than its column. */
+.sp-footer__brand .sp-logo {
+	max-width: 100%;
+}
+
+.sp-footer__brand .sp-logo__name {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 .sp-footer__brand > .sp-footer__about {
 	max-width: var(--wp--custom--width--column);
 	margin-block: var(--wp--preset--spacing--40);

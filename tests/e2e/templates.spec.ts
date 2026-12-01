@@ -167,4 +167,52 @@ test.describe( 'Templates', () => {
 				.evaluate( ( el ) => el.getBoundingClientRect().bottom )
 		).toBeLessThan( 0 );
 	} );
+
+	test( 'header and footer stay inside their columns from 320 px, also with a long site name', async ( {
+		page,
+	} ) => {
+		// Playground's site name „My WordPress Website” is longer than the client's.
+		for ( const width of [ 320, 375, 1280 ] ) {
+			await page.setViewportSize( { width, height: 800 } );
+			await open( page, pageUrl );
+
+			const layout = await page.evaluate( () => {
+				const box = ( selector: string ) =>
+					document.querySelector( selector )!.getBoundingClientRect();
+				const bar = document.querySelector( '.sp-header__bar' )!;
+				const padding = parseFloat(
+					getComputedStyle( bar ).paddingRight
+				);
+				return {
+					page: document.documentElement.scrollWidth,
+					barEnd: bar.getBoundingClientRect().right - padding,
+					headerEnd: Math.max(
+						...[ ...bar.querySelectorAll( 'a, summary, button' ) ]
+							.filter( ( el ) => el.getClientRects().length )
+							.filter(
+								( el ) =>
+									! el.closest(
+										'.sp-menu__panel, .sp-nav__sub'
+									)
+							)
+							.map( ( el ) => el.getBoundingClientRect().right )
+					),
+					brandEnd: box( '.sp-footer__brand' ).right,
+					logoEnd: box( '.sp-footer__brand .sp-logo' ).right,
+				};
+			} );
+
+			expect( layout.page, `${ width }: no horizontal scroll` ).toBe(
+				width
+			);
+			expect(
+				layout.headerEnd,
+				`${ width }: header buttons inside the bar`
+			).toBeLessThanOrEqual( layout.barEnd + 0.5 );
+			expect(
+				layout.logoEnd,
+				`${ width }: footer logo inside the brand column`
+			).toBeLessThanOrEqual( layout.brandEnd + 0.5 );
+		}
+	} );
 } );
