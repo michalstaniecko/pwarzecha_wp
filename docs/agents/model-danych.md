@@ -100,7 +100,7 @@ Klasa `PW\Schema\Faq_Page_Piece extends PW\Schema\Piece` w `pieces/class-faq-pag
 ### 5.1 Części, klucze, strażnik
 
 - `PW\Cli\Seed_Command` (`theme/inc/cli/class-seed-command.php`): `run( $args, $assoc )` zwraca `[część => liczba]` bez zależności od WP-CLI (tak wołają testy); `__invoke()` mapuje wyjątek na `WP_CLI::error` (kod 1).
-- `PARTS` = `kontakt, grupy, lokalizacje, grafik, karnety, menu, yoast`, zawsze w tej kolejności; `--only=a,b` wybiera podzbiór, nieznana część → `InvalidArgumentException` przed jakimkolwiek zapisem.
+- `PARTS` = `kontakt, grupy, lokalizacje, grafik, karnety, trener, menu, yoast`, zawsze w tej kolejności; `--only=a,b` wybiera podzbiór, nieznana część → `InvalidArgumentException` przed jakimkolwiek zapisem.
 - **Klucze wyszukiwania** (re-run z `--force` aktualizuje, nie duplikuje): Lokalizacje `chorzow`, `katowice` (`post_name` = kotwica); Grupy `dzieci-6-9-lat`, `dzieci-10-13-lat`, `mlodziez-14`; Karnety `karnet-1..3` (111 / 222 / 999 zł, okresy 1 / 1 polecany / 5, wartości robocze [ZL]); menu `wp_navigation` `menu-glowne`, `stopka-oferta`, `stopka-na-skroty`. Dane strony: opcja nadpisywana w całości (telefon `+48 000 000 000`, `kontakt@example.com`, `trenerImie` „Przemek”, reszta `[...]` albo pusta); Grafik zastępowany w całości; Grupy aktualizowane, nigdy usuwane (strażnik §2.3 nie strzela). Geo puste.
 - **Strażnik** `is_empty_database()`: dowolna Lokalizacja lub Karnet (status inny niż kosz) albo opublikowana strona poza `sample-page` / `przykladowa-strona` → `RuntimeException` z podpowiedzią `--force`. Działa także z `--only`.
 
@@ -138,4 +138,4 @@ Szczegóły i przykłady: `tests/README.md` (sekcje „PHP integracja” i „Sc
 - Kotwica z seedu i z panelu może dostać sufiks (`-2`) – link do Grafiku buduj z `kotwica` z repozytorium, nie ze sluga.
 - Kolejność zapisu w kodzie: Grupy → Grafik, Lokalizacje → `pw_lokalizacja` stron; inaczej sanitizer po cichu zapisze `[]`.
 - Bez Organization Yoasta (domyślnie na Playground i po seedzie) testy oczekujące `parentOrganization` / `provider` muszą wołać `configure_organization()`.
-- Synced pattern „Trener” z ADR 0013 (tworzony przez seed i migrację) jeszcze nie istnieje.
+- Synced pattern „Trener” (ADR 0013, #90): `wp_block` ze slugiem `trener` tworzy `pw_ensure_pattern_trener()` (migracja `0002-wzorzec-trener`, część seeda `trener`); ID daje `pw_pattern_trener_id()` (null, gdy brak). Treści nie nadpisuje – uzupełnia tylko pusty `linkStronaId` stroną `/trener/`, więc seed stron woła ją ponownie. Wzorzec `pw/sekcja-trener` rejestruje się tylko, gdy `wp_block` istnieje.
