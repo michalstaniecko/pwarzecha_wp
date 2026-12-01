@@ -8,6 +8,19 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Slugs of the 6 Strony oferty in site-map order (#30): CHO, KAT, 1:1 dorośli, 1:1 dzieci,
+ * przedszkola, szkoły. Slugs are working names – the Zleceniodawca may rename them (#29).
+ */
+const PW_OFFER_PAGE_SLUGS = array(
+	'samoobrona-dla-dzieci-i-mlodziezy-chorzow',
+	'samoobrona-dla-dzieci-i-mlodziezy-katowice',
+	'treningi-indywidualne-dla-doroslych',
+	'treningi-indywidualne-dla-dzieci',
+	'zajecia-w-przedszkolach',
+	'zajecia-z-samoobrony-dla-dzieci',
+);
+
+/**
  * Whether a post chosen in a block may be linked or rendered: published. Filter
  * `pw/post_is_public` ( $is_public, $post ) – the styleguide uses it for its private fixtures.
  *
@@ -30,4 +43,16 @@ function pw_page_url( int $page_id ): string {
 		return '';
 	}
 	return (string) get_permalink( $page );
+}
+
+/**
+ * ID of the public page at a path (`trener`, `/trener/`, `rodzic/dziecko`), 0 when there is
+ * none or it is not public (see pw_post_is_public()).
+ *
+ * @param string $path Page path, slashes around are ignored.
+ */
+function pw_page_id_by_path( string $path ): int {
+	$path = trim( $path, '/' );
+	$page = '' === $path ? null : get_page_by_path( $path, OBJECT, 'page' );
+	return $page instanceof WP_Post && pw_post_is_public( $page ) ? $page->ID : 0;
 }
