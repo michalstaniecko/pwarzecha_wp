@@ -76,20 +76,20 @@ return implode(
 		sekcja(
 			'light',
 			naglowek( 'Co mówią rodzice i podopieczni', 'Opinie', 'Prawdziwe opinie z Google i Facebooka. Bez retuszu, tak jak je napisali.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		// 8 Grafik (pełny).
 		sekcja(
 			'base',
 			naglowek( 'Gdzie i kiedy trenujemy?', 'Grafik', 'Zajęcia odbywają się w stałych Grupach, dobranych według wieku. Wybierz miasto i godzinę, która Wam pasuje.' )
-				. blok( 'pw/schedule' )
-				. akapit( 'Pierwszy trening jest bezpłatny, zadzwoń i zarezerwuj miejsce. <a href="/grafik/">Zobacz grafik</a>', 'is-style-sp-link' )
+				. \pw_pattern_block( 'pw/schedule' )
+				. \pw_pattern_paragraph( 'Pierwszy trening jest bezpłatny, zadzwoń i zarezerwuj miejsce. <a href="/grafik/">Zobacz grafik</a>', 'is-style-sp-link', true )
 		),
 		// 9 Lokalizacje (wszystkie).
 		sekcja(
 			'light',
 			naglowek( 'Sale treningowe w Chorzowie i Katowicach', 'Lokalizacje', 'Trenujemy w dwóch miejscach. Sprawdź, jak dojechać.' )
-				. blok( 'pw/locations', array( 'tryb' => 'wszystkie' ) )
+				. \pw_pattern_block( 'pw/locations', array( 'tryb' => 'wszystkie' ) )
 		),
 		// 10 CTA nr 2.
 		cta( 'Zapisz dziecko na trening próbny', 'Wolne miejsca w Grupach sprawdzisz jednym telefonem albo e-mailem.' ),
@@ -112,13 +112,13 @@ return implode(
 		sekcja(
 			'light',
 			naglowek( 'Co słychać w klubie', 'Aktualności', 'Turnieje, pokazy, nowe Grupy i zdjęcia z treningów.' )
-				. blok( 'pw/news-grid' )
+				. \pw_pattern_block( 'pw/news-grid' )
 		),
 		// 13 Kontakt #kontakt – koniec strony, bez CtaBar.
 		sekcja(
 			'base',
 			naglowek( 'Zadzwoń lub napisz i umów pierwszy trening', 'Zapisy', 'Zapiszę dziecko albo Ciebie na bezpłatny trening próbny i podpowiem, która Grupa będzie najlepsza.' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 	)
 );

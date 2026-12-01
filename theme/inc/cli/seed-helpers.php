@@ -5,8 +5,10 @@
  * save() emits and the pages open without block validation errors. Texts come from the page
  * tickets (#15–#22, #31) with their placeholders `[...]`; no invented facts.
  *
- * Inline HTML (links, `<strong>`) is allowed in paragraphs and list items (wp_kses_post); links
- * are root-relative (`/cennik/`), so they survive a change of the host.
+ * Blocks come straight from the serializers (`\pw_pattern_block()`, `\pw_pattern_list()`…);
+ * inline HTML (links, `<strong>`) is allowed in paragraphs and list items through their
+ * `$inline_html` flag (wp_kses_post); links are root-relative (`/cennik/`), so they survive a
+ * change of the host.
  *
  * @package PW
  */
@@ -18,35 +20,12 @@ defined( 'ABSPATH' ) || exit;
 require_once get_theme_file_path( 'inc/patterns/szablon-oferty.php' );
 
 /**
- * Any block (see pw_pattern_block()).
- *
- * @param string               $name  Block name.
- * @param array<string, mixed> $attrs Non-default attributes.
- * @param string               $inner Serialized inner blocks / inner HTML.
- */
-function blok( string $name, array $attrs = array(), string $inner = '' ): string {
-	return \pw_pattern_block( $name, $attrs, $inner );
-}
-
-/**
- * `core/paragraph` with inline HTML.
- *
- * @param string $html      Text with inline HTML (links, strong).
- * @param string $css_class Optional class (e.g. `is-style-sp-link`).
- */
-function akapit( string $html, string $css_class = '' ): string {
-	$attrs = '' === $css_class ? array() : array( 'className' => $css_class );
-	$open  = '' === $css_class ? '<p>' : '<p class="' . esc_attr( $css_class ) . '">';
-	return blok( 'core/paragraph', $attrs, $open . wp_kses_post( $html ) . '</p>' );
-}
-
-/**
- * Several paragraphs.
+ * Paragraphs with inline HTML (links, strong).
  *
  * @param string ...$html Paragraph texts with inline HTML.
  */
 function akapity( string ...$html ): string {
-	return implode( '', array_map( __NAMESPACE__ . '\akapit', $html ) );
+	return implode( '', array_map( static fn( string $text ): string => \pw_pattern_paragraph( $text, '', true ), $html ) );
 }
 
 /**
@@ -56,29 +35,10 @@ function akapity( string ...$html ): string {
  * @param int    $level 2–4.
  */
 function naglowek_tresci( string $text, int $level = 2 ): string {
-	return blok(
+	return \pw_pattern_block(
 		'core/heading',
 		2 === $level ? array() : array( 'level' => $level ),
 		sprintf( '<h%1$d class="wp-block-heading">%2$s</h%1$d>', $level, esc_html( $text ) )
-	);
-}
-
-/**
- * `core/list` with inline HTML items; `$styl` `check-yes` / `check-no` for the CheckList.
- *
- * @param array<int, string> $items Items with inline HTML.
- * @param string             $styl  Optional block style name.
- */
-function lista( array $items, string $styl = '' ): string {
-	$css_class = '' === $styl ? '' : 'is-style-' . $styl;
-	$li        = '';
-	foreach ( $items as $item ) {
-		$li .= blok( 'core/list-item', array(), '<li>' . wp_kses_post( $item ) . '</li>' );
-	}
-	return blok(
-		'core/list',
-		'' === $css_class ? array() : array( 'className' => $css_class ),
-		'<ul class="' . esc_attr( trim( 'wp-block-list ' . $css_class ) ) . '">' . $li . '</ul>'
 	);
 }
 
@@ -126,7 +86,7 @@ function sekcja( string $tlo, string $inner, string $kotwica = '', string $szero
  * @param array<string, mixed> $attrs Non-default attributes (`nadtytul`, `tytul`, `lead`, `media`…).
  */
 function hero( array $attrs ): string {
-	return blok( 'pw/hero', $attrs );
+	return \pw_pattern_block( 'pw/hero', $attrs );
 }
 
 /**
@@ -137,7 +97,7 @@ function hero( array $attrs ): string {
  * @param array<string, mixed> $attrs Other attributes (`umowPokaz`, `umowTekst`).
  */
 function cta( string $tytul, string $tekst, array $attrs = array() ): string {
-	return blok(
+	return \pw_pattern_block(
 		'pw/cta-bar',
 		array(
 			'tytul' => $tytul,
@@ -162,7 +122,7 @@ function tekst_zdjecie( array $a, string $tresc ): string {
 		$attrs['proporcja'] = '1:1';
 	}
 	$heading = naglowek( (string) ( $a['tytul'] ?? '' ), (string) ( $a['nadtytul'] ?? '' ), (string) ( $a['lead'] ?? '' ) );
-	return sekcja( (string) ( $a['tlo'] ?? 'base' ), blok( 'pw/text-media', $attrs, $heading . $tresc ), (string) ( $a['kotwica'] ?? '' ) );
+	return sekcja( (string) ( $a['tlo'] ?? 'base' ), \pw_pattern_block( 'pw/text-media', $attrs, $heading . $tresc ), (string) ( $a['kotwica'] ?? '' ) );
 }
 
 /**
@@ -174,10 +134,10 @@ function tekst_zdjecie( array $a, string $tresc ): string {
  * @param string             $h_tak H3 of the second column.
  */
 function checklista( array $nie, array $tak, string $h_nie = 'Czego unikamy', string $h_tak = 'Co robimy' ): string {
-	return blok(
+	return \pw_pattern_block(
 		'pw/checklist-pair',
 		array(),
-		\pw_pattern_h3( $h_nie ) . lista( $nie, 'check-no' ) . \pw_pattern_h3( $h_tak ) . lista( $tak, 'check-yes' )
+		\pw_pattern_h3( $h_nie ) . \pw_pattern_list( $nie, 'check-no', true ) . \pw_pattern_h3( $h_tak ) . \pw_pattern_list( $tak, 'check-yes', true )
 	);
 }
 
@@ -189,9 +149,9 @@ function checklista( array $nie, array $tak, string $h_nie = 'Czego unikamy', st
 function faq( array $pytania ): string {
 	$items = '';
 	foreach ( $pytania as $pytanie => $odpowiedz ) {
-		$items .= blok( 'pw/faq-item', array( 'pytanie' => (string) $pytanie ), akapity( ...(array) $odpowiedz ) );
+		$items .= \pw_pattern_block( 'pw/faq-item', array( 'pytanie' => (string) $pytanie ), akapity( ...(array) $odpowiedz ) );
 	}
-	return blok( 'pw/faq', array(), $items );
+	return \pw_pattern_block( 'pw/faq', array(), $items );
 }
 
 /**
@@ -211,9 +171,9 @@ function kafelki_ikon( array $kafelki, string $kolumny = '3' ): string {
 				'tekst' => $kafelek[2],
 			);
 		}
-		$tiles .= blok( 'pw/icon-tile', (array) $kafelek );
+		$tiles .= \pw_pattern_block( 'pw/icon-tile', (array) $kafelek );
 	}
-	return blok( 'pw/tiles', '4' === $kolumny ? array( 'kolumny' => '4' ) : array(), $tiles );
+	return \pw_pattern_block( 'pw/tiles', '4' === $kolumny ? array( 'kolumny' => '4' ) : array(), $tiles );
 }
 
 /**
@@ -239,7 +199,7 @@ function kafelek_zapisy( string $tekst ): array {
 function kafelki_zdjec( array $kafelki ): string {
 	$tiles = '';
 	foreach ( $kafelki as list( $tytul, $tekst ) ) {
-		$tiles .= blok(
+		$tiles .= \pw_pattern_block(
 			'pw/photo-tile',
 			array(
 				'tytul' => $tytul,
@@ -247,7 +207,7 @@ function kafelki_zdjec( array $kafelki ): string {
 			)
 		);
 	}
-	return blok( 'pw/tiles', array(), $tiles );
+	return \pw_pattern_block( 'pw/tiles', array(), $tiles );
 }
 
 /**
@@ -262,10 +222,10 @@ function karty_ofert( array $karty ): string {
 	foreach ( $karty as $slug => $attrs ) {
 		$base = \pw_pattern_offer_card_attrs( $slug );
 		if ( null !== $base ) {
-			$cards .= blok( 'pw/offer-card', $attrs + $base );
+			$cards .= \pw_pattern_block( 'pw/offer-card', $attrs + $base );
 		}
 	}
-	return blok( 'pw/offer-cards', array(), $cards );
+	return \pw_pattern_block( 'pw/offer-cards', array(), $cards );
 }
 
 /**
@@ -295,28 +255,12 @@ function trener( string $h2 ): string {
  * @return string Serialized blocks.
  */
 function oferta( array $tresc ): string {
-	$trener = \pw_pattern_trener_id();
-	$sekcje = array_values(
-		array_filter(
-			parse_blocks( \pw_szablon_oferty( $trener ) ),
-			static fn( array $block ): bool => null !== $block['blockName']
-		)
-	);
-	if ( null === $trener ) {
-		array_splice( $sekcje, 12, 0, array( null ) );
-	}
-
 	$out = array();
-	foreach ( $sekcje as $i => $block ) {
-		$sekcja = $tresc[ $i + 1 ] ?? null;
-		if ( false === $sekcja ) {
-			continue;
+	foreach ( \pw_szablon_oferty_sekcje( \pw_pattern_trener_id() ) as $numer => $szablon ) {
+		$sekcja = $tresc[ $numer ] ?? $szablon;
+		if ( false !== $sekcja ) {
+			$out = array_merge( $out, (array) $sekcja );
 		}
-		if ( null === $sekcja ) {
-			$out[] = null === $block ? '' : serialize_block( $block );
-			continue;
-		}
-		$out = array_merge( $out, (array) $sekcja );
 	}
 	return implode( "\n\n", array_filter( $out ) );
 }

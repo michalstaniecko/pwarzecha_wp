@@ -26,8 +26,8 @@ return implode(
 		sekcja(
 			'light',
 			naglowek( 'Wybierz Karnet dla swojego dziecka', 'Karnety · treningi grupowe', 'Każdy Karnet obejmuje te same zajęcia w Chorzowie i w Katowicach. Różni się tylko okresem – im dłużej, tym niższa cena za miesiąc.', true )
-				. blok( 'pw/passes' )
-				. akapit( 'Do pierwszego Karnetu doliczamy jednorazową opłatę startową [kwota opłaty startowej] zł. Szczegóły płatności, zniżki dla rodzeństwa i zasady dla posiadaczy karty Multisport opisuję niżej.' )
+				. \pw_pattern_block( 'pw/passes' )
+				. akapity( 'Do pierwszego Karnetu doliczamy jednorazową opłatę startową [kwota opłaty startowej] zł. Szczegóły płatności, zniżki dla rodzeństwa i zasady dla posiadaczy karty Multisport opisuję niżej.' )
 		),
 		// 3 Zasady i dopłaty (bez zdjęcia).
 		tekst_zdjecie(

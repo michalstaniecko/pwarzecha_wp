@@ -163,6 +163,15 @@ class SekcjePartialsTest extends BlockTestCase {
 		$this->assertSame( 'brak', $hero['attrs']['media'] );
 	}
 
+	public function test_paragraphs_and_lists_escape_text_unless_inline_html_is_allowed(): void {
+		$tekst = 'Zobacz <a href="/grafik/">Grafik</a> <script>x</script>';
+
+		$this->assertStringContainsString( '&lt;a href', pw_pattern_paragraph( $tekst ) );
+		$this->assertStringContainsString( '<p>Zobacz <a href="/grafik/">Grafik</a> x</p>', pw_pattern_paragraph( $tekst, '', true ) );
+		$this->assertStringContainsString( '&lt;a href', pw_pattern_list( array( $tekst ) ) );
+		$this->assertStringContainsString( '<li>Zobacz <a href="/grafik/">Grafik</a> x</li>', pw_pattern_list( array( $tekst ), 'check-yes', true ) );
+	}
+
 	public function test_an_unknown_kind_is_rejected(): void {
 		$this->expectException( InvalidArgumentException::class );
 

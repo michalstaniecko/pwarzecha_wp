@@ -21,15 +21,27 @@ function pw_pattern_block( string $name, array $attrs = array(), string $inner =
 }
 
 /**
+ * Text inside a paragraph or list item: escaped, or inline HTML (links, `<strong>`) through
+ * wp_kses_post() for the seed texts (#93).
+ *
+ * @param string $text        Text.
+ * @param bool   $inline_html Whether inline HTML is kept.
+ */
+function pw_pattern_text( string $text, bool $inline_html ): string {
+	return $inline_html ? wp_kses_post( $text ) : esc_html( $text );
+}
+
+/**
  * `core/paragraph`; `$css_class` e.g. `is-style-badge-quiet` (age badge).
  *
- * @param string $text  Plain text (escaped here).
- * @param string $css_class Optional class name.
+ * @param string $text        Plain text (escaped here), or inline HTML with `$inline_html`.
+ * @param string $css_class   Optional class name.
+ * @param bool   $inline_html Keep inline HTML (wp_kses_post) instead of escaping it.
  */
-function pw_pattern_paragraph( string $text, string $css_class = '' ): string {
+function pw_pattern_paragraph( string $text, string $css_class = '', bool $inline_html = false ): string {
 	$attrs = '' === $css_class ? array() : array( 'className' => $css_class );
 	$open  = '' === $css_class ? '<p>' : '<p class="' . esc_attr( $css_class ) . '">';
-	return pw_pattern_block( 'core/paragraph', $attrs, $open . esc_html( $text ) . '</p>' );
+	return pw_pattern_block( 'core/paragraph', $attrs, $open . pw_pattern_text( $text, $inline_html ) . '</p>' );
 }
 
 /**
@@ -44,14 +56,15 @@ function pw_pattern_h3( string $text ): string {
 /**
  * `core/list` (unordered); `$style` = `check-yes` / `check-no` for the CheckList styles.
  *
- * @param array<int, string> $items Plain-text items (escaped here).
- * @param string             $style Optional block style name.
+ * @param array<int, string> $items       Plain-text items (escaped here), or inline HTML with `$inline_html`.
+ * @param string             $style       Optional block style name.
+ * @param bool               $inline_html Keep inline HTML (wp_kses_post) instead of escaping it.
  */
-function pw_pattern_list( array $items, string $style = '' ): string {
+function pw_pattern_list( array $items, string $style = '', bool $inline_html = false ): string {
 	$css_class = '' === $style ? '' : 'is-style-' . $style;
 	$li        = '';
 	foreach ( $items as $item ) {
-		$li .= pw_pattern_block( 'core/list-item', array(), '<li>' . esc_html( $item ) . '</li>' );
+		$li .= pw_pattern_block( 'core/list-item', array(), '<li>' . pw_pattern_text( $item, $inline_html ) . '</li>' );
 	}
 	return pw_pattern_block(
 		'core/list',

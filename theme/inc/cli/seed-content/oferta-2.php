@@ -23,13 +23,13 @@ return oferta(
 		2  => sekcja(
 			'light',
 			naglowek( 'Umów dziecko na pierwszy trening w Katowicach', 'Zapisy · Katowice', 'Napisz lub zadzwoń. Zapytam o wiek i doświadczenie dziecka, wskażę Grupę i dzień, w którym możecie przyjść bez opłat.' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 		// 3 Film.
 		3  => sekcja(
 			'base',
 			naglowek( 'Zobacz trening samoobrony dla młodzieży w Katowicach', 'Trening na żywo', 'Fragmenty zajęć Grupy [nazwa Grupy] w Katowicach: ćwiczenia czujności, praca w parach i krótkie scenki z życia w mieście.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => 'Samoobrona dla dzieci i młodzieży, Katowice',
@@ -59,21 +59,23 @@ return oferta(
 					'nadtytul' => 'Grupa młodsza · Katowice',
 					'tytul'    => 'Zajęcia dla młodszych dzieci w Katowicach',
 				),
-				akapit( '[Grupa, np. dzieci 6–9 lat]', 'is-style-badge-quiet' )
+				\pw_pattern_paragraph( '[Grupa, np. dzieci 6–9 lat]', 'is-style-badge-quiet' )
 					. akapity(
 						'Młodsze dzieci najlepiej uczą się przez ruch i powtarzalne zabawy. Na treningu ćwiczymy proste reguły, które łatwo zapamiętać i zastosować: „stop, cofnij się, zawołaj”. Ćwiczymy je w grach, wyścigach i scenkach tak długo, aż staną się odruchem.',
 						'Program obejmuje:'
 					)
-					. lista(
+					. \pw_pattern_list(
 						array(
 							'rozpoznawanie, kto jest „bezpiecznym dorosłym” w sklepie, w autobusie, na placu zabaw,',
 							'zgubienie się w tłumie: co zrobić, gdzie stanąć, do kogo podejść,',
 							'uwolnienia z chwytu za rękę, kaptur lub plecak,',
 							'bezpieczne upadki i przetaczanie się po macie,',
 							'zasady pracy w parze i dbania o kolegę.',
-						)
+						),
+						'',
+						true
 					)
-					. akapit( 'Treningi trwają [czas treningu]. Na koniec dzieci dostają jedno „zadanie domowe”, na przykład nauczyć się na pamięć numeru telefonu rodzica.' )
+					. akapity( 'Treningi trwają [czas treningu]. Na koniec dzieci dostają jedno „zadanie domowe”, na przykład nauczyć się na pamięć numeru telefonu rodzica.' )
 			),
 			tekst_zdjecie(
 				array(
@@ -82,21 +84,23 @@ return oferta(
 					'nadtytul' => 'Grupa starsza · Katowice',
 					'tytul'    => 'Samoobrona dla starszych dzieci: droga do szkoły',
 				),
-				akapit( '[Grupa, np. dzieci 10–13 lat]', 'is-style-badge-quiet' )
+				\pw_pattern_paragraph( '[Grupa, np. dzieci 10–13 lat]', 'is-style-badge-quiet' )
 					. akapity(
 						'W tym wieku dzieci zaczynają być samodzielne: same chodzą do szkoły, jeżdżą komunikacją miejską, dostają pierwszy telefon. Na treningach przerabiamy sytuacje, które znają z codzienności, i szukamy najprostszego bezpiecznego rozwiązania.',
 						'Starsze dzieci uczą się:'
 					)
-					. lista(
+					. \pw_pattern_list(
 						array(
 							'zachowania w tramwaju, autobusie i na przystanku, gdy ktoś się narzuca,',
 							'reagowania na zaczepki i wyśmiewanie bez wchodzenia w bójkę,',
 							'uwolnień z chwytów za ubranie, plecak i obejmowań od tyłu,',
 							'podstaw bezpieczeństwa w internecie: co robić z nieprzyjemną wiadomością, komu ją pokazać,',
 							'ćwiczeń sprawnościowych, które budują siłę i zwinność.',
-						)
+						),
+						'',
+						true
 					)
-					. akapit( 'Rozmawiamy też o tym, jak pomóc koledze, któremu dzieje się krzywda, nie narażając siebie. To często najważniejsza lekcja całego semestru.' )
+					. akapity( 'Rozmawiamy też o tym, jak pomóc koledze, któremu dzieje się krzywda, nie narażając siebie. To często najważniejsza lekcja całego semestru.' )
 			),
 			tekst_zdjecie(
 				array(
@@ -105,21 +109,23 @@ return oferta(
 					'nadtytul' => 'Młodzież · Katowice',
 					'tytul'    => 'Treningi samoobrony dla nastolatków w Katowicach',
 				),
-				akapit( '[Grupa, np. młodzież 14–17 lat]', 'is-style-badge-quiet' )
+				\pw_pattern_paragraph( '[Grupa, np. młodzież 14–17 lat]', 'is-style-badge-quiet' )
 					. akapity(
 						'Nastolatki w Katowicach spędzają sporo czasu poza domem: w centrum, na koncertach, w drodze ze szkoły średniej. W Grupie młodzieżowej trenujemy intensywniej i w bardziej realistycznych warunkach, a rozmowa o bezpieczeństwie jest partnerska, bez moralizowania.',
 						'Młodzież ćwiczy:'
 					)
-					. lista(
+					. \pw_pattern_list(
 						array(
 							'ocenę ryzyka: kiedy odpuścić, kiedy wyjść, kiedy wezwać pomoc,',
 							'obronę przed chwytami, popchnięciami i atakiem z zaskoczenia,',
 							'działanie w stresie i przy zmęczeniu, kiedy myśli się wolniej,',
 							'bezpieczne zachowania wieczorem, na imprezie i w grupie znajomych,',
 							'kondycję, siłę i szybkość na poziomie, który daje satysfakcję.',
-						)
+						),
+						'',
+						true
 					)
-					. akapit( 'Dla wielu nastolatków to także trening głowy: uczą się, że spokój i pewna postawa często wystarczą, żeby nic złego się nie wydarzyło.' )
+					. akapity( 'Dla wielu nastolatków to także trening głowy: uczą się, że spokój i pewna postawa często wystarczą, żeby nic złego się nie wydarzyło.' )
 			),
 		),
 		// 6 CtaBar #1.
@@ -153,7 +159,7 @@ return oferta(
 		// 8 Teaser ceny.
 		8  => sekcja(
 			'light',
-			blok(
+			\pw_pattern_block(
 				'pw/price-teaser',
 				array(
 					'tytul'        => 'Cena treningów samoobrony w Katowicach',
@@ -266,19 +272,19 @@ return oferta(
 		17 => sekcja(
 			'light',
 			naglowek( 'Opinie rodziców i młodzieży z Katowic', 'Opinie', 'Zrzuty prawdziwych opinii z Google i Facebooka, bez poprawek.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		// 18 Grafik.
 		18 => sekcja(
 			'base',
 			naglowek( 'Grafik zajęć dla dzieci w Katowicach', 'Grafik', 'Dni i godziny treningów w Katowicach według Grup. Pomogę dobrać Grupę przy zapisie.' )
-				. blok( 'pw/schedule', array( 'tryb' => 'jedna' ) ),
+				. \pw_pattern_block( 'pw/schedule', array( 'tryb' => 'jedna' ) ),
 			'grafik'
 		),
 		// 19 Lokalizacja.
 		19 => sekcja(
 			'light',
-			naglowek( 'Lokalizacja: sala treningowa w Katowicach', 'Jak dojechać' ) . blok( 'pw/locations' )
+			naglowek( 'Lokalizacja: sala treningowa w Katowicach', 'Jak dojechać' ) . \pw_pattern_block( 'pw/locations' )
 		),
 		// 20 Zobacz też.
 		20 => sekcja(

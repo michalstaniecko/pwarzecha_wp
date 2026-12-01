@@ -90,6 +90,21 @@ class SzablonOfertyTest extends WP_UnitTestCase {
 		$this->assertSame( array_values( $expected ), array_values( $this->sekcje() ) );
 	}
 
+	public function test_sekcje_are_keyed_by_their_number_in_31(): void {
+		require_once get_theme_file_path( 'inc/patterns/szablon-oferty.php' );
+		$id = pw_ensure_pattern_trener();
+
+		$sekcje = pw_szablon_oferty_sekcje( $id );
+		$bez    = pw_szablon_oferty_sekcje( null );
+
+		$this->assertSame( array_keys( self::SEKCJE ), array_keys( $sekcje ) );
+		$this->assertSame( 'core/block', parse_blocks( $sekcje[13] )[0]['blockName'] );
+		$this->assertSame( 'pw/cta-bar', parse_blocks( $sekcje[21] )[0]['blockName'] );
+		$this->assertSame( array_keys( self::SEKCJE ), array_keys( $bez ), 'the numbers stay without the Trener' );
+		$this->assertSame( '', $bez[13] );
+		$this->assertSame( pw_szablon_oferty( $id ), implode( "\n\n", $sekcje ) );
+	}
+
 	public function test_the_page_renders_one_h1_without_php_notices(): void {
 		pw_ensure_pattern_trener();
 		$content = serialize_blocks( $this->top_level() );

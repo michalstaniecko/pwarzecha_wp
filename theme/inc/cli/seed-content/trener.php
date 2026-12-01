@@ -98,7 +98,7 @@ return implode(
 		sekcja(
 			'navy',
 			naglowek( 'Zobacz, jak prowadzę trening', 'Na sali', 'Kilka minut z prawdziwych zajęć: rozgrzewka, ćwiczenia w parach i zabawy ruchowe.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => '[tytuł filmu]',
@@ -118,7 +118,7 @@ return implode(
 		sekcja(
 			'light',
 			naglowek( 'Co mówią rodzice o treningach z Przemkiem', 'Opinie rodziców', 'Prawdziwe opinie rodziców i podopiecznych z Google i Facebooka.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		// 9 Gdzie trenujemy.
 		sekcja(

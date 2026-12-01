@@ -23,13 +23,13 @@ return oferta(
 		2  => sekcja(
 			'light',
 			naglowek( 'Zapisz dziecko na bezpłatny trening w Chorzowie', 'Zapisy · Chorzów', 'Zadzwoń albo napisz, a ja dobiorę Grupę do wieku dziecka i podam termin najbliższych zajęć. Odpowiadam tego samego dnia.' )
-				. blok( 'pw/contact' )
+				. \pw_pattern_block( 'pw/contact' )
 		),
 		// 3 Film.
 		3  => sekcja(
 			'base',
 			naglowek( 'Tak wyglądają zajęcia samoobrony dla dzieci w Chorzowie', 'Zobacz trening', 'Trzy minuty z prawdziwego treningu: rozgrzewka w formie zabawy, ćwiczenia w parach i chwila na rozmowę o tym, jak zachować się w trudnej sytuacji.' )
-				. blok(
+				. \pw_pattern_block(
 					'pw/video',
 					array(
 						'tytul' => 'Trening samoobrony dla dzieci, Chorzów',
@@ -59,21 +59,23 @@ return oferta(
 					'nadtytul' => 'Grupa młodsza · Chorzów',
 					'tytul'    => 'Samoobrona dla młodszych dzieci w Chorzowie',
 				),
-				akapit( '[Grupa, np. dzieci 6–9 lat]', 'is-style-badge-quiet' )
+				\pw_pattern_paragraph( '[Grupa, np. dzieci 6–9 lat]', 'is-style-badge-quiet' )
 					. akapity(
 						'Najmłodsi uczą się przez zabawę. Każdy trening ma swój temat, na przykład „mój bezpieczny dystans” albo „jak wołać o pomoc”, i wraca do niego w grach ruchowych, ćwiczeniach w parach i krótkich scenkach. Dziecko nie musi siedzieć w miejscu i słuchać długich wyjaśnień, bo większość nauki dzieje się w ruchu.',
 						'W tej Grupie pracujemy nad:'
 					)
-					. lista(
+					. \pw_pattern_list(
 						array(
 							'koordynacją, równowagą i bezpiecznym upadaniem na macie,',
 							'głośnym, pewnym głosem i postawą „stop”,',
 							'prostymi uwolnieniami z chwytu za rękę lub ubranie,',
 							'zasadami: kogo prosić o pomoc, kiedy uciekać, czego nie robić,',
 							'współpracą w parach i szacunkiem do kolegów.',
-						)
+						),
+						'',
+						true
 					)
-					. akapit( 'Zajęcia trwają [czas treningu] i kończą się krótką rozmową, w której dzieci mówią, czego się nauczyły. Rodzic wie, o co zapytać w domu.' )
+					. akapity( 'Zajęcia trwają [czas treningu] i kończą się krótką rozmową, w której dzieci mówią, czego się nauczyły. Rodzic wie, o co zapytać w domu.' )
 			),
 			tekst_zdjecie(
 				array(
@@ -82,21 +84,23 @@ return oferta(
 					'nadtytul' => 'Grupa starsza · Chorzów',
 					'tytul'    => 'Treningi dla starszych dzieci: pewność w szkole',
 				),
-				akapit( '[Grupa, np. dzieci 10–13 lat]', 'is-style-badge-quiet' )
+				\pw_pattern_paragraph( '[Grupa, np. dzieci 10–13 lat]', 'is-style-badge-quiet' )
 					. akapity(
 						'Starsze dzieci coraz częściej same wracają ze szkoły, jeżdżą na zajęcia dodatkowe i spędzają czas z kolegami bez dorosłych. Na treningach przygotowujemy je na sytuacje, które naprawdę mogą się zdarzyć: zaczepki, przepychanki, presję grupy, nieprzyjemne wiadomości w telefonie.',
 						'Program dla tej Grupy obejmuje:'
 					)
-					. lista(
+					. \pw_pattern_list(
 						array(
 							'uwolnienia z chwytów, obejmowań i przytrzymań,',
 							'utrzymanie dystansu i bezpieczne wycofanie się,',
 							'asertywną rozmowę i deeskalację konfliktu słowami,',
 							'zasady bezpieczeństwa w drodze do szkoły i w sieci,',
 							'ćwiczenia siły, szybkości i wytrzymałości dopasowane do wieku.',
-						)
+						),
+						'',
+						true
 					)
-					. akapit( 'Duży nacisk kładę na odpowiedzialność. Dzieci wiedzą, że to, czego uczą się na sali, służy do obrony, a nie do pokazywania się na podwórku. Ta zasada wraca na każdym treningu.' )
+					. akapity( 'Duży nacisk kładę na odpowiedzialność. Dzieci wiedzą, że to, czego uczą się na sali, służy do obrony, a nie do pokazywania się na podwórku. Ta zasada wraca na każdym treningu.' )
 			),
 			tekst_zdjecie(
 				array(
@@ -105,21 +109,23 @@ return oferta(
 					'nadtytul' => 'Młodzież · Chorzów',
 					'tytul'    => 'Samoobrona dla młodzieży w Chorzowie',
 				),
-				akapit( '[Grupa, np. młodzież 14–17 lat]', 'is-style-badge-quiet' )
+				\pw_pattern_paragraph( '[Grupa, np. młodzież 14–17 lat]', 'is-style-badge-quiet' )
 					. akapity(
 						'Nastolatki potrzebują treningu, który traktuje je poważnie. W Grupie młodzieżowej ćwiczymy techniki bardziej złożone, w szybszym tempie i z większą intensywnością, ale zasada zostaje ta sama: najlepsza obrona to uniknięcie zagrożenia.',
 						'Młodzież pracuje nad:'
 					)
-					. lista(
+					. \pw_pattern_list(
 						array(
 							'reakcją pod presją czasu i w stresie,',
 							'obroną przed chwytami, popchnięciami i próbą przytrzymania przy ścianie,',
 							'świadomością otoczenia w komunikacji miejskiej, na imprezie, po zmroku,',
 							'granicami w relacjach i reagowaniem, gdy krzywda dzieje się komuś obok,',
 							'kondycją i sprawnością, które przydają się też w innych sportach.',
-						)
+						),
+						'',
+						true
 					)
-					. akapit( 'Dla wielu nastolatków trening to także odskocznia od ekranu i nauki. Wychodzą z sali zmęczeni, ale spokojniejsi i bardziej pewni siebie.' )
+					. akapity( 'Dla wielu nastolatków trening to także odskocznia od ekranu i nauki. Wychodzą z sali zmęczeni, ale spokojniejsi i bardziej pewni siebie.' )
 			),
 		),
 		// 6 CtaBar #1.
@@ -153,7 +159,7 @@ return oferta(
 		// 8 Teaser ceny.
 		8  => sekcja(
 			'light',
-			blok(
+			\pw_pattern_block(
 				'pw/price-teaser',
 				array(
 					'tytul'        => 'Ile kosztują treningi w Chorzowie?',
@@ -266,19 +272,19 @@ return oferta(
 		17 => sekcja(
 			'light',
 			naglowek( 'Co mówią rodzice z Chorzowa', 'Opinie', 'Prawdziwe opinie rodziców i podopiecznych, przepisane z Google i Facebooka.', true )
-				. blok( 'pw/reviews' )
+				. \pw_pattern_block( 'pw/reviews' )
 		),
 		// 18 Grafik.
 		18 => sekcja(
 			'base',
 			naglowek( 'Kiedy są treningi w Chorzowie?', 'Grafik', 'Wybierz Grupę według wieku dziecka. Jeśli nie wiesz, która będzie najlepsza, zapytaj przy zapisie.' )
-				. blok( 'pw/schedule', array( 'tryb' => 'jedna' ) ),
+				. \pw_pattern_block( 'pw/schedule', array( 'tryb' => 'jedna' ) ),
 			'grafik'
 		),
 		// 19 Lokalizacja.
 		19 => sekcja(
 			'light',
-			naglowek( 'Gdzie trenujemy w Chorzowie', 'Dojazd' ) . blok( 'pw/locations' )
+			naglowek( 'Gdzie trenujemy w Chorzowie', 'Dojazd' ) . \pw_pattern_block( 'pw/locations' )
 		),
 		// 20 Zobacz też.
 		20 => sekcja(
