@@ -140,3 +140,20 @@ function pw_site_nav_group( string $group_class, array $item, string $sub_class,
 function pw_site_nav_current_attr( array $item ): array {
 	return array( 'aria-current' => $item['current'] && array() === $item['children'] ? 'page' : false );
 }
+
+/**
+ * Page of the „Kontakt” button: `kontaktStronaId` (chosen in the editor) wins; otherwise the
+ * page at `kontaktSciezka` (e.g. `kontakt`), which the header part uses because a file cannot
+ * hold a page ID (#85). pw_page_url() still links published pages only.
+ *
+ * @param int    $page_id Block attribute `kontaktStronaId`.
+ * @param string $path    Block attribute `kontaktSciezka` (page path).
+ * @return int Page ID or 0.
+ */
+function pw_site_nav_contact_id( int $page_id, string $path ): int {
+	if ( $page_id > 0 || '' === trim( $path, '/ ' ) ) {
+		return max( 0, $page_id );
+	}
+	$page = get_page_by_path( trim( $path, '/ ' ) );
+	return $page instanceof WP_Post ? $page->ID : 0;
+}

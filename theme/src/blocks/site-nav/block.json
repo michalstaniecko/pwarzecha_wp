@@ -12,6 +12,14 @@
 		"menuRef": {
 			"type": "number"
 		},
+		"menuSlug": {
+			"type": "string",
+			"default": ""
+		},
+		"kontaktSciezka": {
+			"type": "string",
+			"default": ""
+		},
 		"kontaktStronaId": {
 			"type": "number"
 		}

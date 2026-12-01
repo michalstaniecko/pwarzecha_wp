@@ -1,7 +1,7 @@
 /**
  * Main and mobile menu pw/site-nav (#78, ADR 0014): keyboard, click outside, one open group,
- * the mobile panel and the no-JS fallback. Runs on a page with the seeded „Menu główne”
- * (`menu-glowne`) and on the styleguide group.
+ * the mobile panel and the no-JS fallback. Runs in the header part of a page (`parts/header.html`
+ * shows the seeded „Menu główne”, `menu-glowne`, by slug – #85) and on the styleguide group.
  */
 import type { Page } from '@playwright/test';
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
@@ -26,7 +26,7 @@ test.beforeAll( async ( { requestUtils } ) => {
 	const created = await requestUtils.createPage( {
 		title: 'Menu e2e',
 		status: 'publish',
-		content: `<!-- wp:pw/site-nav {"menuRef":${ menus[ 0 ].id }} /-->`,
+		content: '<!-- wp:paragraph --><p>Menu e2e</p><!-- /wp:paragraph -->',
 	} );
 	pageId = created.id;
 	pageUrl = created.link;

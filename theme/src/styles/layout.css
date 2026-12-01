@@ -21,6 +21,12 @@
 	padding-inline: var(--wp--preset--spacing--40);
 }
 
+/* Core makes groups border-box; the bars of the template parts (`core/group` with this class,
+   #85) stay content-box like the blocks' own bars (topbar, breadcrumbs, Hero), so all line up. */
+.wp-block-group.sp-container--gutter {
+	box-sizing: content-box;
+}
+
 /* ---------- Grids: 1 column on phones, then 2 / 3 / 4 columns as the page widens ---------- */
 .sp-grid {
 	display: grid;

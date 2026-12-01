@@ -12,6 +12,10 @@
 		"menuRef": {
 			"type": "number"
 		},
+		"menuSlug": {
+			"type": "string",
+			"default": ""
+		},
 		"tytul": {
 			"type": "string",
 			"default": ""
