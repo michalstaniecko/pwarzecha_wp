@@ -95,19 +95,36 @@ function pw_register_pattern_trener(): void {
 		array(
 			'title'      => __( 'Trener', 'pw-theme' ),
 			'categories' => array( 'pw-sekcje' ),
-			'content'    => serialize_block(
-				array(
-					'blockName'    => 'core/block',
-					'attrs'        => array( 'ref' => $id ),
-					'innerBlocks'  => array(),
-					'innerHTML'    => '',
-					'innerContent' => array(),
-				)
-			),
+			'content'    => pw_pattern_trener_block( $id ),
 		)
 	);
 }
 add_action( 'init', 'pw_register_pattern_trener' );
+
+/**
+ * The synced pattern „Trener” in page content: `core/block` with its `ref` and, when given, a
+ * local H2 (Pattern Override of PW_PATTERN_TRENER_HEADING). The one builder of this reference –
+ * the Sekcja pattern, the Szablon oferty (#91) and the seed (#93) all use it.
+ *
+ * @param int    $id ID of the `wp_block` (pw_pattern_trener_id()).
+ * @param string $h2 Local heading; '' keeps the pattern's own.
+ * @return string Serialized block.
+ */
+function pw_pattern_trener_block( int $id, string $h2 = '' ): string {
+	pw_pattern_trener_require_markup();
+	$attrs = array( 'ref' => $id );
+	if ( '' !== $h2 ) {
+		$attrs['content'] = array( PW_PATTERN_TRENER_HEADING => array( 'content' => $h2 ) );
+	}
+	return pw_pattern_block( 'core/block', $attrs );
+}
+
+/**
+ * Loads the block serializers (theme/inc/patterns/markup.php, not loaded on every request).
+ */
+function pw_pattern_trener_require_markup(): void {
+	require_once get_theme_file_path( 'inc/patterns/markup.php' );
+}
 
 /**
  * ID of the `wp_block` with the slug `trener`, 0 when missing.
@@ -141,13 +158,7 @@ function pw_pattern_trener_find( string $status = 'any' ): int {
  * @param int $link_page_id ID of the `/trener/` page, 0 = no link target yet.
  */
 function pw_pattern_trener_content( int $link_page_id ): string {
-	$block = static fn( string $name, array $attrs, string $html = '', array $inner = array() ): array => array(
-		'blockName'    => $name,
-		'attrs'        => $attrs,
-		'innerBlocks'  => $inner,
-		'innerHTML'    => $html,
-		'innerContent' => array() === $inner ? array( $html ) : array_fill( 0, count( $inner ), null ),
-	);
+	pw_pattern_trener_require_markup();
 
 	$text_media = array(
 		'media'     => 'prawo',
@@ -158,35 +169,22 @@ function pw_pattern_trener_content( int $link_page_id ): string {
 		$text_media['linkStronaId'] = $link_page_id;
 	}
 
-	return serialize_blocks(
+	$heading = pw_pattern_block(
+		'core/heading',
 		array(
-			$block(
-				'pw/section',
-				array( 'tlo' => 'base' ),
-				'',
-				array(
-					$block(
-						'pw/text-media',
-						$text_media,
-						'',
-						array(
-							$block(
-								'core/heading',
-								array(
-									'metadata' => array(
-										'name'     => PW_PATTERN_TRENER_HEADING,
-										'bindings' => array( '__default' => array( 'source' => 'core/pattern-overrides' ) ),
-									),
-								),
-								'<h2 class="wp-block-heading">Trener</h2>'
-							),
-							$block( 'core/paragraph', array(), '<p>[...]</p>' ),
-							$block( 'core/paragraph', array(), '<p>[...]</p>' ),
-						)
-					),
-				)
+			'metadata' => array(
+				'name'     => PW_PATTERN_TRENER_HEADING,
+				'bindings' => array( '__default' => array( 'source' => 'core/pattern-overrides' ) ),
 			),
-		)
+		),
+		'<h2 class="wp-block-heading">Trener</h2>'
+	);
+	$bio     = pw_pattern_paragraph( '[...]' ) . pw_pattern_paragraph( '[...]' );
+
+	return pw_pattern_block(
+		'pw/section',
+		array( 'tlo' => 'base' ),
+		pw_pattern_block( 'pw/text-media', $text_media, $heading . $bio )
 	);
 }
 

@@ -57,13 +57,7 @@ function pw_szablon_oferty( ?int $trener_id ): string {
 			)
 		),
 		// 13 Trener: the synced pattern with a local H2 (Pattern Override).
-		null === $trener_id ? '' : pw_pattern_block(
-			'core/block',
-			array(
-				'ref'     => $trener_id,
-				'content' => array( PW_PATTERN_TRENER_HEADING => array( 'content' => 'Poznaj trenera' ) ),
-			)
-		),
+		null === $trener_id ? '' : pw_pattern_trener_block( $trener_id, 'Poznaj trenera' ),
 		// 14 Najważniejsze informacje (navy, IconTile ×9 with „Jak się zapisać?”).
 		pw_sekcja(
 			'kafelki-ikon',

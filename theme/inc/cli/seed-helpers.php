@@ -282,16 +282,7 @@ function galeria(): string {
  */
 function trener( string $h2 ): string {
 	$id = \pw_pattern_trener_id();
-	if ( null === $id ) {
-		return '';
-	}
-	return blok(
-		'core/block',
-		array(
-			'ref'     => $id,
-			'content' => array( PW_PATTERN_TRENER_HEADING => array( 'content' => $h2 ) ),
-		)
-	);
+	return null === $id ? '' : \pw_pattern_trener_block( $id, $h2 );
 }
 
 /**

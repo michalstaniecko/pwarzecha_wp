@@ -166,6 +166,24 @@ class TrenerPatternTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '[...]', $html );
 	}
 
+	public function test_block_builder_inserts_the_synced_pattern_with_an_optional_local_h2(): void {
+		$id = pw_ensure_pattern_trener();
+
+		$z_naglowkiem = parse_blocks( pw_pattern_trener_block( $id, 'Lokalny nagłówek' ) )[0];
+		$bez          = parse_blocks( pw_pattern_trener_block( $id ) )[0];
+
+		$this->assertSame( 'core/block', $z_naglowkiem['blockName'] );
+		$this->assertSame(
+			array(
+				'ref'     => $id,
+				'content' => array( PW_PATTERN_TRENER_HEADING => array( 'content' => 'Lokalny nagłówek' ) ),
+			),
+			$z_naglowkiem['attrs']
+		);
+		$this->assertSame( array( 'ref' => $id ), $bez['attrs'], 'no override: the pattern\'s own H2' );
+		$this->assertMatchesRegularExpression( '#<h2[^>]*>Lokalny nagłówek</h2>#', do_blocks( pw_pattern_trener_block( $id, 'Lokalny nagłówek' ) ) );
+	}
+
 	public function test_migration_runs_once_on_theme_activation(): void {
 		delete_option( 'pw_migrations' );
 		delete_option( 'pw_theme_version' );
