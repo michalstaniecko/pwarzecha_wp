@@ -18,12 +18,12 @@ Odrzuciliśmy: pełny zestaw na każdym PR (e2e i Lighthouse to 10+ min, pula sk
 | Workflow | Przebiegi/mies. | Min/przebieg | Razem |
 |---|---|---|---|
 | `ci.yml` (PR) | 80 | 4 | 320 |
-| `full.yml` (push `develop`) | 35 | 10 | 350 |
-| `full.yml` (etykieta `ci:full`) | 10 | 9 | 90 |
-| `release.yml` | 4 | 20 | 80 |
-| **Razem** | | | **~840 z ~2000** |
+| `full.yml` (push `develop`) | 35 | 26 | 910 |
+| `full.yml` (etykieta `ci:full`) | 10 | 14 | 140 |
+| `release.yml` | 4 | 30 | 120 |
+| **Razem** | | | **~1490 z ~2000** |
 
-Zapas pokrywa ponowne uruchomienia. Limit wydatków na Actions ustawiamy na 0 USD, więc przekroczenie zatrzymuje workflowy zamiast generować koszt; wtedy wracamy do samego `npm run check` lokalnie.
+Zapas pokrywa ponowne uruchomienia. Pierwotny szacunek (`full.yml` 10 min, razem ~840) nie przetrwał pomiaru: przy ~85 testach e2e job `e2e` trwa 8–14 min na 2 workerach Playwrighta (#118), `lighthouse` 5–6 min, `fast` ok. 7 min rozliczanych (4 joby, każdy zaokrąglany w górę do pełnej minuty); wartości w tabeli to typowy przebieg z #118/#119, `release.yml` to szacunek (`full.yml` + MariaDB, Theme Check, ZIP). Od #119 `lighthouse` biegnie obok `e2e` (oba `needs: fast`), co skraca czas zegarowy, nie rozliczany. Gdy job `e2e` regularnie przekracza ~12 min, dzielimy go na shardy (`tests/README.md`, decyzja w #120). Limit wydatków na Actions ustawiamy na 0 USD, więc przekroczenie zatrzymuje workflowy zamiast generować koszt; wtedy wracamy do samego `npm run check` lokalnie.
 
 ## Konsekwencje
 
