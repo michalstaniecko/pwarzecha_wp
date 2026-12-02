@@ -4,6 +4,7 @@
  */
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import type { Page } from '@playwright/test';
+import { deleteByIds } from './utils/rest';
 
 /**
  * Nodes of the Yoast graph on the current page.
@@ -25,13 +26,7 @@ test.describe( 'Schema', () => {
 
 	test.afterEach( async ( { requestUtils } ) => {
 		await requestUtils.activatePlugin( 'yoast-seo' );
-		for ( const id of created ) {
-			await requestUtils.rest( {
-				method: 'DELETE',
-				path: `/wp/v2/pages/${ id }`,
-				params: { force: true },
-			} );
-		}
+		await deleteByIds( requestUtils, 'pages', created );
 		created = [];
 	} );
 

@@ -28,7 +28,7 @@ export default [
 		},
 	},
 	{
-		// e2e specs share one database (workers: 1): delete only what the test created (#114).
+		// e2e specs share one database (2 workers, #118): delete only what the test created (#114).
 		files: [ 'tests/e2e/**/*.ts' ],
 		rules: {
 			'no-restricted-properties': [

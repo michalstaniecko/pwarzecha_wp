@@ -100,6 +100,14 @@ async function insertSekcja(
 	await pageUtils.pressKeys( 'Escape' );
 }
 
+/** A pattern as `__experimentalGetAllowedPatterns()` returns it (the fields the spec reads). */
+type AllowedPattern = {
+	name: string;
+	title: string;
+	categories?: string[];
+	blocks: unknown[];
+};
+
 /**
  * Patterns the inserter offers at the root of the page (name, title, categories).
  *
@@ -110,11 +118,7 @@ function allowedPatterns( editor: Editor ) {
 		(
 			window.wp.data
 				.select( 'core/block-editor' )
-				.__experimentalGetAllowedPatterns() as Array< {
-				name: string;
-				title: string;
-				categories?: string[];
-			} >
+				.__experimentalGetAllowedPatterns() as AllowedPattern[]
 		 ).map( ( { name, title, categories } ) => ( {
 			name,
 			title,
@@ -153,10 +157,7 @@ async function insertPattern( editor: Editor, name: string ) {
 		const pattern = (
 			select(
 				'core/block-editor'
-			).__experimentalGetAllowedPatterns() as Array< {
-				name: string;
-				blocks: unknown[];
-			} >
+			).__experimentalGetAllowedPatterns() as AllowedPattern[]
 		 ).find( ( candidate ) => candidate.name === patternName );
 		if ( ! pattern ) {
 			throw new Error(

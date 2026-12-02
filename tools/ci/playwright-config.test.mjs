@@ -11,7 +11,7 @@ import path from 'node:path';
  * @param {Record<string, string|undefined>} env Variables set while the config loads.
  * @return {Promise<Object>} The Playwright config.
  */
-async function load( env ) {
+async function loadConfig( env ) {
 	const saved = { ...process.env };
 	Object.assign( process.env, env );
 	for ( const [ key, value ] of Object.entries( env ) ) {
@@ -34,7 +34,7 @@ async function load( env ) {
  * @return {Promise<string[]>} Reporter names.
  */
 async function reporters( env ) {
-	const config = await load( env );
+	const config = await loadConfig( env );
 	return config.reporter.map( ( [ name ] ) => name );
 }
 
@@ -70,7 +70,7 @@ const SERIAL = [
  * @param {string} file    Spec path relative to tests/e2e/.
  * @return {boolean} Whether the project picks the file (testMatch / testIgnore as globs).
  */
-function picks( project, file ) {
+function projectRunsFile( project, file ) {
 	const globs = ( value ) => [ value ?? [] ].flat();
 	const match = ( glob ) => path.matchesGlob( file, glob );
 	const included =
@@ -84,7 +84,7 @@ test( 'playwright.config: 2 workers, specs of the shared state in `serial` after
 		{ CI: 'true', PW_VISUAL: '1' },
 		{ CI: undefined, PW_VISUAL: undefined },
 	] ) {
-		const config = await load( env );
+		const config = await loadConfig( env );
 		assert.equal( config.workers, 2 );
 		assert.equal( config.fullyParallel, false );
 
@@ -96,17 +96,17 @@ test( 'playwright.config: 2 workers, specs of the shared state in `serial` after
 			others.map( ( p ) => p.name )
 		);
 		for ( const file of SERIAL ) {
-			assert.ok( picks( serial, file ), file );
+			assert.ok( projectRunsFile( serial, file ), file );
 			for ( const project of others ) {
 				assert.ok(
-					! picks( project, file ),
+					! projectRunsFile( project, file ),
 					`${ project.name }: ${ file }`
 				);
 			}
 		}
 		for ( const file of [ 'smoke.spec.ts', 'front/site-nav.spec.ts' ] ) {
-			assert.ok( ! picks( serial, file ), file );
-			assert.ok( picks( config.projects[ 0 ], file ), file );
+			assert.ok( ! projectRunsFile( serial, file ), file );
+			assert.ok( projectRunsFile( config.projects[ 0 ], file ), file );
 		}
 	}
 } );
