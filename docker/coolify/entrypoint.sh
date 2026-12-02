@@ -2,7 +2,7 @@
 # Stage image entrypoint (#81, ADR 0006/0011). Wraps the official WordPress entrypoint:
 #   1. official docker-ensure-installed.sh: core into an empty /var/www/html, wp-config.php from WORDPRESS_*;
 #   2. core, theme, plugins and mu-plugins synced from the image (outside the volume) on every start;
-#   3. empty database: core install, /%postname%/ permalinks, theme + shipped plugins, `wp pw seed`;
+#   3. empty database: core install, /aktualnosci/%postname%/ permalinks (ADR 0016), theme + shipped plugins, `wp pw seed`;
 #      always `wp pw migrate`;
 #   4. exec CMD (apache2-foreground).
 # Sourcing the file only defines the functions (tools/stage/entrypoint.test.mjs); executing it runs pw_main.
@@ -109,9 +109,10 @@ pw_install() {
 		--admin_email="$PW_ADMIN_EMAIL" \
 		--admin_password="$PW_ADMIN_PASSWORD" \
 		--skip-email
-	# Pretty permalinks (as on production): /robots.txt and readable URLs. The official image
-	# writes the WordPress .htaccess rules.
-	pw_wp rewrite structure '/%postname%/'
+	# Pretty permalinks (as on production, ADR 0016): /robots.txt and posts under /aktualnosci/.
+	# WP-CLI flushes the rules in a separate process, as the taxonomy rules need. The official
+	# image writes the WordPress .htaccess rules.
+	pw_wp rewrite structure '/aktualnosci/%postname%/'
 	pw_wp theme activate pw-theme
 
 	local slugs=()

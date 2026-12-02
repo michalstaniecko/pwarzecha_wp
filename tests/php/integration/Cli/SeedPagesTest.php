@@ -63,6 +63,40 @@ class SeedPagesTest extends WP_UnitTestCase {
 		$this->assertNotSame( '', get_post_field( 'post_excerpt', pw_page_id_by_path( 'aktualnosci' ) ) );
 	}
 
+	public function test_seed_puts_aktualnosci_under_the_posts_page_slug(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+
+		( new Seed_Command() )->run( array(), array() );
+
+		$this->assertSame( '/aktualnosci/%postname%/', get_option( 'permalink_structure' ) );
+		$post = get_page_by_path( 'nowy-grafik-zajec-chorzow-katowice', OBJECT, 'post' );
+		$this->assertNotNull( $post );
+		$this->assertSame( home_url( '/aktualnosci/nowy-grafik-zajec-chorzow-katowice/' ), get_permalink( $post ) );
+		$this->assertSame( home_url( '/aktualnosci/' ), get_permalink( pw_page_id_by_path( 'aktualnosci' ) ) );
+	}
+
+	/**
+	 * Rules flushed in the request that changed the structure keep the old front in the taxonomy
+	 * rules (ADR 0016), so the seed drops them and the next request rebuilds them.
+	 */
+	public function test_seed_leaves_the_rewrite_rules_to_the_next_request_after_changing_the_structure(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->assertNotEmpty( get_option( 'rewrite_rules' ) );
+
+		( new Seed_Command() )->run( array(), array( 'only' => 'strony' ) );
+
+		$this->assertEmpty( get_option( 'rewrite_rules' ) );
+	}
+
+	public function test_seed_keeps_the_rewrite_rules_when_the_structure_is_already_set(): void {
+		$this->set_permalink_structure( '/aktualnosci/%postname%/' );
+
+		( new Seed_Command() )->run( array(), array( 'only' => 'strony' ) );
+
+		$this->assertSame( '/aktualnosci/%postname%/', get_option( 'permalink_structure' ) );
+		$this->assertNotEmpty( get_option( 'rewrite_rules' ) );
+	}
+
 	public function test_each_lokalizacja_links_the_group_offer_page_of_its_city(): void {
 		( new Seed_Command() )->run( array(), array() );
 
