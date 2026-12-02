@@ -25,6 +25,8 @@ services:
       WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:?}
       # Noindex and analytics follow WP_ENVIRONMENT_TYPE, never blog_public (ADR 0006).
       # WP_HOME/WP_SITEURL follow PW_SITE_URL, so the domain is not taken from the migrated database.
+      # WP Mail SMTP is configured only by WPMS_* constants from PW_SMTP_* (never in the database, which
+      # migrates to production); without PW_SMTP_HOST the plugin keeps the default PHP mail().
       WORDPRESS_CONFIG_EXTRA: |
         define( 'WP_ENVIRONMENT_TYPE', 'staging' );
         define( 'DISALLOW_FILE_EDIT', true );
@@ -34,6 +36,21 @@ services:
           define( 'WP_HOME', getenv( 'PW_SITE_URL' ) );
           define( 'WP_SITEURL', getenv( 'PW_SITE_URL' ) );
         }
+        if ( getenv( 'PW_SMTP_HOST' ) ) {
+          define( 'WPMS_ON', true );
+          define( 'WPMS_MAILER', 'smtp' );
+          define( 'WPMS_SMTP_HOST', getenv( 'PW_SMTP_HOST' ) );
+          define( 'WPMS_SMTP_PORT', (int) ( getenv( 'PW_SMTP_PORT' ) ?: 587 ) );
+          define( 'WPMS_SSL', getenv( 'PW_SMTP_ENCRYPTION' ) ?: 'tls' );
+          define( 'WPMS_SMTP_AUTOTLS', true );
+          define( 'WPMS_SMTP_AUTH', '' !== (string) getenv( 'PW_SMTP_USER' ) );
+          define( 'WPMS_SMTP_USER', (string) getenv( 'PW_SMTP_USER' ) );
+          define( 'WPMS_SMTP_PASS', (string) getenv( 'PW_SMTP_PASSWORD' ) );
+          define( 'WPMS_MAIL_FROM', (string) getenv( 'PW_SMTP_FROM' ) );
+          define( 'WPMS_MAIL_FROM_FORCE', true );
+          define( 'WPMS_MAIL_FROM_NAME', (string) getenv( 'PW_SMTP_FROM_NAME' ) );
+          define( 'WPMS_MAIL_FROM_NAME_FORCE', true );
+        }
       PW_SITE_URL: ${PW_SITE_URL:?}
       PW_SITE_TITLE: ${PW_SITE_TITLE:-Stage}
       # Preview gate (mu-plugin pw-preview-mode.php, #82).
@@ -42,6 +59,14 @@ services:
       PW_ADMIN_USER: ${PW_ADMIN_USER:-}
       PW_ADMIN_EMAIL: ${PW_ADMIN_EMAIL:-}
       PW_ADMIN_PASSWORD: ${PW_ADMIN_PASSWORD:-}
+      # Outgoing mail (WP Mail SMTP constants above). All optional.
+      PW_SMTP_HOST: ${PW_SMTP_HOST:-}
+      PW_SMTP_PORT: ${PW_SMTP_PORT:-587}
+      PW_SMTP_ENCRYPTION: ${PW_SMTP_ENCRYPTION:-tls}
+      PW_SMTP_USER: ${PW_SMTP_USER:-}
+      PW_SMTP_PASSWORD: ${PW_SMTP_PASSWORD:-}
+      PW_SMTP_FROM: ${PW_SMTP_FROM:-}
+      PW_SMTP_FROM_NAME: ${PW_SMTP_FROM_NAME:-}
     volumes:
       - uploads:/var/www/html/wp-content/uploads
 

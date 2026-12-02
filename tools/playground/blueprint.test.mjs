@@ -40,6 +40,16 @@ test( 'blueprint activates GTM4WP like every other environment (#83)', () => {
 	);
 } );
 
+test( 'blueprint leaves WP Mail SMTP out: stage-only, its setup wizard redirect would hijack wp-admin', () => {
+	// Activation sets a transient that redirects the next wp-admin request to the wizard.
+	const plugins = steps
+		.filter( ( step ) => step.step === 'activatePlugin' )
+		.map( ( step ) => step.pluginPath );
+	assert.ok(
+		plugins.every( ( path ) => ! path.startsWith( 'wp-mail-smtp/' ) )
+	);
+} );
+
 test( 'blueprint sets PHP_SELF to /index.php for front-end requests, as Apache does (#117)', () => {
 	const write = steps.find(
 		( step ) =>

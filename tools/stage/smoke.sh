@@ -5,7 +5,8 @@
 #      token, wp-login.php open, ?preview_mode=<token> → 302 + cookie → home 200 (all front-end requests
 #      below go through that cookie jar), pw-theme active, shipped plugins active,
 #      seed ran (Lokalizacje exist), staging environment, file edits disabled, noindex (meta robots,
-#      robots.txt) and no GTM (#83), Aktualności under /aktualnosci/ (ADR 0016);
+#      robots.txt) and no GTM (#83), Aktualności under /aktualnosci/ (ADR 0016), WP Mail SMTP set up
+#      from the PW_SMTP_* constants (no mail is sent);
 #   2. add a page and an upload, change a theme file, rebuild and recreate (= redeploy) → the new
 #      theme file is served, page and upload survive, second start runs migrations only;
 #   3. always (also on failure / Ctrl+C): down --volumes --remove-orphans --rmi local + prune of the
@@ -34,6 +35,10 @@ PW_ADMIN_PASSWORD="$(secret)"
 export PW_PREVIEW_TOKEN PW_ADMIN_PASSWORD PW_ADMIN_USER=admin PW_ADMIN_EMAIL=admin@example.com
 export PW_SITE_TITLE='Stage smoke'
 export PW_SITE_URL="$URL"
+# WP Mail SMTP constants only (compose.yml); the smoke test never sends mail.
+PW_SMTP_PASSWORD="$(secret)"
+export PW_SMTP_PASSWORD PW_SMTP_HOST=smtp.example.test PW_SMTP_USER=smoke@example.test
+export PW_SMTP_FROM=stage@example.test PW_SMTP_FROM_NAME='Stage smoke mail'
 
 compose() {
 	docker compose -p "$PROJECT" -f compose.yml -f compose.local.yml "$@"
@@ -102,6 +107,18 @@ check_noindex() {
 	ok 'noindex: robots.txt Disallow: /'
 }
 
+# WP Mail SMTP reads its settings from the WPMS_* constants built from PW_SMTP_* (compose.yml), not the database.
+check_smtp() {
+	# shellcheck disable=SC2016 # PHP code, expanded by PHP, not the shell.
+	local php='$o = \WPMailSMTP\Options::init(); echo implode( "|", array(
+		$o->get( "mail", "mailer" ), $o->get( "smtp", "host" ), $o->get( "smtp", "port" ),
+		$o->get( "smtp", "encryption" ), (int) $o->get( "smtp", "auth" ), $o->get( "smtp", "user" ),
+		$o->get( "mail", "from_email" ), $o->get( "mail", "from_name" ),
+		$o->get( "smtp", "pass" ) === getenv( "PW_SMTP_PASSWORD" ) ? "pass" : "no pass" ) );'
+	expect_equal 'smtp: settings from constants' "$(wp_cli eval "$php")" \
+		'smtp|smtp.example.test|587|tls|1|smoke@example.test|stage@example.test|Stage smoke mail|pass'
+}
+
 # Aktualności under /aktualnosci/ (ADR 0016): the posts page, a seeded post and the category
 # archive, whose rules are only right when the flush ran apart from the structure change.
 check_aktualnosci() {
@@ -162,6 +179,7 @@ expect_equal 'file edits disabled' \
 	"$(wp_cli eval 'echo DISALLOW_FILE_EDIT && DISALLOW_FILE_MODS ? "yes" : "no";')" yes
 check_noindex
 check_aktualnosci
+check_smtp
 
 echo "# content added on stage"
 page_id="$(wp_cli post create --post_type=page --post_status=publish --post_title='Smoke page' --porcelain)"
