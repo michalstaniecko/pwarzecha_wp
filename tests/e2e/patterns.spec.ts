@@ -1,11 +1,21 @@
 /**
- * Biblioteka Sekcji in the editor (#89): every `pw/sekcja-*` pattern inserted through the
- * inserter (Patterns → „Sekcje”) passes block validation, logs no console error and stays fully
- * editable (no contentOnly); an inserted Sekcja can be duplicated and moved. Block validation
- * only runs in the editor, so this spec is the real check of the markup in theme/inc/patterns/.
+ * Biblioteka Sekcji in the editor (#89): every `pw/sekcja-*` pattern inserted into the editor
+ * passes block validation, logs no console error and stays fully editable (no contentOnly); an
+ * inserted Sekcja can be duplicated and moved. Block validation only runs in the editor, so this
+ * spec is the real check of the markup in theme/inc/patterns/.
+ *
+ * One editor load for the whole library (#115): each pattern is inserted the way the inserter
+ * does it (parsed blocks of the allowed pattern, cloned) in its own step with soft assertions,
+ * so a failure still names the pattern. The real inserter UI (Patterns → „Sekcje”, paginated)
+ * is exercised by the duplicate/move test. Registration details (exact library, no core
+ * patterns) are covered by PHPUnit: PatternsTest, EditorSettingsTest.
  */
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
-import type { Editor, PageUtils } from '@wordpress/e2e-test-utils-playwright';
+import type {
+	Admin,
+	Editor,
+	PageUtils,
+} from '@wordpress/e2e-test-utils-playwright';
 
 /** The library (pattern titles as in the inserter), mirrors PatternsTest::LIBRARY. */
 const SEKCJE: Record< string, string > = {
@@ -91,6 +101,78 @@ async function insertSekcja(
 }
 
 /**
+ * Patterns the inserter offers at the root of the page (name, title, categories).
+ *
+ * @param editor Editor fixture.
+ */
+function allowedPatterns( editor: Editor ) {
+	return editor.page.evaluate( () =>
+		(
+			window.wp.data
+				.select( 'core/block-editor' )
+				.__experimentalGetAllowedPatterns() as Array< {
+				name: string;
+				title: string;
+				categories?: string[];
+			} >
+		 ).map( ( { name, title, categories } ) => ( {
+			name,
+			title,
+			categories: categories ?? [],
+		} ) )
+	);
+}
+
+/**
+ * The „Sekcje” category as the inserter sees it: pattern name → title.
+ *
+ * @param editor Editor fixture.
+ */
+async function sekcjeInEditor( editor: Editor ) {
+	return Object.fromEntries(
+		( await allowedPatterns( editor ) )
+			.filter(
+				( pattern ) =>
+					pattern.categories.includes( 'pw-sekcje' ) &&
+					pattern.name !== 'pw/sekcja-trener'
+			)
+			.map( ( pattern ) => [ pattern.name, pattern.title ] )
+	);
+}
+
+/**
+ * Empties the canvas and inserts a pattern as the inserter does: its parsed blocks (with
+ * `metadata.patternName`), cloned.
+ *
+ * @param editor Editor fixture.
+ * @param name   Pattern name.
+ */
+async function insertPattern( editor: Editor, name: string ) {
+	await editor.page.evaluate( ( patternName ) => {
+		const { select, dispatch } = window.wp.data;
+		const pattern = (
+			select(
+				'core/block-editor'
+			).__experimentalGetAllowedPatterns() as Array< {
+				name: string;
+				blocks: unknown[];
+			} >
+		 ).find( ( candidate ) => candidate.name === patternName );
+		if ( ! pattern ) {
+			throw new Error(
+				`Pattern ${ patternName } is not in the inserter`
+			);
+		}
+		dispatch( 'core/block-editor' ).resetBlocks( [] );
+		dispatch( 'core/block-editor' ).insertBlocks(
+			pattern.blocks.map( ( block ) =>
+				window.wp.blocks.cloneBlock( block )
+			)
+		);
+	}, name );
+}
+
+/**
  * Every block in the editor, depth first, with its validity and editing mode.
  *
  * @param editor Editor fixture.
@@ -160,81 +242,91 @@ test.describe( 'Biblioteka Sekcji (pw/sekcja-*) in the editor', () => {
 		}
 	} );
 
-	test.beforeEach( async ( { admin } ) => {
-		await admin.visitAdminPage(
-			'post.php',
-			`post=${ pageId }&action=edit`
-		);
-	} );
+	/**
+	 * Opens the page of this file in the editor.
+	 *
+	 * @param admin Admin fixture.
+	 */
+	const openPage = ( admin: Admin ) =>
+		admin.visitAdminPage( 'post.php', `post=${ pageId }&action=edit` );
 
-	test( 'the „Sekcje” category holds exactly the library', async ( {
-		requestUtils,
+	test( 'every Sekcja of the library inserts without validation errors', async ( {
+		admin,
+		editor,
 	} ) => {
-		const patterns = ( await requestUtils.rest( {
-			path: '/wp/v2/block-patterns/patterns',
-		} ) ) as Array< {
-			name: string;
-			title: string;
-			categories: string[];
-		} >;
-		const sekcje = patterns.filter(
-			( pattern ) =>
-				pattern.categories?.includes( 'pw-sekcje' ) &&
-				pattern.name !== 'pw/sekcja-trener'
-		);
-
-		expect(
-			Object.fromEntries(
-				sekcje.map( ( pattern ) => [ pattern.name, pattern.title ] )
-			)
-		).toEqual( SEKCJE );
-		// No core or wp.org patterns next to them.
-		expect(
-			patterns.filter( ( pattern ) => ! pattern.name.startsWith( 'pw/' ) )
-		).toEqual( [] );
-	} );
-
-	for ( const [ name, title ] of Object.entries( SEKCJE ) ) {
-		test( `${ name } inserts without validation errors`, async ( {
-			editor,
-			pageUtils,
-		} ) => {
-			const errors: string[] = [];
-			editor.page.on( 'console', ( message ) => {
-				if ( message.type() === 'error' ) {
-					errors.push( message.text() );
-				}
-			} );
-
-			await insertSekcja( editor, pageUtils, title );
-
-			const blocks = await blockStates( editor );
-			expect( blocks.length ).toBeGreaterThan( 0 );
-			expect( blocks.filter( ( block ) => ! block.valid ) ).toEqual( [] );
-			// Unsynced patterns stay fully editable (disableContentOnlyForUnsyncedPatterns, #43).
-			expect(
-				blocks.filter( ( block ) => block.mode !== 'default' )
-			).toEqual( [] );
-			await expect(
-				editor.canvas.locator( '.block-editor-warning' )
-			).toHaveCount( 0 );
-			expect( errors ).toEqual( [] );
-			if (
-				name.includes( 'karty-ofert' ) ||
-				name.includes( 'zobacz-tez' )
-			) {
-				// The card of the Chorzów Strona oferty is in both grids.
-				expect( blocks.map( ( block ) => block.name ) ).toContain(
-					'pw/offer-card'
-				);
+		await openPage( admin );
+		const errors: string[] = [];
+		editor.page.on( 'console', ( message ) => {
+			if ( message.type() === 'error' ) {
+				errors.push( message.text() );
 			}
 		} );
-	}
+
+		// The inserter offers exactly the library in „Sekcje” (patterns load asynchronously).
+		await expect.poll( () => sekcjeInEditor( editor ) ).toEqual( SEKCJE );
+
+		for ( const name of Object.keys( SEKCJE ) ) {
+			await test.step( name, async () => {
+				errors.length = 0;
+				await insertPattern( editor, name );
+
+				const blocks = await blockStates( editor );
+				expect.soft( blocks.length, name ).toBeGreaterThan( 0 );
+				expect
+					.soft(
+						blocks.filter( ( block ) => ! block.valid ),
+						name
+					)
+					.toEqual( [] );
+				// Unsynced patterns stay fully editable (disableContentOnlyForUnsyncedPatterns, #43):
+				// the Sekcja carries patternName as from the inserter, yet nothing is contentOnly.
+				expect
+					.soft(
+						await editor.page.evaluate(
+							() =>
+								window.wp.data
+									.select( 'core/block-editor' )
+									.getBlocks()[ 0 ]?.attributes.metadata
+									?.patternName
+						),
+						name
+					)
+					.toBe( name );
+				expect
+					.soft(
+						blocks.filter( ( block ) => block.mode !== 'default' ),
+						name
+					)
+					.toEqual( [] );
+				await expect
+					.soft(
+						editor.canvas.locator( '.block-editor-warning' ),
+						name
+					)
+					.toHaveCount( 0 );
+				if (
+					name.includes( 'karty-ofert' ) ||
+					name.includes( 'zobacz-tez' )
+				) {
+					// The card of the Chorzów Strona oferty is in both grids.
+					expect
+						.soft(
+							blocks.map( ( block ) => block.name ),
+							name
+						)
+						.toContain( 'pw/offer-card' );
+				}
+				expect.soft( errors, name ).toEqual( [] );
+			} );
+		}
+	} );
 
 	test( 'an inserted Sekcja can be duplicated and moved down', async ( {
+		admin,
 		editor,
 		pageUtils,
 	} ) => {
+		await openPage( admin );
 		await insertSekcja( editor, pageUtils, 'FAQ' );
 		await insertSekcja( editor, pageUtils, 'Film' );
 		// The floating toolbar of the top block can sit under the wp-admin menu (see section.spec.ts).
