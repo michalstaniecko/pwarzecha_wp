@@ -154,7 +154,7 @@ function wpCalls( box ) {
 		.map( ( call ) => call.replace( / --path=\S+ --allow-root/, '' ) );
 }
 
-test( 'empty database: installs core with /%postname%/ permalinks, activates the theme and every shipped plugin, migrates, seeds', ( t ) => {
+test( 'empty database: installs core with /aktualnosci/%postname%/ permalinks (ADR 0016), activates the theme and every shipped plugin, migrates, seeds', ( t ) => {
 	const box = sandbox( t );
 	box.files( {
 		'opt/plugins/wordpress-seo/wp-seo.php': '<?php',
@@ -166,7 +166,7 @@ test( 'empty database: installs core with /%postname%/ permalinks, activates the
 	assert.deepEqual( wpCalls( box ), [
 		'wp core is-installed',
 		'wp core install --url=http://localhost:8080 --title=Stage --admin_user=zleceniodawca --admin_email=admin@example.com --admin_password=secret --skip-email',
-		'wp rewrite structure /%postname%/',
+		'wp rewrite structure /aktualnosci/%postname%/',
 		'wp theme activate pw-theme',
 		'wp plugin activate another-plugin wordpress-seo',
 		'wp pw migrate',
