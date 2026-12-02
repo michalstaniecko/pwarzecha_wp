@@ -15,6 +15,28 @@ export const BLUEPRINT = join( root, 'tests/e2e/blueprint.json' );
 export const BOOT_TIMEOUT_MS = 180_000;
 
 /**
+ * Options of `runCLI()` for the e2e site.
+ *
+ * @param {Object} options
+ * @param {number} options.port Port on 127.0.0.1.
+ * @return {Object} Arguments of `runCLI()`.
+ */
+export function serverOptions( { port } ) {
+	return {
+		command: 'server',
+		php: PHP_VERSION,
+		wp: WP_VERSION,
+		port,
+		// Playwright runs 2 files at a time (#118); below 6 PHP workers Playground CLI warns about
+		// deadlocks on file locks, and its default is cpus - 1 (3 on a GitHub runner).
+		workers: 6,
+		mount: mounts(),
+		blueprint: JSON.parse( readFileSync( BLUEPRINT, 'utf8' ) ),
+		verbosity: 'quiet',
+	};
+}
+
+/**
  * Boots WordPress from the blueprint.
  *
  * @param {Object} options
@@ -36,15 +58,7 @@ export async function startServer( { port } ) {
 	} );
 	try {
 		const server = await Promise.race( [
-			runCLI( {
-				command: 'server',
-				php: PHP_VERSION,
-				wp: WP_VERSION,
-				port,
-				mount: mounts(),
-				blueprint: JSON.parse( readFileSync( BLUEPRINT, 'utf8' ) ),
-				verbosity: 'quiet',
-			} ),
+			runCLI( serverOptions( { port } ) ),
 			timeout,
 		] );
 		return {
