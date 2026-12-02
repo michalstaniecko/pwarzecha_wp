@@ -230,6 +230,18 @@ final class Seed_Command {
 	/**
 	 * Lead of the Aktualności list (`home.html` reads the excerpt of the posts page, #20).
 	 */
+	/**
+	 * Permalinks of the site map (#30, ADR 0016): posts under the slug of the posts page.
+	 */
+	public const PERMALINK_STRUCTURE = '/aktualnosci/%postname%/';
+
+	/**
+	 * Whether this run changed the permalink structure (see run()).
+	 *
+	 * @var bool
+	 */
+	private bool $permalinks_changed = false;
+
 	private const AKTUALNOSCI_ZAJAWKA = 'Tu piszę, co dzieje się na naszych zajęciach w Chorzowie i Katowicach: nowe grupy, zmiany w Grafiku, pokazy w przedszkolach i szkołach. Jeśli zastanawiasz się, czy zapisać dziecko, zobacz, jak wyglądają nasze treningi od środka.';
 
 	/**
@@ -313,6 +325,11 @@ final class Seed_Command {
 		$report = array();
 		foreach ( array_intersect( $parts, array_keys( $seeders ) ) as $part ) {
 			$report[ $part ] = call_user_func( $seeders[ $part ] );
+		}
+		// Rules flushed in the request that changed the structure keep the old front in the
+		// taxonomy rules (ADR 0016): drop them last, the next request rebuilds them.
+		if ( $this->permalinks_changed ) {
+			delete_option( 'rewrite_rules' );
 		}
 		return $report;
 	}
@@ -614,7 +631,7 @@ final class Seed_Command {
 	/**
 	 * Pages of the site map (#30) with their Sekcje (theme/inc/cli/seed-content/<slug>.php),
 	 * meta (`pw_schema_typ`, `pw_lokalizacja`, `pw_reguly_uklad`), the reading and privacy
-	 * options, the Strona oferty of each Lokalizacja, 4 Aktualności and the Trener link.
+	 * options, the permalink structure (ADR 0016), the Strona oferty of each Lokalizacja, 4 Aktualności and the Trener link.
 	 *
 	 * Pages are found by slug; a page without `_pw_seed` (added by hand) is never touched. All
 	 * pages are created first and filled afterwards, because the content links them by ID (Karty
@@ -651,6 +668,10 @@ final class Seed_Command {
 		update_option( 'page_for_posts', $this->find_post( 'page', 'aktualnosci' ) );
 		update_option( 'posts_per_page', PW_NEWS_PER_PAGE );
 		update_option( 'wp_page_for_privacy_policy', $this->find_post( 'page', 'polityka-prywatnosci' ) );
+		if ( get_option( 'permalink_structure' ) !== self::PERMALINK_STRUCTURE ) {
+			update_option( 'permalink_structure', self::PERMALINK_STRUCTURE );
+			$this->permalinks_changed = true;
+		}
 
 		foreach ( self::STRONA_OFERTY_LOKALIZACJI as $slug => $oferta ) {
 			$lokalizacja = $this->find_post( \PW\Data\Lokalizacja\POST_TYPE, $slug );
