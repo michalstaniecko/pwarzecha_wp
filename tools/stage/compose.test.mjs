@@ -99,3 +99,50 @@ test( '.env.example names every variable the Compose files read, with no values'
 		}
 	}
 } );
+
+test( 'SMTP (WP Mail SMTP) is configured only by constants from PW_SMTP_* variables, never in the database', () => {
+	const extra = env.WORDPRESS_CONFIG_EXTRA.replace( /\s+/g, ' ' );
+	const guard = "if ( getenv( 'PW_SMTP_HOST' ) ) {";
+	assert.ok( extra.includes( guard ), guard );
+	const body = extra.slice( extra.indexOf( guard ) );
+	for ( const define of [
+		"define( 'WPMS_ON', true );",
+		"define( 'WPMS_MAILER', 'smtp' );",
+		"define( 'WPMS_SMTP_HOST', getenv( 'PW_SMTP_HOST' ) );",
+		"define( 'WPMS_SMTP_PORT', (int) ( getenv( 'PW_SMTP_PORT' ) ?: 587 ) );",
+		"define( 'WPMS_SSL', getenv( 'PW_SMTP_ENCRYPTION' ) ?: 'tls' );",
+		"define( 'WPMS_SMTP_AUTH', '' !== (string) getenv( 'PW_SMTP_USER' ) );",
+		"define( 'WPMS_SMTP_USER', (string) getenv( 'PW_SMTP_USER' ) );",
+		"define( 'WPMS_SMTP_PASS', (string) getenv( 'PW_SMTP_PASSWORD' ) );",
+		"define( 'WPMS_SMTP_AUTOTLS', true );",
+		"define( 'WPMS_MAIL_FROM', (string) getenv( 'PW_SMTP_FROM' ) );",
+		"define( 'WPMS_MAIL_FROM_FORCE', true );",
+		// An empty WPMS_MAIL_FROM_NAME counts as undefined: the plugin falls back to the site title.
+		"define( 'WPMS_MAIL_FROM_NAME', (string) getenv( 'PW_SMTP_FROM_NAME' ) );",
+		"define( 'WPMS_MAIL_FROM_NAME_FORCE', true );",
+	] ) {
+		assert.ok( body.includes( define ), define );
+	}
+	// Every variable is optional: without PW_SMTP_HOST the stage simply sends no SMTP mail.
+	for ( const name of [
+		'PW_SMTP_HOST',
+		'PW_SMTP_PORT',
+		'PW_SMTP_ENCRYPTION',
+		'PW_SMTP_USER',
+		'PW_SMTP_PASSWORD',
+		'PW_SMTP_FROM',
+		'PW_SMTP_FROM_NAME',
+	] ) {
+		assert.match(
+			env[ name ],
+			new RegExp( `^\\$\\{${ name }:-[^}]*\\}$` ),
+			name
+		);
+	}
+} );
+
+test( 'WP Mail SMTP ships in the stage image (Composer require, not require-dev)', () => {
+	// The Dockerfile installs `composer install --no-dev` into /opt/pw/plugins.
+	const composer = JSON.parse( read( 'composer.json' ) );
+	assert.match( composer.require[ 'wpackagist-plugin/wp-mail-smtp' ], /^\^/ );
+} );

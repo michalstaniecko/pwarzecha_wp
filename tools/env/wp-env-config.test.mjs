@@ -22,6 +22,8 @@ test( 'dev runs WP 7.1.5, PHP 8.4, MariaDB 11.8 on port 8888 as a local environm
 	assert.equal( dev.config.SCRIPT_DEBUG, false );
 } );
 
+// WP Mail SMTP is stage-only (compose.yml): locally there is no SMTP, and its setup wizard
+// redirect after activation would hijack wp-admin in e2e on the tests instance.
 test( 'dev has the theme as pw-theme (same slug as Playground) and the pinned plugins', () => {
 	assert.equal( dev.mappings[ 'wp-content/themes/pw-theme' ], './theme' );
 	assert.deepEqual( dev.plugins, [
