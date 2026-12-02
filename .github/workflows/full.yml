@@ -3,7 +3,7 @@
 # the same image as `npm run test:visual`, so the committed baselines apply. Runs on push to
 # develop, on PRs labelled `ci:full`, manually and from release.yml (#96).
 # Budget (measured in #118/#119; every job is billed rounded up to a whole minute): push/manual
-# ~22–29 billed min per run (fast ~7, e2e 9–17, Lighthouse 5–6), wall clock ~fast + e2e; a `ci:full`
+# ~22–29 billed min per run (fast ~7, e2e 9–17, Lighthouse 5–7), wall clock ~fast + e2e; a `ci:full`
 # PR runs e2e only, ~9–17. e2e regularly above ~12 min → shard it (tests/README.md).
 # Conditions and the concurrency group are evaluated against sample events in
 # tools/ci/full.test.mjs (`npm run test:tools`).
