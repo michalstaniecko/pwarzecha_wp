@@ -1,12 +1,13 @@
 /**
  * Aktualności under `/aktualnosci/%postname%/` (#117, ADR 0016), the structure set by the seed:
- * the second page of the list, a post and a category archive, as a visitor.
+ * the second page of the list, an Aktualność and a category archive, as a visitor.
  *
- * Shared database: the spec adds only the posts it needs for a second page and deletes them.
+ * Shared database: the spec adds only the Aktualności it needs for a second page and deletes them.
  */
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
+import { deleteByIds } from './utils/rest';
 
-type Post = { id: number; slug: string; link: string };
+type Aktualnosc = { id: number; slug: string; link: string };
 
 const POSTS_PER_PAGE = 9;
 
@@ -16,27 +17,21 @@ test.describe( 'Aktualności permalinks', () => {
 	const created: number[] = [];
 
 	test.beforeAll( async ( { requestUtils } ) => {
-		const published: Post[] = await requestUtils.rest( {
+		const published: Aktualnosc[] = await requestUtils.rest( {
 			path: '/wp/v2/posts',
 			params: { status: 'publish', per_page: 100, _fields: 'id' },
 		} );
 		for ( let i = published.length; i <= POSTS_PER_PAGE; i++ ) {
-			const post = await requestUtils.createPost( {
+			const aktualnosc = await requestUtils.createPost( {
 				title: `Permalink e2e ${ i }`,
 				status: 'publish',
 			} );
-			created.push( post.id );
+			created.push( aktualnosc.id );
 		}
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
-		for ( const id of created ) {
-			await requestUtils.rest( {
-				method: 'DELETE',
-				path: `/wp/v2/posts/${ id }`,
-				params: { force: true },
-			} );
-		}
+		await deleteByIds( requestUtils, 'posts', created );
 	} );
 
 	test( 'the second page of the list is /aktualnosci/page/2/', async ( {
@@ -49,23 +44,25 @@ test.describe( 'Aktualności permalinks', () => {
 		await expect( page.locator( 'body' ) ).toHaveClass( /\bblog\b/ );
 	} );
 
-	test( 'a post lives at /aktualnosci/<slug>/', async ( {
+	test( 'an Aktualność lives at /aktualnosci/<slug>/', async ( {
 		page,
 		requestUtils,
 	} ) => {
-		const [ post ]: Post[] = await requestUtils.rest( {
+		const [ aktualnosc ]: Aktualnosc[] = await requestUtils.rest( {
 			path: '/wp/v2/posts',
 			params: { per_page: 1, _fields: 'id,slug,link' },
 		} );
-		expect( new URL( post.link ).pathname ).toBe(
-			`/aktualnosci/${ post.slug }/`
+		expect( new URL( aktualnosc.link ).pathname ).toBe(
+			`/aktualnosci/${ aktualnosc.slug }/`
 		);
 
-		const response = await page.goto( `/aktualnosci/${ post.slug }/` );
+		const response = await page.goto(
+			`/aktualnosci/${ aktualnosc.slug }/`
+		);
 
 		expect( response?.status() ).toBe( 200 );
 		await expect( page.locator( 'body' ) ).toHaveClass(
-			new RegExp( `\\bpostid-${ post.id }\\b` )
+			new RegExp( `\\bpostid-${ aktualnosc.id }\\b` )
 		);
 	} );
 

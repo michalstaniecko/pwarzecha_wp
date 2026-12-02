@@ -3,6 +3,7 @@
  * down, then check the order on the front end. The model for editor tests of Sekcje.
  */
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
+import { deleteByIds } from '../utils/rest';
 
 /** Test pattern: two Sekcje as saved markup (exercises save() and block validation). */
 const PATTERN =
@@ -19,11 +20,7 @@ test.describe( 'Sekcja (pw/section) in the editor', () => {
 
 	test.afterEach( async ( { requestUtils } ) => {
 		if ( created ) {
-			await requestUtils.rest( {
-				method: 'DELETE',
-				path: `/wp/v2/pages/${ created }`,
-				params: { force: true },
-			} );
+			await deleteByIds( requestUtils, 'pages', [ created ] );
 			created = undefined;
 		}
 	} );
