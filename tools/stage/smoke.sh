@@ -112,6 +112,9 @@ check_aktualnosci() {
 	expect_equal "permalinks: post /aktualnosci/$post/" "$(status "$URL/aktualnosci/$post/")" 200
 	expect_equal "permalinks: category /aktualnosci/category/$category/" \
 		"$(status "$URL/aktualnosci/category/$category/")" 200
+	# No rewrite rule matches a top-level unknown slug: Apache still answers 404, not the home page
+	# (Playground needs a mu-plugin for that, tests/README.md).
+	expect_equal 'permalinks: unknown URL 404' "$(status "$URL/nie-ma-takiej-strony/")" 404
 }
 
 # Preview gate (#82, ADR 0006): no token → 403 + noindex, token → 302 + cookie → 200.
