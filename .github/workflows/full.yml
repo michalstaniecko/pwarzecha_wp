@@ -1,8 +1,12 @@
-# Full CI (#45, ADR 0010): ci.yml as the gate, then Playwright e2e + visual + axe (styleguide,
-# editor, interactions) and Lighthouse CI (#94, not on PRs) in the Playwright container – the same image as `npm run test:visual`, so
-# the committed baselines apply. Runs on push to develop, on PRs labelled `ci:full`, manually and
-# from release.yml (#96). Budget: ≤ 10 billed min per run. Conditions and the concurrency group
-# are evaluated against sample events in tools/ci/full.test.mjs (`npm run test:tools`).
+# Full CI (#45, ADR 0010): ci.yml as the gate, then – side by side – Playwright e2e + visual + axe
+# (styleguide, editor, interactions) and Lighthouse CI (#94, not on PRs) in the Playwright container –
+# the same image as `npm run test:visual`, so the committed baselines apply. Runs on push to
+# develop, on PRs labelled `ci:full`, manually and from release.yml (#96).
+# Budget (measured in #118/#119; every job is billed rounded up to a whole minute): push/manual
+# ~22–29 billed min per run (fast ~7, e2e 9–17, Lighthouse 5–6), wall clock ~fast + e2e; a `ci:full`
+# PR runs e2e only, ~9–17. e2e regularly above ~12 min → shard it (tests/README.md).
+# Conditions and the concurrency group are evaluated against sample events in
+# tools/ci/full.test.mjs (`npm run test:tools`).
 name: full
 
 on:
@@ -151,11 +155,13 @@ jobs:
           retention-days: 7
 
   # Lighthouse CI (#94, ADR 0005): mobile budget on the seeded Playground site, 3 runs (median).
-  # Not on PRs (not even `ci:full`) – push to develop, manual runs and release.yml only. Same
-  # container as e2e: its Chromium is the Chrome of lhci.
+  # Not on PRs (not even `ci:full`) – push to develop, manual runs and release.yml only. Runs next
+  # to e2e (#119), gated like it on `fast`. Same container as e2e: its Chromium is the Chrome of lhci.
   lighthouse:
-    needs: e2e
-    if: github.event_name != 'pull_request' && !inputs.update_snapshots
+    needs: fast
+    if: >-
+      !cancelled() && needs.fast.result != 'failure' && needs.fast.result != 'cancelled' &&
+      github.event_name != 'pull_request' && !inputs.update_snapshots
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     container:
@@ -204,5 +210,6 @@ jobs:
         with:
           name: lighthouse-report
           path: .lighthouseci/
+          include-hidden-files: true # the directory itself is hidden
           retention-days: 7
           if-no-files-found: ignore
