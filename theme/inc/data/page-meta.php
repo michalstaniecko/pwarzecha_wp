@@ -5,6 +5,10 @@
  * both – there is no special "all" value; "all" is a block attribute, not meta.
  * Pages also support the excerpt (`add_excerpt_support()`).
  *
+ * Page meta `pw_reguly_uklad` (#92): `wylaczone` turns off the rhythm layout rules (punkty
+ * kontaktu) on a page that needs no CtaBar, e.g. Polityka prywatności; `''` (default) = rules on.
+ * Checkbox in the document panel „Reguły układu” (src/editor/layout-rules/).
+ *
  * Edited in the document panel „Lokalizacje i schema” (src/editor/page-panel/), read by
  * blocks and the schema only through `pw_strona_lokalizacje()` (inc/data/page-meta-repository.php).
  *
@@ -17,8 +21,11 @@ defined( 'ABSPATH' ) || exit;
 
 const LOKALIZACJA_KEY = 'pw_lokalizacja';
 
+const REGULY_KEY       = 'pw_reguly_uklad';
+const REGULY_WYLACZONE = 'wylaczone';
+
 /**
- * Registers `pw_lokalizacja` on pages (single, in REST, edited by users who can edit the page).
+ * Registers `pw_lokalizacja` and `pw_reguly_uklad` on pages (single, in REST, edited by users who can edit the page).
  */
 function register_meta(): void {
 	register_post_meta(
@@ -38,6 +45,28 @@ function register_meta(): void {
 			'auth_callback'     => '\PW\Data\can_edit_post_meta',
 		)
 	);
+
+	register_post_meta(
+		'page',
+		REGULY_KEY,
+		array(
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'default'           => '',
+			'sanitize_callback' => __NAMESPACE__ . '\sanitize_reguly',
+			'auth_callback'     => '\PW\Data\can_edit_post_meta',
+		)
+	);
+}
+
+/**
+ * Sanitises `pw_reguly_uklad`: `wylaczone` or `''`.
+ *
+ * @param mixed $value Raw value.
+ */
+function sanitize_reguly( $value ): string {
+	return REGULY_WYLACZONE === $value ? REGULY_WYLACZONE : '';
 }
 
 /**

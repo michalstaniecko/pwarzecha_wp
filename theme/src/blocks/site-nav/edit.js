@@ -24,12 +24,12 @@ const QUERY = {
 };
 
 /**
- * @param {Object}                                       props
- * @param {{menuRef?: number, kontaktStronaId?: number}} props.attributes    Block attributes.
- * @param {(attrs: Object) => void}                      props.setAttributes Attribute setter.
+ * @param {Object}                                                          props
+ * @param {{menuRef?: number, menuSlug?: string, kontaktStronaId?: number}} props.attributes    Block attributes.
+ * @param {(attrs: Object) => void}                                         props.setAttributes Attribute setter.
  */
 export default function Edit( { attributes, setAttributes } ) {
-	const { menuRef, kontaktStronaId } = attributes;
+	const { menuRef, menuSlug, kontaktStronaId } = attributes;
 	const menus = useEntityRecords( 'postType', 'wp_navigation', QUERY );
 	const pages = useEntityRecords( 'postType', 'page', QUERY );
 	const toId = ( value ) => Number( value ) || undefined;
@@ -80,7 +80,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			{ ! menuRef && (
+			{ ! menuRef && ! menuSlug && (
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'Wybierz menu w ustawieniach bloku – bez niego widać tylko przyciski kontaktu.',

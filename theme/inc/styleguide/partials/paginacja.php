@@ -44,6 +44,15 @@ add_filter(
 					echo '<div class="sg-demo__full">' . $empty . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup.
 					pw_sg_row_end();
 				}
+
+				// Empty search results (search.html, #88): links of the pattern pw/offer-links.
+				$links = '';
+				foreach ( array( 'Chorzów', 'Katowice', 'Treningi 1:1 dla dorosłych', 'Treningi 1:1 dla dzieci', 'Przedszkola', 'Szkoły i instytucje' ) as $label ) {
+					$links .= '<li><a href="#sg-paginacja">' . esc_html( $label ) . '</a></li>';
+				}
+				pw_sg_row( 'Pusta lista wyszukiwania z linkami do Stron oferty', 'pusta-wyszukiwanie' );
+				echo '<div class="sg-demo__full"><div class="wp-block-query-no-results"><p>Nie znaleźliśmy stron pasujących do wyszukiwania. Spróbuj innego słowa albo sprawdź nasze zajęcia:</p><ul class="wp-block-list sp-empty__links">' . $links . '</ul></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup, labels escaped above.
+				pw_sg_row_end();
 			},
 		);
 		return $groups;

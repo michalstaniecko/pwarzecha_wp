@@ -39,3 +39,13 @@ test( 'blueprint activates GTM4WP like every other environment (#83)', () => {
 		)
 	);
 } );
+
+test( 'blueprint sets PHP_SELF to /index.php for front-end requests, as Apache does (#117)', () => {
+	const write = steps.find(
+		( step ) =>
+			step.step === 'writeFile' &&
+			step.path.startsWith( '/wordpress/wp-content/mu-plugins/' )
+	);
+	assert.ok( write, 'a mu-plugin written by the blueprint' );
+	assert.match( write.data, /\$_SERVER\[ 'PHP_SELF' \] = '\/index\.php'/ );
+} );

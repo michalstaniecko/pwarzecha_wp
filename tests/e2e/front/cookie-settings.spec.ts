@@ -65,8 +65,9 @@ const installCmp = () => {
 
 const revisits = ( page: Page ) => page.evaluate( () => window.pwRevisits );
 
+// The footer (M5) has its own button; these tests use the one in the page content.
 const settingsButton = ( page: Page ) =>
-	page.locator( '.wp-block-pw-cookie-settings' );
+	page.locator( 'main .wp-block-pw-cookie-settings' );
 
 test.describe( 'Cookie settings button', () => {
 	test.use( { storageState: { cookies: [], origins: [] } } );
@@ -78,6 +79,9 @@ test.describe( 'Cookie settings button', () => {
 
 		await expect( settingsButton( page ) ).toHaveCount( 1 );
 		await expect( settingsButton( page ) ).toBeHidden();
+		await expect(
+			page.locator( 'footer .wp-block-pw-cookie-settings' )
+		).toBeHidden();
 	} );
 
 	test( 'opens the CookieYes preferences when the CMP is already loaded', async ( {

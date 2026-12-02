@@ -20,12 +20,12 @@ import {
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import IconPicker, { iconSvg } from '../../editor/components/IconPicker.js';
 import { IKONY } from '../../shared/ikony.js';
 import { ctaTarget } from '../../shared/cta-target.js';
+import { mediaRecord } from '../../shared/media-record.js';
 import { countHeroes } from './hero.js';
 import './editor.css';
 
@@ -108,12 +108,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	const { heroes, image } = useSelect(
 		( select ) => ( {
 			heroes: countHeroes( select( blockEditorStore ).getBlocks() ),
-			image:
-				zdjecieId > 0
-					? select( coreStore ).getMedia( zdjecieId, {
-							context: 'view',
-						} )
-					: null,
+			image: mediaRecord( select, zdjecieId, { context: 'view' } ),
 		} ),
 		[ zdjecieId ]
 	);

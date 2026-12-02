@@ -75,13 +75,13 @@ class NewsGridTest extends BlockTestCase {
 		$this->assertStringContainsString( 'Czytaj dalej<span class="sp-visually-hidden">: Nowa grupa w Chorzowie</span>', $html );
 	}
 
-	public function test_card_without_a_photo_until_the_default_one_is_filtered_in(): void {
+	public function test_card_without_a_photo_shows_the_default_one_and_the_filter_overrides_it(): void {
 		$post = $this->post();
 
-		$this->assertStringNotContainsString( 'sp-photo', pw_news_card( $post ) );
+		$this->assertHtmlHasSelector( pw_news_card( $post ), 'article.sp-news > div.sp-photo--wide > img[alt=""][src*="aktualnosc-domyslna"]' );
 
 		add_filter( 'pw/news/thumbnail', static fn( string $html, int $id ): string => $id === $post->ID ? '<div class="sp-photo sp-photo--wide"><img src="x.jpg" alt=""></div>' : $html, 10, 2 );
-		$this->assertHtmlHasSelector( pw_news_card( $post ), 'article.sp-news > div.sp-photo--wide > img[alt=""]' );
+		$this->assertHtmlHasSelector( pw_news_card( $post ), 'article.sp-news > div.sp-photo--wide > img[src="x.jpg"]' );
 	}
 
 	public function test_lead_is_the_manual_excerpt(): void {
@@ -97,6 +97,17 @@ class NewsGridTest extends BlockTestCase {
 
 		$this->assertMatchesRegularExpression( '#<p class="sp-news__lead">(słowo ){29}słowo&hellip;</p>#u', $html );
 	}
+
+	public function test_lead_separates_the_texts_of_consecutive_blocks(): void {
+		$content = '<!-- wp:paragraph --><p>Pierwszy akapit dłuższy.</p><!-- /wp:paragraph -->'
+			. '<!-- wp:heading --><h2 class="wp-block-heading">Śródtytuł</h2><!-- /wp:heading -->'
+			. '<!-- wp:paragraph --><p>Dalsza treść.</p><!-- /wp:paragraph -->';
+
+		$html = pw_news_card( $this->post( array( 'post_content' => $content ) ) );
+
+		$this->assertStringContainsString( '<p class="sp-news__lead">Pierwszy akapit dłuższy. Śródtytuł Dalsza treść.</p>', $html );
+	}
+
 	public function test_card_escapes_the_title(): void {
 		$html = pw_news_card( $this->post( array( 'post_title' => self::XSS ) ) );
 

@@ -1,8 +1,13 @@
-# Full CI (#45, ADR 0010): ci.yml as the gate, then Playwright e2e + visual + axe (styleguide,
-# editor, interactions) in the Playwright container – the same image as `npm run test:visual`, so
-# the committed baselines apply. Runs on push to develop, on PRs labelled `ci:full`, manually and
-# from release.yml (#96). Budget: ≤ 10 billed min per run. Conditions and the concurrency group
-# are evaluated against sample events in tools/ci/full.test.mjs (`npm run test:tools`).
+# Full CI (#45, ADR 0010): ci.yml as the gate, then – side by side – Playwright e2e + visual + axe
+# (styleguide, editor, interactions) and Lighthouse CI (#94, manual runs and `ci:full` PRs only) in
+# the Playwright container – the same image as `npm run test:visual`, so the committed baselines
+# apply. Runs on push to develop, on PRs labelled `ci:full`, manually and from release.yml (#96).
+# Budget (measured in #118/#119; every job is billed rounded up to a whole minute): push ~16–24
+# billed min per run (fast ~7, e2e 9–17; no Lighthouse), wall clock ~fast + e2e; manual ~22–29
+# (the same plus Lighthouse 5–7); a `ci:full` PR runs e2e + Lighthouse, ~14–24, wall clock ~e2e.
+# e2e regularly above ~12 min → shard it (tests/README.md).
+# Conditions and the concurrency group are evaluated against sample events in
+# tools/ci/full.test.mjs (`npm run test:tools`).
 name: full
 
 on:
@@ -149,3 +154,68 @@ jobs:
           name: screenshots
           path: tests/e2e/__screenshots__/
           retention-days: 7
+
+  # Lighthouse CI (#94, ADR 0005): mobile budget on the seeded Playground site, 3 runs (median).
+  # Only on manual runs (not update_snapshots) and on PRs labelled `ci:full`, under the same PR rules
+  # as e2e (no draft, a `labeled` event only for `ci:full` itself); never on push, so not from
+  # release.yml either (workflow_call carries the tag push). Runs next to e2e (#119), gated like it on
+  # `fast` (always skipped on PRs). Same container as e2e: its Chromium is the Chrome of lhci.
+  lighthouse:
+    needs: fast
+    if: >-
+      !cancelled() && needs.fast.result != 'failure' && needs.fast.result != 'cancelled' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.update_snapshots) ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      contains(github.event.pull_request.labels.*.name, 'ci:full') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ci:full')))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    env:
+      LHCI_RUNS: '3'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+
+      # Yoast and CookieYes of the blueprint (see e2e).
+      - id: plugins
+        uses: actions/cache@v6
+        with:
+          path: .wp/plugins
+          key: wp-plugins-${{ hashFiles('composer.lock') }}
+      - uses: shivammathur/setup-php@v2
+        if: steps.plugins.outputs.cache-hit != 'true'
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      - name: composer install (plugins)
+        if: steps.plugins.outputs.cache-hit != 'true'
+        run: composer install --no-dev --no-interaction --no-progress
+
+      - id: playground
+        run: echo "key=$(node tools/ci/ci.mjs playground-key)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.wordpress-playground
+          key: ${{ steps.playground.outputs.key }}
+
+      # Builds the theme first.
+      - run: npm run test:lighthouse
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          include-hidden-files: true # the directory itself is hidden
+          retention-days: 7
+          if-no-files-found: ignore

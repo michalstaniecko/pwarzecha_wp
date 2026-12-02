@@ -12,7 +12,7 @@ Uses the default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`,
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
-ADR 0010–0014 opisują CI w GitHub Actions, trzy środowiska WordPress, migracje atrybutów bloków, Sekcje i Szablon oferty oraz menu.
+ADR 0010–0014 opisują CI w GitHub Actions, trzy środowiska WordPress, migracje atrybutów bloków, Sekcje i Szablon oferty oraz menu; ADR 0016 – permalinki wpisów `/aktualnosci/%postname%/`.
 
 Model danych (repozytoria `pw_*()`, filtry `pw/data/*`, meta, schema, seed, testy na danych): `docs/agents/model-danych.md` – czytaj przed pracą nad blokiem czytającym dane, schemą albo seedem.
 
@@ -35,15 +35,18 @@ Node 26 (`.nvmrc`: `nvm use` / `fnm use`), PHP 8.4. Pierwsze uruchomienie: `npm 
 | `npm run test:php:mariadb` | PHPUnit na MariaDB (wp-env tests) | w `check:full` |
 | `npm run test:e2e` / `test:e2e:all` | Playwright na Playground (blueprint `tests/e2e/blueprint.json`) / razem z `@plugins` | front i edytor |
 | `npm run test:visual` / `test:visual:update` | zrzuty sekcji styleguide w kontenerze Playwright (Docker) / nadpisanie baseline'ów | zmiana wizualna; w `check:full` |
-| `npm run test:lighthouse` | Lighthouse CI | w `check:full` |
+| `npm run test:lighthouse` | build → Playground z pełnym seedem → `lhci autorun` (`lighthouserc.json`: mobile, 4 URL-e, error przy performance/SEO < 0.95); `LHCI_RUNS=3` – mediana, `LHCI_URL_BASE=http://localhost:8888` – pomiar na wp-env bez Playground; raporty w `.lighthouseci/` | w `check:full`; zmiana front-endu |
 | `npm run wp:playground` | podgląd strony z blueprintu e2e (http://127.0.0.1:9400, `admin`/`password`), nic nie zostaje | ręczne sprawdzenie |
 | `npm run build` / `start` | `wp-scripts` build / watch | budowanie motywu |
 | `npm run stage:smoke` | obraz stage'a (`Dockerfile`, `compose.yml` + `compose.local.yml`, projekt `pw-test-stage`, port `PW_STAGE_PORT` lub 8080): pierwszy start z seedem, redeploy ze zmianą motywu, na końcu `down -v` (#81) | zmiana `Dockerfile`, `compose*.yml`, `docker/coolify/` |
 | `npm run zip` | build + whitelista `theme/` → `dist/pw-theme-X.Y.Z.zip` + `tools/release/verify-zip.mjs` (#95) | paczka do wgrania przez wp-admin |
 | `npm version patch\|minor\|major` | podbija `package.json`, `version:sync` przepisuje `Version` w `theme/style.css`, jeden commit + tag `vX.Y.Z` | wydanie |
+| `npm run check:overrides` | `wp post list --post_type=wp_template,wp_template_part --format=count` w instancji dev; exit 1, gdy szablon lub część nadpisano w Edytorze witryny (ADR 0003, #85) | po pracy w Edytorze witryny; przed wydaniem (#97) |
 | `npm run env:status` / `env:clean` | pokazuje / usuwa pozostałości testowe Dockera (`pw-test*`, instancja testów wp-env), nigdy instancji dev | na koniec zadania |
 
 **Zmiana wizualna? Sprawdź `/?pw_styleguide=1` (np. `npm run wp:playground`) i uruchom `npm run test:visual`.** Nowy blok dodaje swój partial do `theme/inc/styleguide/partials/` (szablon `_template.php`) – spec `tests/e2e/styleguide.spec.ts` obejmie go sam (axe, zrzut, konsola).
+
+**Lighthouse:** wynik z Playground (PHP-wasm, SQLite, TTFB ok. 0,7–0,9 s) to budżet regresji, nie pomiar produkcji; „mobile ≥ 95” na produkcji mierzy się ręcznie w #97 (ADR 0005, #94).
 
 Jak pisać testy (`BlockTestCase`, Brain Monkey, `@group mariadb`, tagi e2e): `tests/README.md`.
 

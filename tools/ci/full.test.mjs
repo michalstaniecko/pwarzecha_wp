@@ -289,3 +289,65 @@ test( 'full.yml: reports only on failure, baselines only on update, kept 7 days'
 		assert.ok( uploads[ 0 ].with.path.includes( dir ), dir );
 	}
 } );
+
+test( 'full.yml: lighthouse runs only on a `ci:full` PR and on manual runs, next to e2e', () => {
+	const { lighthouse } = full.jobs;
+	// Independent of e2e (#119): a slow or failed e2e does not hide the Lighthouse result.
+	assert.equal( lighthouse.needs, 'fast' );
+	assert.equal( lighthouse[ 'timeout-minutes' ], 15 );
+	assert.equal( lighthouse[ 'runs-on' ], 'ubuntu-26.04' );
+	// Manual run: after the fast checks, same rule as e2e – `fast` failed or cancelled stops it.
+	const manual = dispatch( false );
+	assert.equal( runs( 'lighthouse', manual, 'success' ), true );
+	assert.equal( runs( 'lighthouse', manual, 'failure' ), false );
+	assert.equal( runs( 'lighthouse', manual, 'cancelled' ), false );
+	// `ci:full` PR: fast is skipped there (ci.yml covers PRs), lighthouse starts.
+	for ( const context of [
+		pr( 'labeled', [ 'ci:full' ], 'ci:full' ),
+		pr( 'synchronize', [ 'bug', 'ci:full' ] ),
+		pr( 'ready_for_review', [ 'ci:full' ] ),
+	] ) {
+		assert.equal( runs( 'lighthouse', context, 'skipped' ), true );
+	}
+	// Same PR rules as e2e: no plain PR, no draft, no second run for another label.
+	for ( const context of [
+		pr( 'synchronize', [] ),
+		pr( 'labeled', [ 'bug' ], 'bug' ),
+		pr( 'labeled', [ 'ci:full', 'bug' ], 'bug' ),
+		pr( 'labeled', [ 'ci:full' ], 'ci:full', true ),
+		pr( 'synchronize', [ 'ci:full' ], undefined, true ),
+	] ) {
+		assert.equal( runs( 'lighthouse', context, 'skipped' ), false );
+	}
+	// Never on push (also release.yml via workflow_call, which carries the tag push event), and
+	// baseline-only runs measure nothing – whatever `fast` did.
+	for ( const context of [ push, dispatch( true ) ] ) {
+		for ( const result of [
+			'success',
+			'skipped',
+			'failure',
+			'cancelled',
+		] ) {
+			assert.equal( runs( 'lighthouse', context, result ), false );
+		}
+	}
+} );
+
+test( 'full.yml: lighthouse measures 3 runs on the production build, report only on failure', () => {
+	const { lighthouse } = full.jobs;
+	assert.equal( lighthouse.container.image, VISUAL_IMAGE );
+	assert.equal( lighthouse.env.LHCI_RUNS, '3' );
+	const commands = lighthouse.steps
+		.map( ( step ) => step.run )
+		.filter( Boolean );
+	assert.ok( commands.includes( 'npm run test:lighthouse' ) );
+	const uploads = lighthouse.steps.filter( ( step ) =>
+		step.uses?.startsWith( 'actions/upload-artifact' )
+	);
+	assert.equal( uploads.length, 1 );
+	assert.equal( uploads[ 0 ].if, 'failure()' );
+	assert.equal( uploads[ 0 ].with.path, '.lighthouseci/' );
+	// upload-artifact skips hidden paths by default: without this the report never arrived (#119).
+	assert.equal( uploads[ 0 ].with[ 'include-hidden-files' ], true );
+	assert.equal( uploads[ 0 ].with[ 'retention-days' ], 7 );
+} );

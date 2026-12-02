@@ -19,19 +19,20 @@ const POST_TYPE = 'lokalizacja';
 /**
  * Meta keys of a Lokalizacja (shape of the normalised array: inc/data/lokalizacja-repository.php).
  */
-const ULICA             = 'pw_ulica';
-const KOD               = 'pw_kod';
-const MIASTO            = 'pw_miasto';
-const KOTWICA           = 'pw_kotwica';
-const GEO_LAT           = 'pw_geo_lat';
-const GEO_LNG           = 'pw_geo_lng';
-const MAPA_URL          = 'pw_mapa_url';
-const MAPA_EMBED        = 'pw_mapa_embed';
-const DOJAZD            = 'pw_dojazd';
-const PODGLAD_ID        = 'pw_podglad_id';
-const FILM_YOUTUBE_ID   = 'pw_film_youtube_id';
-const FILM_MINIATURA_ID = 'pw_film_miniatura_id';
-const STRONA_OFERTY     = 'pw_strona_oferty';
+const ULICA              = 'pw_ulica';
+const KOD                = 'pw_kod';
+const MIASTO             = 'pw_miasto';
+const MIASTO_MIEJSCOWNIK = 'pw_miasto_miejscownik';
+const KOTWICA            = 'pw_kotwica';
+const GEO_LAT            = 'pw_geo_lat';
+const GEO_LNG            = 'pw_geo_lng';
+const MAPA_URL           = 'pw_mapa_url';
+const MAPA_EMBED         = 'pw_mapa_embed';
+const DOJAZD             = 'pw_dojazd';
+const PODGLAD_ID         = 'pw_podglad_id';
+const FILM_YOUTUBE_ID    = 'pw_film_youtube_id';
+const FILM_MINIATURA_ID  = 'pw_film_miniatura_id';
+const STRONA_OFERTY      = 'pw_strona_oferty';
 
 /**
  * Registers the post type: panel and REST only, no front URLs, no archive.
@@ -81,55 +82,59 @@ function fields(): array {
 	$id   = static fn( $value ): int => max( 0, (int) $value );
 
 	return array(
-		ULICA             => array(
+		ULICA              => array(
 			'type'     => 'string',
 			'sanitize' => $text,
 		),
-		KOD               => array(
+		KOD                => array(
 			'type'     => 'string',
 			'sanitize' => __NAMESPACE__ . '\sanitize_kod',
 		),
-		MIASTO            => array(
+		MIASTO             => array(
 			'type'     => 'string',
 			'sanitize' => $text,
 		),
-		KOTWICA           => array(
+		MIASTO_MIEJSCOWNIK => array(
+			'type'     => 'string',
+			'sanitize' => __NAMESPACE__ . '\sanitize_miejscownik',
+		),
+		KOTWICA            => array(
 			'type'     => 'string',
 			'sanitize' => static fn( $value ): string => sanitize_title( (string) $value ),
 		),
-		GEO_LAT           => array(
+		GEO_LAT            => array(
 			'type'     => 'number',
 			'sanitize' => static fn( $value ) => sanitize_coordinate( $value, 90 ),
 		),
-		GEO_LNG           => array(
+		GEO_LNG            => array(
 			'type'     => 'number',
 			'sanitize' => static fn( $value ) => sanitize_coordinate( $value, 180 ),
 		),
-		MAPA_URL          => array(
+		MAPA_URL           => array(
 			'type'     => 'string',
 			'sanitize' => static fn( $value ): string => esc_url_raw( trim( (string) $value ), array( 'https', 'http' ) ),
 		),
-		MAPA_EMBED        => array(
+		MAPA_EMBED         => array(
 			'type'     => 'string',
 			'sanitize' => static fn( $value ): string => pw_lokalizacja_mapa_embed( (string) $value ),
 		),
-		DOJAZD            => array(
+		DOJAZD             => array(
 			'type'     => 'string',
 			'sanitize' => static fn( $value ): string => sanitize_textarea_field( (string) $value ),
 		),
-		PODGLAD_ID        => array(
+		PODGLAD_ID         => array(
 			'type'     => 'integer',
 			'sanitize' => $id,
 		),
-		FILM_YOUTUBE_ID   => array(
+		FILM_YOUTUBE_ID    => array(
 			'type'     => 'string',
 			'sanitize' => static fn( $value ): string => pw_youtube_id( (string) $value ),
 		),
-		FILM_MINIATURA_ID => array(
+		FILM_MINIATURA_ID  => array(
 			'type'     => 'integer',
 			'sanitize' => $id,
 		),
-		STRONA_OFERTY     => array(
+		STRONA_OFERTY      => array(
 			'type'     => 'integer',
 			'sanitize' => $id,
 		),
@@ -144,6 +149,15 @@ function fields(): array {
 function sanitize_kod( $value ): string {
 	$value = sanitize_text_field( (string) $value );
 	return 1 === preg_match( '/^\d{2}-\d{3}$/', $value ) ? $value : '';
+}
+
+/**
+ * City in the locative case without the preposition: „w Chorzowie” → „Chorzowie”.
+ *
+ * @param mixed $value Typed value.
+ */
+function sanitize_miejscownik( $value ): string {
+	return trim( (string) preg_replace( '/^w\s+/iu', '', sanitize_text_field( (string) $value ) ) );
 }
 
 /**
@@ -296,30 +310,42 @@ function normalize( \WP_Post $post ): array {
 	$film    = pw_youtube_id( $meta( FILM_YOUTUBE_ID ) );
 
 	return array(
-		'id'              => $post->ID,
-		'nazwa'           => $post->post_title,
-		'ulica'           => $meta( ULICA ),
-		'kod'             => $meta( KOD ),
-		'miasto'          => $miasto,
-		'kotwica'         => pw_lokalizacja_kotwica( $meta( KOTWICA ), $miasto ),
-		'geo'             => $has_geo
+		'id'                => $post->ID,
+		'nazwa'             => $post->post_title,
+		'ulica'             => $meta( ULICA ),
+		'kod'               => $meta( KOD ),
+		'miasto'            => $miasto,
+		'miastoMiejscownik' => $meta( MIASTO_MIEJSCOWNIK ),
+		'kotwica'           => pw_lokalizacja_kotwica( $meta( KOTWICA ), $miasto ),
+		'geo'               => $has_geo
 			? array(
 				'lat' => (float) $lat,
 				'lng' => (float) $lng,
 			)
 			: null,
-		'mapaUrl'         => $meta( MAPA_URL ),
-		'mapaEmbed'       => pw_lokalizacja_mapa_embed( $meta( MAPA_EMBED ) ),
-		'dojazd'          => $meta( DOJAZD ),
-		'podgladId'       => absint( $meta( PODGLAD_ID ) ),
-		'film'            => '' !== $film
+		'mapaUrl'           => $meta( MAPA_URL ),
+		'mapaEmbed'         => pw_lokalizacja_mapa_embed( $meta( MAPA_EMBED ) ),
+		'dojazd'            => $meta( DOJAZD ),
+		'podgladId'         => absint( $meta( PODGLAD_ID ) ),
+		'film'              => '' !== $film
 			? array(
 				'youtubeId'   => $film,
 				'miniaturaId' => absint( $meta( FILM_MINIATURA_ID ) ),
 			)
 			: null,
-		'stronaOfertyUrl' => strona_oferty_url( absint( $meta( STRONA_OFERTY ) ) ),
+		'stronaOfertyId'    => strona_oferty_id( absint( $meta( STRONA_OFERTY ) ) ),
+		'stronaOfertyUrl'   => strona_oferty_url( absint( $meta( STRONA_OFERTY ) ) ),
 	);
+}
+
+/**
+ * ID of the Strona oferty when the page is published, 0 otherwise – what code compares pages by
+ * (Karty ofert, #89); the URL is only for links.
+ *
+ * @param int $page_id Page ID from the meta.
+ */
+function strona_oferty_id( int $page_id ): int {
+	return '' === strona_oferty_url( $page_id ) ? 0 : $page_id;
 }
 
 /**

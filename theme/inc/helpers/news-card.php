@@ -39,7 +39,8 @@ function pw_news_card( WP_Post $post ): string {
 
 /**
  * Lead of the card: the manual excerpt, else the first words of the content (CSS clamps it
- * to 3 lines).
+ * to 3 lines). Texts of consecutive blocks (paragraph, heading, list items) are separated by
+ * a space, so they never run together („dłuższa.Śródtytuł”).
  *
  * @param WP_Post $post Aktualność.
  * @return string `<p class="sp-news__lead">`, '' when there is no text.
@@ -47,25 +48,90 @@ function pw_news_card( WP_Post $post ): string {
 function pw_news_lead( WP_Post $post ): string {
 	$text = trim( $post->post_excerpt );
 	if ( '' === $text ) {
-		$text = wp_trim_words( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ), PW_NEWS_LEAD_WORDS );
+		$html = excerpt_remove_blocks( strip_shortcodes( $post->post_content ) );
+		$html = (string) preg_replace( '#</(?:p|h[1-6]|li|ul|ol|blockquote|figcaption|figure|div|pre|td|th)>#i', '$0 ', $html );
+		$text = wp_trim_words( $html, PW_NEWS_LEAD_WORDS );
 	}
 	return '' === $text ? '' : '<p class="sp-news__lead">' . esc_html( $text ) . '</p>';
 }
 
 /**
- * Photo of the card: the featured image (`sp-photo--wide`, lazy, `srcset`), else the default
- * Aktualności photo – none until #87 delivers it, so the card goes without a photo.
- *
- * @param int $post_id Aktualność.
- * @return string Markup, filtered by `pw/news/thumbnail` ( $html, $post_id ); '' = no photo.
+ * Default Aktualności photo (#87): file name stem in `assets/images/`, one file per width
+ * (`<stem>-<w>x<h>.{jpg,webp}`), all 16:9. Temporary placeholder until the client delivers
+ * the photo [ZL] – see assets/images/README.md.
  */
-function pw_news_thumbnail( int $post_id ): string {
-	$html = pw_photo(
-		(int) get_post_thumbnail_id( $post_id ),
-		array(
-			'ratio' => 'wide',
-			'sizes' => '(min-width: 960px) 400px, (min-width: 640px) 50vw, 100vw',
-		)
-	);
+const PW_NEWS_DEFAULT_IMAGE = 'aktualnosc-domyslna';
+
+/**
+ * Widths of the default photo files, smallest first (the smallest JPEG is `src`).
+ */
+const PW_NEWS_DEFAULT_IMAGE_WIDTHS = array( 800, 1600 );
+
+/**
+ * `sizes` of the card photo (grid of 3 → 2 → 1 columns).
+ */
+const PW_NEWS_CARD_SIZES = '(min-width: 960px) 400px, (min-width: 640px) 50vw, 100vw';
+
+/**
+ * Photo of the card: the featured image, else the default Aktualności photo, both 16:9 in
+ * `sp-photo sp-photo--wide` with `srcset`, `width`/`height` and lazy loading.
+ *
+ * @param int                  $post_id Aktualność.
+ * @param string               $size    Attachment size of the featured image.
+ * @param array<string, mixed> $attr    `<img>` attributes; `fetchpriority => high` drops lazy loading.
+ * @return string Markup, filtered by `pw/news/thumbnail` ( $html, $post_id ).
+ */
+function pw_news_thumbnail( int $post_id, string $size = 'pw-wide', array $attr = array() ): string {
+	$attr = pw_news_image_attr( $attr );
+	$id   = (int) get_post_thumbnail_id( $post_id );
+	$img  = $id > 0 ? wp_get_attachment_image( $id, $size, false, $attr ) : '';
+	if ( '' === $img ) {
+		$img = pw_news_default_image( $attr );
+	}
+	$html = '<div class="sp-photo sp-photo--wide">' . $img . '</div>';
 	return (string) apply_filters( 'pw/news/thumbnail', $html, $post_id );
+}
+
+/**
+ * Loading attributes of a news photo: lazy by default, eager with `fetchpriority => high` (LCP).
+ *
+ * @param array<string, mixed> $attr `<img>` attributes of the caller.
+ * @return array<string, mixed>
+ */
+function pw_news_image_attr( array $attr ): array {
+	$loading = 'high' === ( $attr['fetchpriority'] ?? '' )
+		? array( 'loading' => 'eager' )
+		: array(
+			'loading'  => 'lazy',
+			'decoding' => 'async',
+		);
+	return $attr + $loading + array( 'sizes' => PW_NEWS_CARD_SIZES );
+}
+
+/**
+ * `<img>` of the default Aktualności photo: JPEG `src`, WebP `srcset`, empty `alt`
+ * (decorative) unless the caller passes one.
+ *
+ * @param array<string, mixed> $attr Extra `<img>` attributes (`loading`, `sizes`, `class`, `style`…).
+ * @return string Escaped markup.
+ */
+function pw_news_default_image( array $attr = array() ): string {
+	$url    = static fn( int $w, string $ext ): string => get_theme_file_uri( sprintf( 'assets/images/%s-%dx%d.%s', PW_NEWS_DEFAULT_IMAGE, $w, intdiv( $w * 9, 16 ), $ext ) );
+	$small  = PW_NEWS_DEFAULT_IMAGE_WIDTHS[0];
+	$srcset = array();
+	foreach ( PW_NEWS_DEFAULT_IMAGE_WIDTHS as $w ) {
+		$srcset[] = $url( $w, 'webp' ) . ' ' . $w . 'w';
+	}
+	$attr = array(
+		'src'    => $url( $small, 'jpg' ),
+		'srcset' => implode( ', ', $srcset ),
+		'width'  => $small,
+		'height' => intdiv( $small * 9, 16 ),
+	) + $attr + array( 'alt' => '' );
+
+	$html = '<img';
+	foreach ( $attr as $name => $value ) {
+		$html .= ' ' . sanitize_key( (string) $name ) . '="' . ( 'src' === $name ? esc_url( (string) $value ) : esc_attr( (string) $value ) ) . '"';
+	}
+	return $html . '>';
 }

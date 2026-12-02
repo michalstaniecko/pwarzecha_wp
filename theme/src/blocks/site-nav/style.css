@@ -5,6 +5,13 @@
  */
 
 /* ---------- Header bar (the `core/group` of parts/header.html) ---------- */
+
+/* The header part's wrapper (`core/template-part` in templates) adds no box, so the sticky
+   bar sticks to the page and not only within the part (topbar + bar). */
+.sp-site-header {
+	display: contents;
+}
+
 .sp-header {
 	position: sticky;
 	top: 0;
@@ -40,6 +47,33 @@
 .sp-header__actions .sp-btn {
 	min-width: var(--wp--custom--size--target);
 	padding-inline: var(--wp--preset--spacing--30);
+}
+
+/* The logo gives way first: a long site name is cut with an ellipsis instead of pushing the
+   phone and menu buttons out of the bar (#85). */
+.sp-header__bar > .sp-logo {
+	flex-shrink: 1;
+	min-width: 0;
+}
+
+.sp-header__bar > .sp-logo :is(.sp-logo__name, .sp-logo__tag) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Very narrow phones (320–419 px, DS B:469): phone and hamburger 48 × 48, tighter gaps, so both
+   fit next to the logo (#85). */
+@container (max-width: 419px) {
+
+	.sp-header__bar,
+	.sp-site-nav {
+		gap: var(--wp--preset--spacing--20);
+	}
+
+	.sp-header__actions .sp-header__call {
+		width: var(--wp--custom--size--target);
+		padding-inline: 0;
+	}
 }
 
 /* Desktop: highlighted „Kontakt”; mobile and tablet: phone button (tel:). */

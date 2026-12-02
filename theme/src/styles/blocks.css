@@ -125,6 +125,22 @@
 		center / contain no-repeat;
 }
 
+/* Post header in single.html (#86): H1, date, 16:9 featured image, then the content. */
+.sp-post-header {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	margin-block-end: var(--wp--preset--spacing--60);
+}
+
+.sp-post-header > * {
+	margin: 0;
+}
+
+.sp-post-header > .wp-block-post-featured-image {
+	margin-block-start: var(--wp--preset--spacing--30);
+}
+
 /* ---------- Pagination (core/query-pagination, DS `sp-pagination`) ---------- */
 .wp-block-query-pagination {
 	justify-content: center;
@@ -232,9 +248,51 @@
 	margin-block-start: var(--wp--preset--spacing--20);
 }
 
+/* Links to the Strony oferty in the empty search list (pattern `pw/offer-links`, #88). */
+.wp-block-query-no-results .sp-empty__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--50);
+	margin: var(--wp--preset--spacing--20) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
 .sp-section--light .wp-block-query-no-results {
 	border-color: transparent;
 	box-shadow: var(--wp--preset--shadow--card);
+}
+
+/* Empty Aktualności list (home.html, #86): DS `sp-empty__icon` – Lucide `file-text` in a
+   circle; the circle is ::before, the glyph ::after on top of it. */
+.wp-block-query-no-results.sp-empty--aktualnosci {
+	position: relative;
+}
+
+.wp-block-query-no-results.sp-empty--aktualnosci::before {
+	content: "";
+	flex: none;
+	width: var(--wp--custom--size--icon-box);
+	height: var(--wp--custom--size--icon-box);
+	border-radius: var(--wp--custom--radius--full);
+	background: var(--sp-icon-bg);
+}
+
+.sp-section--base .wp-block-query-no-results.sp-empty--aktualnosci::before {
+	background: var(--wp--preset--color--neutral-100);
+}
+
+.wp-block-query-no-results.sp-empty--aktualnosci::after {
+	content: "";
+	position: absolute;
+	top: calc(var(--wp--preset--spacing--60) + (var(--wp--custom--size--icon-box) - var(--wp--custom--size--icon-large)) / 2);
+	left: calc(50% - var(--wp--custom--size--icon-large) / 2);
+	width: var(--wp--custom--size--icon-large);
+	height: var(--wp--custom--size--icon-large);
+	background: var(--sp-icon);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z'/%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 
 /* Narrow phone (< 480 px, see context.css). */

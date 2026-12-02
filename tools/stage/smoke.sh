@@ -5,7 +5,7 @@
 #      token, wp-login.php open, ?preview_mode=<token> → 302 + cookie → home 200 (all front-end requests
 #      below go through that cookie jar), pw-theme active, shipped plugins active,
 #      seed ran (Lokalizacje exist), staging environment, file edits disabled, noindex (meta robots,
-#      robots.txt) and no GTM (#83);
+#      robots.txt) and no GTM (#83), Aktualności under /aktualnosci/ (ADR 0016);
 #   2. add a page and an upload, change a theme file, rebuild and recreate (= redeploy) → the new
 #      theme file is served, page and upload survive, second start runs migrations only;
 #   3. always (also on failure / Ctrl+C): down --volumes --remove-orphans --rmi local + prune of the
@@ -97,9 +97,24 @@ check_noindex() {
 	ok 'noindex: meta robots'
 	grep -q 'googletagmanager\.com' <<<"$home" && fail 'no GTM: googletagmanager.com in the home page'
 	ok 'no GTM on stage'
-	# /robots.txt: the entrypoint sets /%postname%/ permalinks on install, so core's rewrite works.
+	# /robots.txt: the entrypoint sets pretty permalinks on install, so core's rewrite works.
 	curl -fsS -b "$JAR" "$URL/robots.txt" | grep -qx 'Disallow: /' || fail 'noindex: robots.txt Disallow: /'
 	ok 'noindex: robots.txt Disallow: /'
+}
+
+# Aktualności under /aktualnosci/ (ADR 0016): the posts page, a seeded post and the category
+# archive, whose rules are only right when the flush ran apart from the structure change.
+check_aktualnosci() {
+	local post category
+	post="$(wp_cli post list --post_type=post --post_status=publish --field=post_name --posts_per_page=1)"
+	category="$(wp_cli term list category --field=slug --number=1)"
+	expect_equal 'permalinks: posts page' "$(status "$URL/aktualnosci/")" 200
+	expect_equal "permalinks: post /aktualnosci/$post/" "$(status "$URL/aktualnosci/$post/")" 200
+	expect_equal "permalinks: category /aktualnosci/category/$category/" \
+		"$(status "$URL/aktualnosci/category/$category/")" 200
+	# No rewrite rule matches a top-level unknown slug: Apache still answers 404, not the home page
+	# (Playground needs a mu-plugin for that, tests/README.md).
+	expect_equal 'permalinks: unknown URL 404' "$(status "$URL/nie-ma-takiej-strony/")" 404
 }
 
 # Preview gate (#82, ADR 0006): no token → 403 + noindex, token → 302 + cookie → 200.
@@ -146,6 +161,7 @@ expect_equal 'environment type' "$(wp_cli eval 'echo wp_get_environment_type();'
 expect_equal 'file edits disabled' \
 	"$(wp_cli eval 'echo DISALLOW_FILE_EDIT && DISALLOW_FILE_MODS ? "yes" : "no";')" yes
 check_noindex
+check_aktualnosci
 
 echo "# content added on stage"
 page_id="$(wp_cli post create --post_type=page --post_status=publish --post_title='Smoke page' --porcelain)"

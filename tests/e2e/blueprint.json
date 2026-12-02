@@ -10,6 +10,15 @@
 	},
 	"steps": [
 		{
+			"step": "mkdir",
+			"path": "/wordpress/wp-content/mu-plugins"
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/pw-playground-php-self.php",
+			"data": "<?php\n// Playground only (#117, ADR 0016): its server sets PHP_SELF to the requested path, so\n// WP::parse_request() serves a URL matching no rewrite rule as the front page (301 to /)\n// instead of a 404. Apache and nginx set it to /index.php.\nif ( '/index.php' === ( $_SERVER['SCRIPT_NAME'] ?? '' ) ) {\n\t$_SERVER[ 'PHP_SELF' ] = '/index.php';\n}\n"
+		},
+		{
 			"step": "activateTheme",
 			"themeFolderName": "pw-theme"
 		},

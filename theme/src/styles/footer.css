@@ -2,7 +2,7 @@
  * Footer columns (DS bundle B:589–621, #80): navy footer surface `.sp-footer` and the column
  * content of pw/footer-contact, pw/footer-locations and pw/menu-list. Shared here, because the
  * two data columns have no block stylesheet (autoRegister) and the part (`parts/footer.html`)
- * is on every page. The column grid, logo and social row belong to the footer part.
+ * is on every page. The column grid, brand column and legal bar of the part are at the end (#85).
  *
  * Exceptions to the DS: links are at least 44 px high (target size, #80), so the lists have no
  * extra gap; the title uses the badge size (DS 13 px), the subtitle the meta size (DS 14 px).
@@ -65,7 +65,8 @@
 
 .sp-footer__contact a,
 .sp-footer__places a,
-.sp-footer__links a {
+.sp-footer__links a,
+.sp-footer__legal a {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--wp--custom--size--target-compact);
@@ -75,7 +76,8 @@
 
 .sp-footer__contact a:hover,
 .sp-footer__places a:hover,
-.sp-footer__links a:hover {
+.sp-footer__links a:hover,
+.sp-footer__legal a:hover {
 	text-decoration: underline;
 	text-underline-offset: var(--wp--custom--offset--underline);
 }
@@ -121,4 +123,116 @@
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--wp--custom--size--target-compact);
+}
+
+/* ---------- Footer part (parts/footer.html, #85, DS bundle B:590–628) ---------- */
+
+/* Column grid: brand, contact, places, then the two menus side by side on phones; three
+   columns from 720 px, one row of five from 1100 px. Areas by the blocks' classes. */
+.sp-footer__grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-template-areas:
+		"brand brand"
+		"contact contact"
+		"places places"
+		"offer links";
+	gap: var(--wp--preset--spacing--60) var(--wp--preset--spacing--40);
+	padding-block: var(--wp--preset--spacing--70) var(--wp--preset--spacing--60);
+}
+
+.sp-footer__grid > * {
+	margin-block: 0;
+	min-width: 0;
+}
+
+.sp-footer__brand {
+	grid-area: brand;
+}
+
+.sp-footer__grid > .sp-footer__contact {
+	grid-area: contact;
+}
+
+.sp-footer__locations {
+	grid-area: places;
+}
+
+.sp-footer__offer {
+	grid-area: offer;
+}
+
+.sp-footer__shortcuts {
+	grid-area: links;
+}
+
+@container (min-width: 720px) {
+
+	.sp-footer__grid {
+		grid-template-columns: repeat(3, 1fr);
+		grid-template-areas:
+			"brand brand contact"
+			"offer links places";
+	}
+}
+
+@container (min-width: 1100px) {
+
+	.sp-footer__grid {
+		grid-template-columns: 1.35fr 1fr 0.8fr 1.1fr 1.1fr;
+		grid-template-areas: "brand offer links contact places";
+	}
+}
+
+/* Brand column: logo, „o nas”, Social. The logo shows only the tag's first part, as in the DS
+   footer: the cities would not fit the column. */
+.sp-footer__brand > * {
+	margin-block: 0;
+}
+
+.sp-footer__brand .sp-logo__cities {
+	display: none;
+}
+
+/* A long site name wraps inside the brand column instead of running under the Oferta column
+   (#85): the logo is never wider than its column. */
+.sp-footer__brand .sp-logo {
+	max-width: 100%;
+}
+
+.sp-footer__brand .sp-logo__name {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.sp-footer__brand > .sp-footer__about {
+	max-width: var(--wp--custom--width--column);
+	margin-block: var(--wp--preset--spacing--40);
+	line-height: 1.55;
+}
+
+/* Legal bar: © on the left, privacy policy and cookie settings on the right. */
+.sp-footer__legal {
+	border-top: var(--wp--custom--border--hairline) solid var(--wp--preset--color--primary-light);
+}
+
+.sp-footer__legal-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--50);
+	padding-block: var(--wp--preset--spacing--40);
+}
+
+.sp-footer__legal-inner > * {
+	margin-block: 0;
+}
+
+.sp-footer__legal-inner > :first-child {
+	margin-inline-end: auto;
+}
+
+/* No published privacy policy page: the bound paragraph is empty. */
+.sp-footer__legal-inner > p:empty {
+	display: none;
 }

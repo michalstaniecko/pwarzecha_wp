@@ -30,6 +30,10 @@ _Avoid_: Template, layout
 Samodzielny, kopiowalny i przesuwalny fragment strony (np. nagłówek ze zdjęciem, kafelki zalet, FAQ).
 _Avoid_: Moduł, widget
 
+**Biblioteka Sekcji**:
+Zestaw gotowych Sekcji (wzorców w kategorii „Sekcje”), które Zleceniodawca wstawia na stronę z insertera i potem dowolnie zmienia; z nich składa się też Szablon oferty.
+_Avoid_: Biblioteka bloków, katalog wzorców
+
 **Opinia**:
 Rekomendacja podopiecznego, rodzica lub placówki (np. referencja dyrektora szkoły) w formie grafiki (zrzut/zdjęcie), nie tekstu.
 _Avoid_: Recenzja, testimonial
