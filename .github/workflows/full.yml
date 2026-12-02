@@ -1,10 +1,11 @@
 # Full CI (#45, ADR 0010): ci.yml as the gate, then – side by side – Playwright e2e + visual + axe
-# (styleguide, editor, interactions) and Lighthouse CI (#94, not on PRs) in the Playwright container –
-# the same image as `npm run test:visual`, so the committed baselines apply. Runs on push to
-# develop, on PRs labelled `ci:full`, manually and from release.yml (#96).
-# Budget (measured in #118/#119; every job is billed rounded up to a whole minute): push/manual
-# ~22–29 billed min per run (fast ~7, e2e 9–17, Lighthouse 5–7), wall clock ~fast + e2e; a `ci:full`
-# PR runs e2e only, ~9–17. e2e regularly above ~12 min → shard it (tests/README.md).
+# (styleguide, editor, interactions) and Lighthouse CI (#94, manual runs and `ci:full` PRs only) in
+# the Playwright container – the same image as `npm run test:visual`, so the committed baselines
+# apply. Runs on push to develop, on PRs labelled `ci:full`, manually and from release.yml (#96).
+# Budget (measured in #118/#119; every job is billed rounded up to a whole minute): push ~16–24
+# billed min per run (fast ~7, e2e 9–17; no Lighthouse), wall clock ~fast + e2e; manual ~22–29
+# (the same plus Lighthouse 5–7); a `ci:full` PR runs e2e + Lighthouse, ~14–24, wall clock ~e2e.
+# e2e regularly above ~12 min → shard it (tests/README.md).
 # Conditions and the concurrency group are evaluated against sample events in
 # tools/ci/full.test.mjs (`npm run test:tools`).
 name: full
@@ -155,13 +156,18 @@ jobs:
           retention-days: 7
 
   # Lighthouse CI (#94, ADR 0005): mobile budget on the seeded Playground site, 3 runs (median).
-  # Not on PRs (not even `ci:full`) – push to develop, manual runs and release.yml only. Runs next
-  # to e2e (#119), gated like it on `fast`. Same container as e2e: its Chromium is the Chrome of lhci.
+  # Only on manual runs (not update_snapshots) and on PRs labelled `ci:full`, under the same PR rules
+  # as e2e (no draft, a `labeled` event only for `ci:full` itself); never on push, so not from
+  # release.yml either (workflow_call carries the tag push). Runs next to e2e (#119), gated like it on
+  # `fast` (always skipped on PRs). Same container as e2e: its Chromium is the Chrome of lhci.
   lighthouse:
     needs: fast
     if: >-
       !cancelled() && needs.fast.result != 'failure' && needs.fast.result != 'cancelled' &&
-      github.event_name != 'pull_request' && !inputs.update_snapshots
+      ((github.event_name == 'workflow_dispatch' && !inputs.update_snapshots) ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      contains(github.event.pull_request.labels.*.name, 'ci:full') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ci:full')))
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     container:
