@@ -290,22 +290,28 @@ test( 'full.yml: reports only on failure, baselines only on update, kept 7 days'
 	}
 } );
 
-test( 'full.yml: lighthouse runs after e2e on push and manual runs, never on a PR', () => {
+test( 'full.yml: lighthouse runs next to e2e after the fast checks, on push and manual runs only', () => {
 	const { lighthouse } = full.jobs;
-	assert.equal( lighthouse.needs, 'e2e' );
+	// Independent of e2e (#119): a slow or failed e2e does not hide the Lighthouse result.
+	assert.equal( lighthouse.needs, 'fast' );
 	assert.equal( lighthouse[ 'timeout-minutes' ], 15 );
 	assert.equal( lighthouse[ 'runs-on' ], 'ubuntu-26.04' );
-	const starts = ( context ) =>
-		evaluate( lighthouse.if ?? 'success()', {
-			...context,
-			needs: { e2e: { result: 'success' } },
-		} );
-	assert.equal( starts( push ), true );
-	assert.equal( starts( dispatch( false ) ), true );
-	assert.equal( starts( pr( 'labeled', [ 'ci:full' ], 'ci:full' ) ), false );
-	assert.equal( starts( pr( 'synchronize', [ 'ci:full' ] ) ), false );
+	for ( const context of [ push, dispatch( false ) ] ) {
+		assert.equal( runs( 'lighthouse', context, 'success' ), true );
+		assert.equal( runs( 'lighthouse', context, 'failure' ), false );
+		assert.equal( runs( 'lighthouse', context, 'cancelled' ), false );
+		// Same rule as e2e: `fast` skipped is fine, failed or cancelled is not.
+		assert.equal( runs( 'lighthouse', context, 'skipped' ), true );
+	}
+	for ( const context of [
+		pr( 'labeled', [ 'ci:full' ], 'ci:full' ),
+		pr( 'synchronize', [ 'ci:full' ] ),
+		pr( 'synchronize', [] ),
+	] ) {
+		assert.equal( runs( 'lighthouse', context, 'skipped' ), false );
+	}
 	// Baseline-only runs measure nothing.
-	assert.equal( starts( dispatch( true ) ), false );
+	assert.equal( runs( 'lighthouse', dispatch( true ), 'skipped' ), false );
 } );
 
 test( 'full.yml: lighthouse measures 3 runs on the production build, report only on failure', () => {
@@ -322,5 +328,7 @@ test( 'full.yml: lighthouse measures 3 runs on the production build, report only
 	assert.equal( uploads.length, 1 );
 	assert.equal( uploads[ 0 ].if, 'failure()' );
 	assert.equal( uploads[ 0 ].with.path, '.lighthouseci/' );
+	// upload-artifact skips hidden paths by default: without this the report never arrived (#119).
+	assert.equal( uploads[ 0 ].with[ 'include-hidden-files' ], true );
 	assert.equal( uploads[ 0 ].with[ 'retention-days' ], 7 );
 } );

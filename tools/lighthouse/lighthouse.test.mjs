@@ -42,6 +42,13 @@ test( 'lighthouserc.json: the ticket budget, errors only for performance and SEO
 	assert.equal( rc.ci.assert.preset, undefined );
 } );
 
+test( 'lighthouserc.json: SEO without is-crawlable – noindex outside production is intended (#83)', () => {
+	// Playground and wp-env are `local`: meta robots, X-Robots-Tag and robots.txt say noindex, so
+	// is-crawlable always scores 0 and SEO tops out at 0.69 (#119). Skipped, the audit leaves the
+	// category score; the noindex itself is covered by the PHPUnit tests of #83.
+	assert.deepEqual( rc.ci.collect.settings?.skipAudits, [ 'is-crawlable' ] );
+} );
+
 test( 'lighthouserc.json: home, Strona oferty Chorzów, Cennik and Kontakt, mobile, 1 run, reports on disk', () => {
 	assert.deepEqual(
 		rc.ci.collect.url.map( ( url ) => new URL( url ).pathname ),
