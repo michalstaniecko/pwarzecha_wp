@@ -130,7 +130,7 @@ Szczegóły i przykłady: `tests/README.md` (sekcje „PHP integracja” i „Sc
 - **`SchemaTestCase`** (`@group yoast`): `graph( $url )`, `nodes()`, `types()`, fikstury `lokalizacja()`, `page( $title, $meta )`, `set_front_page()`, `configure_organization()`. `graph()` czyści `Meta_Tags_Context_Memoizer` po `go_to()`; własny odczyt grafu bez tego dostaje graf poprzedniego testu.
 - **Zapis metaboxu:** wypełnij `$_POST` (przez `wp_slash`, z nonce `wp_create_nonce( '<akcja>' )`) jako użytkownik z rolą i wywołaj `wp_update_post( [ 'ID' => $id ] )`; wzory `save_metabox()` w `LokalizacjaTest`, `KarnetTest`, `LocationPieceTest`. Render metaboxu wymaga `require_once ABSPATH . 'wp-admin/includes/template.php'`.
 - **Settings errors** nie są czyszczone między testami: `$GLOBALS['wp_settings_errors'] = array();` w `set_up()` (wzór `KontaktTest`, `SeedTest`).
-- **`do_action( 'admin_init' )`** odpala kod admina Yoasta i CookieYes; wołaj konkretny callback (np. `pw_kontakt_page_fields()`).
+- **`do_action( 'admin_init' )`** odpala kod admina Yoasta; wołaj konkretny callback (np. `pw_kontakt_page_fields()`).
 - **E2E na danych z seedu:** Playground ma stan z §5.1–5.2 (Chorzów, Katowice z Grafikiem, 3 Karnety, 13 stron ze stroną główną i stroną wpisów, 4 Aktualności, menu ze stronami po ID) – nie usuwaj stron i wpisów hurtem, usuwaj tylko to, co test utworzył. REST Lokalizacji i Karnetów wymaga zalogowania (`requestUtils` jest adminem, `context: 'edit'`). Test zmieniający dane sprząta po sobie; nowe Lokalizacje: `requestUtils.rest( { method: 'POST', path: '/wp/v2/lokalizacja', data: { title, status: 'publish', menu_order } } )`.
 
 ## 7. Pułapki

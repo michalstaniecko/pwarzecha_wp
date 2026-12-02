@@ -1,0 +1,22 @@
+# Stage image build context (#81). The image needs package*.json, composer.*, theme/, tools/,
+# the build configs and docker/coolify/; everything else stays out.
+node_modules
+vendor
+.wp
+.data
+.cache
+tests
+docs
+.git
+.github
+.claude
+.idea
+dist
+theme/build
+test-results
+playwright-report
+blob-report
+.lighthouseci
+.env
+.env.*
+**/.DS_Store

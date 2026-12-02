@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "992231a77731533206398c3a4fcf8775",
+    "content-hash": "d792bb4a8242c9c8a2d9cd1e97b33e96",
     "packages": [
         {
             "name": "composer/installers",
@@ -153,22 +153,22 @@
             "time": "2024-06-24T20:46:46+00:00"
         },
         {
-            "name": "wpackagist-plugin/cookie-law-info",
-            "version": "3.5.10",
+            "name": "wpackagist-plugin/duracelltomi-google-tag-manager",
+            "version": "2.1.1",
             "source": {
                 "type": "svn",
-                "url": "https://plugins.svn.wordpress.org/cookie-law-info/",
-                "reference": "tags/3.5.10"
+                "url": "https://plugins.svn.wordpress.org/duracelltomi-google-tag-manager/",
+                "reference": "tags/2.1.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/cookie-law-info.3.5.10.zip"
+                "url": "https://downloads.wordpress.org/plugin/duracelltomi-google-tag-manager.2.1.1.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
             },
             "type": "wordpress-plugin",
-            "homepage": "https://wordpress.org/plugins/cookie-law-info/"
+            "homepage": "https://wordpress.org/plugins/duracelltomi-google-tag-manager/"
         },
         {
             "name": "wpackagist-plugin/wordpress-seo",

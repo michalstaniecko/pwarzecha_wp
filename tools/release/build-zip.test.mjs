@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { buildZip } from './build-zip.mjs';
+import { buildZip, copyTheme } from './build-zip.mjs';
 import { verifyZip } from './verify-zip.mjs';
 
 const run = promisify( execFile );
@@ -100,4 +100,39 @@ test( 'buildZip refuses when style.css Version differs from package.json', async
 		JSON.stringify( { version: '9.9.9' } )
 	);
 	await assert.rejects( buildZip( { root, build: false } ), /9\.9\.9/ );
+} );
+
+test( 'copyTheme copies the same whitelist into any directory (stage image, #81)', async ( t ) => {
+	const root = await fixture( t );
+	const target = join( root, 'out', 'theme' );
+	await mkdir( join( target, 'old' ), { recursive: true } );
+	await writeFile( join( target, 'old', 'stale.php' ), '' );
+
+	await copyTheme( { root, target } );
+
+	const { stdout } = await run( 'find', [ '.', '-type', 'f' ], {
+		cwd: target,
+	} );
+	assert.deepEqual(
+		stdout
+			.split( '\n' )
+			.filter( Boolean )
+			.map( ( f ) => f.slice( 2 ) )
+			.sort(),
+		[
+			'assets/fonts/a.woff2',
+			'build/blocks-manifest.php',
+			'build/blocks/x/index.js',
+			'functions.php',
+			'inc/bootstrap.php',
+			'inc/styleguide/route.php',
+			'parts/header.html',
+			'patterns/hero.php',
+			'readme.txt',
+			'screenshot.png',
+			'style.css',
+			'templates/index.html',
+			'theme.json',
+		]
+	);
 } );
