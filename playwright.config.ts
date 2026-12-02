@@ -18,10 +18,12 @@ const EXTERNAL_URL = process.env.PW_E2E_BASE_URL;
 
 // Specs that change global state of the shared site (#118, tests/README.md): run alone, one at a
 // time, after all the others. Yoast off (schema), reading settings and private posts (news), the
-// admin's editor preferences and an extra Lokalizacja (szablon-oferty), and the spec that opens
-// every published page and lists the Lokalizacje (seed).
+// admin's editor preferences and an extra Lokalizacja (szablon-oferty), and specs that read whole
+// lists other specs add to and delete from: every published page and the Lokalizacje (seed), the
+// published posts (permalinks).
 const SERIAL = [
 	'news.spec.ts',
+	'permalinks.spec.ts',
 	'schema.spec.ts',
 	'seed.spec.ts',
 	'szablon-oferty.spec.ts',

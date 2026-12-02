@@ -59,6 +59,7 @@ test( 'playwright.config: other CI (Playwright container locally) and the host',
 /** Specs that change global state of the shared site (#118). */
 const SERIAL = [
 	'news.spec.ts',
+	'permalinks.spec.ts',
 	'schema.spec.ts',
 	'seed.spec.ts',
 	'szablon-oferty.spec.ts',
